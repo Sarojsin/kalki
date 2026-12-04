@@ -14,6 +14,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Allow Cloudflare quick-tunnel hostnames to load dev assets / HMR.
+  allowedDevOrigins: ["*.trycloudflare.com"],
   // Store coordinates are public (they render on the delivery map).
   env: {
     STORE_LAT: process.env.STORE_LAT,
