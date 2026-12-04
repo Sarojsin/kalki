@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      # Stub env so `next build` and lint work without a live MongoDB / third-party
+      # account. Runtime features that need DB/network are stubbed or skip gracefully.
+      MONGO_URI: mongodb://localhost:27017/kalki-store-test
+      MONGO_DB_NAME: kalki-store-test
+      JWT_SECRET: ci-stub-secret-do-not-use-in-production-0123456789abcdef
+      STORE_LAT: "27.7172"
+      STORE_LNG: "85.3240"
+      APP_URL: http://localhost:3000
+      LOG_LEVEL: error
+      NEXT_RUNTIME: nodejs
+      NODE_ENV: production
+      NOTIFICATIONS_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Run unit tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build

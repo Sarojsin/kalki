@@ -1,0 +1,216 @@
+import { ObjectId } from "mongodb";
+import { getCollection } from "./db";
+import { logger } from "./logger";
+import type { ProductCardData } from "@/components/product/ProductCard";
+
+export interface StorefrontProduct extends ProductCardData {
+  description_en: string;
+  description_ne: string;
+  categoryId: string | null;
+  featured: boolean;
+}
+
+export interface StorefrontCategory {
+  _id: string;
+  name_en: string;
+  name_ne: string;
+  slug: string;
+  imageUrl: string;
+}
+
+export interface StorefrontPromotion {
+  _id: string;
+  mediaType: "video" | "image";
+  mediaUrl: string;
+  posterUrl: string;
+  caption_en: string;
+  caption_ne: string;
+}
+
+/**
+ * Storefront reads never throw. A database hiccup renders an empty section
+ * instead of a 500 page, which is far better for a customer mid-checkout.
+ */
+async function safe<T>(name: string, fn: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    logger.error("catalog.read_failed", {
+      name,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return fallback;
+  }
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function toProduct(doc: Record<string, unknown>): StorefrontProduct {
+  return {
+    _id: String(doc._id),
+    name_en: String(doc.name_en ?? ""),
+    name_ne: String(doc.name_ne ?? ""),
+    unit: String(doc.unit ?? ""),
+    price: Number(doc.price ?? 0),
+    imageUrl: String(doc.imageUrl ?? ""),
+    inStock: Boolean(doc.inStock),
+    description_en: String(doc.description_en ?? ""),
+    description_ne: String(doc.description_ne ?? ""),
+    categoryId: doc.categoryId ? String(doc.categoryId) : null,
+    featured: Boolean(doc.featured),
+  };
+}
+
+export function getFeaturedProducts(limit = 8) {
+  return safe(
+    "featuredProducts",
+    async () => {
+      const products = await getCollection("products");
+      const docs = await products
+        .find({ active: true, featured: true })
+        .sort({ sortOrder: 1, createdAt: -1 })
+        .limit(limit)
+        .toArray();
+      return docs.map(toProduct);
+    },
+    [] as StorefrontProduct[]
+  );
+}
+
+export function getLatestProducts(limit = 12) {
+  return safe(
+    "latestProducts",
+    async () => {
+      const products = await getCollection("products");
+      const docs = await products
+        .find({ active: true })
+        .sort({ sortOrder: 1, createdAt: -1 })
+        .limit(limit)
+        .toArray();
+      return docs.map(toProduct);
+    },
+    [] as StorefrontProduct[]
+  );
+}
+
+export function getActiveCategories() {  return safe(
+    "categories",
+    async () => {
+      const categories = await getCollection("categories");
+      const docs = await categories
+        .find({ active: true })
+        .sort({ sortOrder: 1, name_en: 1 })
+        .toArray();
+      return docs.map((doc) => ({
+        _id: String(doc._id),
+        name_en: String(doc.name_en ?? ""),
+        name_ne: String(doc.name_ne ?? ""),
+        slug: String(doc.slug ?? ""),
+        imageUrl: String(doc.imageUrl ?? ""),
+      })) satisfies StorefrontCategory[];
+    },
+    [] as StorefrontCategory[]
+  );
+}
+
+export function getActivePromotions() {
+  return safe(
+    "promotions",
+    async () => {
+      const promotions = await getCollection("promotions");
+      const docs = await promotions
+        .find({ active: true })
+        .sort({ sortOrder: 1, createdAt: -1 })
+        .limit(6)
+        .toArray();
+      return docs.map((doc) => ({
+        _id: String(doc._id),
+        mediaType: doc.mediaType === "video" ? "video" : "image",
+        mediaUrl: String(doc.mediaUrl ?? ""),
+        posterUrl: String(doc.posterUrl ?? ""),
+        caption_en: String(doc.caption_en ?? ""),
+        caption_ne: String(doc.caption_ne ?? ""),
+      })) satisfies StorefrontPromotion[];
+    },
+    [] as StorefrontPromotion[]
+  );
+}
+
+export function getProductById(id: string) {
+  return safe(
+    "product",
+    async () => {
+      if (!ObjectId.isValid(id)) return null;
+      const products = await getCollection("products");
+      const doc = await products.findOne({
+        _id: new ObjectId(id),
+        active: true,
+      });
+      return doc ? toProduct(doc) : null;
+    },
+    null as StorefrontProduct | null
+  );
+}
+
+export function getCategoryBySlug(slug: string) {
+  return safe(
+    "category",
+    async () => {
+      const categories = await getCollection("categories");
+      const doc = await categories.findOne({ slug, active: true });
+      if (!doc) return null;
+      return {
+        _id: String(doc._id),
+        name_en: String(doc.name_en ?? ""),
+        name_ne: String(doc.name_ne ?? ""),
+        slug: String(doc.slug ?? ""),
+        imageUrl: String(doc.imageUrl ?? ""),
+      } satisfies StorefrontCategory;
+    },
+    null as StorefrontCategory | null
+  );
+}
+
+export function getProductsByCategory(categoryId: string) {
+  return safe(
+    "productsByCategory",
+    async () => {
+      if (!ObjectId.isValid(categoryId)) return [];
+      const products = await getCollection("products");
+      const docs = await products
+        .find({ active: true, categoryId: new ObjectId(categoryId) })
+        .sort({ sortOrder: 1, createdAt: -1 })
+        .toArray();
+      return docs.map(toProduct);
+    },
+    [] as StorefrontProduct[]
+  );
+}
+
+export function searchProducts(query: string) {
+  return safe(
+    "searchProducts",
+    async () => {
+      const term = query.trim();
+      if (term.length < 2) return [];
+      const pattern = new RegExp(escapeRegex(term), "i");
+      const products = await getCollection("products");
+      const docs = await products
+        .find({
+          active: true,
+          $or: [
+            { name_en: pattern },
+            { name_ne: pattern },
+            { description_en: pattern },
+          ],
+        })
+        .sort({ inStock: -1, sortOrder: 1 })
+        .limit(60)
+        .toArray();
+      return docs.map(toProduct);
+    },
+    [] as StorefrontProduct[]
+  );
+}

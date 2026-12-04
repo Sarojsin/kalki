@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
 
 # debug
 npm-debug.log*
@@ -30,8 +32,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files — every variant, including atlas-credentials.env
+.env
+.env.*
+*.env
+*.env.*
+!*.env.example
+*credentials*
+*credential*
+*service-account*.json
 
 # vercel
 .vercel

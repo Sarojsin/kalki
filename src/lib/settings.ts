@@ -1,0 +1,95 @@
+import { getCollection } from "./db";
+import type {
+  DeliverySettingsInput,
+  NotificationSettingsInput,
+  PaymentSettingsInput,
+} from "./validation";
+
+export type SettingsId = "delivery" | "payment" | "notifications";
+
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
+function defaultStoreHours() {
+  const days = {} as Record<
+    (typeof WEEKDAYS)[number],
+    { open: string; close: string; closed: boolean }
+  >;
+  for (const day of WEEKDAYS) {
+    days[day] = { open: "07:00", close: "21:00", closed: false };
+  }
+  return { timezone: "Asia/Kathmandu" as const, days };
+}
+
+export const DEFAULT_DELIVERY_SETTINGS: DeliverySettingsInput = {
+  maxRadiusKm: 8,
+  tiers: [
+    { upToKm: 2, fee: 30 },
+    { upToKm: 5, fee: 60 },
+    { upToKm: 8, fee: 100 },
+  ],
+  freeDeliveryAbove: 1500,
+  manuallyClosed: false,
+  storeHours: defaultStoreHours(),
+};
+
+export const DEFAULT_PAYMENT_SETTINGS: PaymentSettingsInput = {
+  codEnabled: true,
+  paymentQrs: [],
+};
+
+export function defaultNotificationSettings(): NotificationSettingsInput {
+  return {
+    ownerAlertEmail: process.env.OWNER_ALERT_EMAIL || "",
+    telegramEnabled: true,
+    emailEnabled: true,
+  };
+}
+
+async function readSettings<T>(id: SettingsId, fallback: T): Promise<T> {
+  const collection = await getCollection<{ _id: SettingsId } & Record<string, unknown>>(
+    "settings"
+  );
+  const doc = await collection.findOne({ _id: id });
+  if (!doc) return fallback;
+  const { _id, ...rest } = doc;
+  return { ...fallback, ...rest } as T;
+}
+
+async function writeSettings(id: SettingsId, value: object): Promise<void> {
+  const collection = await getCollection("settings");
+  await collection.updateOne(
+    { _id: id as unknown as never },
+    { $set: { ...value, updatedAt: new Date() } },
+    { upsert: true }
+  );
+}
+
+export function getDeliverySettings() {
+  return readSettings<DeliverySettingsInput>(
+    "delivery",
+    DEFAULT_DELIVERY_SETTINGS
+  );
+}
+
+export function saveDeliverySettings(value: DeliverySettingsInput) {
+  return writeSettings("delivery", value);
+}
+
+export function getPaymentSettings() {
+  return readSettings<PaymentSettingsInput>("payment", DEFAULT_PAYMENT_SETTINGS);
+}
+
+export function savePaymentSettings(value: PaymentSettingsInput) {
+  return writeSettings("payment", value);
+}
+
+export function getNotificationSettings() {
+  return readSettings<NotificationSettingsInput>(
+    "notifications",
+    defaultNotificationSettings()
+  );
+}
+
+export function saveNotificationSettings(value: NotificationSettingsInput) {
+  return writeSettings("notifications", value);
+}

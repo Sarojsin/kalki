@@ -1,0 +1,581 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  BellRing,
+  Clock,
+  CreditCard,
+  MapPin,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import ImageUploadField from "@/components/admin/ImageUploadField";
+
+type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+interface DayHours {
+  open: string;
+  close: string;
+  closed: boolean;
+}
+
+interface DeliverySettings {
+  maxRadiusKm: number;
+  tiers: { upToKm: number; fee: number }[];
+  freeDeliveryAbove: number | null;
+  manuallyClosed: boolean;
+  storeHours: { timezone: string; days: Record<Day, DayHours> };
+}
+
+interface PaymentQr {
+  label_en: string;
+  label_ne: string;
+  imageUrl: string;
+  accountDetails: string;
+  active: boolean;
+  sortOrder: number;
+}
+
+interface PaymentSettings {
+  codEnabled: boolean;
+  paymentQrs: PaymentQr[];
+}
+
+interface NotificationSettings {
+  ownerAlertEmail: string;
+  telegramEnabled: boolean;
+  emailEnabled: boolean;
+}
+
+const DAYS: { key: Day; label: string }[] = [
+  { key: "mon", label: "Monday" },
+  { key: "tue", label: "Tuesday" },
+  { key: "wed", label: "Wednesday" },
+  { key: "thu", label: "Thursday" },
+  { key: "fri", label: "Friday" },
+  { key: "sat", label: "Saturday" },
+  { key: "sun", label: "Sunday" },
+];
+
+const EMPTY_QR: PaymentQr = {
+  label_en: "",
+  label_ne: "",
+  imageUrl: "",
+  accountDetails: "",
+  active: true,
+  sortOrder: 0,
+};
+
+export default function SettingsPage() {
+  const [delivery, setDelivery] = useState<DeliverySettings | null>(null);
+  const [payment, setPayment] = useState<PaymentSettings | null>(null);
+  const [notifications, setNotifications] =
+    useState<NotificationSettings | null>(null);
+
+  const [saving, setSaving] = useState("");
+  const [message, setMessage] = useState("");
+  const [testResult, setTestResult] = useState<Record<string, string>>({});
+
+  const load = useCallback(async () => {
+    const [deliveryResponse, paymentResponse, notificationsResponse] =
+      await Promise.all([
+        fetch("/api/delivery-settings"),
+        fetch("/api/payment-settings"),
+        fetch("/api/admin/notification-settings"),
+      ]);
+
+    if (deliveryResponse.ok) setDelivery(await deliveryResponse.json());
+    if (paymentResponse.ok) setPayment(await paymentResponse.json());
+    if (notificationsResponse.ok)
+      setNotifications(await notificationsResponse.json());
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function save(
+    name: string,
+    url: string,
+    body: unknown
+  ) {
+    setSaving(name);
+    setMessage("");
+    try {
+      const response = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({}));
+      setMessage(
+        response.ok ? "Saved." : data.error || "Could not save the settings"
+      );
+    } catch {
+      setMessage("Could not save the settings");
+    } finally {
+      setSaving("");
+    }
+  }
+
+  async function test(channel: "telegram" | "email") {
+    setTestResult((current) => ({ ...current, [channel]: "Testing…" }));
+    try {
+      const response = await fetch("/api/admin/notification-settings/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channel }),
+      });
+      const data = await response.json();
+      setTestResult((current) => ({
+        ...current,
+        [channel]: `${data.status}${
+          data.error ? ` — ${data.error}` : ""
+        }`,
+      }));
+    } catch {
+      setTestResult((current) => ({ ...current, [channel]: "Failed" }));
+    }
+  }
+
+  if (!delivery || !payment || !notifications) {
+    return <p className="text-sm text-gray-500">Loading settings…</p>;
+  }
+
+  // Drop only rows the admin added and left completely blank. Anything with a
+  // label or image is kept so the server can return a precise validation error
+  // instead of the row silently disappearing on save.
+  const activeQrs = payment.paymentQrs.filter(
+    (qr) => qr.label_en.trim() || qr.imageUrl.trim()
+  );
+
+  return (
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <p className="text-sm text-gray-500">
+          Delivery pricing, payment methods and owner notifications.
+        </p>
+      </div>
+
+      {message && (
+        <div className="rounded-lg bg-gray-100 p-3 text-sm text-gray-700">
+          {message}
+        </div>
+      )}
+
+      {/* Store hours */}
+      <section className="rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900">
+          <Clock className="h-4 w-4 text-emerald-600" /> Store hours
+        </h2>
+
+        <label className="mb-4 flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-sm">
+          <input
+            type="checkbox"
+            checked={delivery.manuallyClosed}
+            onChange={(event) =>
+              setDelivery({ ...delivery, manuallyClosed: event.target.checked })
+            }
+            className="accent-amber-600"
+          />
+          <span className="font-medium text-amber-800">
+            Temporarily close the store (blocks all new orders)
+          </span>
+        </label>
+
+        <div className="space-y-2">
+          {DAYS.map(({ key, label }) => {
+            const day = delivery.storeHours.days[key];
+            return (
+              <div
+                key={key}
+                className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 text-sm"
+              >
+                <span className="text-gray-700">{label}</span>
+                <input
+                  type="time"
+                  value={day.open}
+                  disabled={day.closed}
+                  onChange={(event) =>
+                    setDelivery({
+                      ...delivery,
+                      storeHours: {
+                        ...delivery.storeHours,
+                        days: {
+                          ...delivery.storeHours.days,
+                          [key]: { ...day, open: event.target.value },
+                        },
+                      },
+                    })
+                  }
+                  className="rounded-lg border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100"
+                />
+                <input
+                  type="time"
+                  value={day.close}
+                  disabled={day.closed}
+                  onChange={(event) =>
+                    setDelivery({
+                      ...delivery,
+                      storeHours: {
+                        ...delivery.storeHours,
+                        days: {
+                          ...delivery.storeHours.days,
+                          [key]: { ...day, close: event.target.value },
+                        },
+                      },
+                    })
+                  }
+                  className="rounded-lg border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100"
+                />
+                <label className="flex items-center gap-1 text-xs text-gray-500">
+                  <input
+                    type="checkbox"
+                    checked={day.closed}
+                    onChange={(event) =>
+                      setDelivery({
+                        ...delivery,
+                        storeHours: {
+                          ...delivery.storeHours,
+                          days: {
+                            ...delivery.storeHours.days,
+                            [key]: { ...day, closed: event.target.checked },
+                          },
+                        },
+                      })
+                    }
+                    className="accent-red-500"
+                  />
+                  Closed
+                </label>
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          onClick={() =>
+            save("delivery", "/api/delivery-settings", delivery)
+          }
+          disabled={saving !== ""}
+          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+        >
+          {saving === "delivery" ? "Saving…" : "Save store hours & delivery"}
+        </button>
+      </section>
+
+      {/* Delivery pricing */}
+      <section className="rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900">
+          <MapPin className="h-4 w-4 text-emerald-600" /> Delivery pricing
+        </h2>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Maximum radius (km)
+            </span>
+            <input
+              type="number"
+              step="0.5"
+              value={delivery.maxRadiusKm}
+              onChange={(event) =>
+                setDelivery({
+                  ...delivery,
+                  maxRadiusKm: Number(event.target.value),
+                })
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Free delivery above (Rs, blank to disable)
+            </span>
+            <input
+              type="number"
+              value={delivery.freeDeliveryAbove ?? ""}
+              onChange={(event) =>
+                setDelivery({
+                  ...delivery,
+                  freeDeliveryAbove: event.target.value
+                    ? Number(event.target.value)
+                    : null,
+                })
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 space-y-2">
+          <p className="text-xs font-medium text-gray-700">Distance tiers</p>
+          {delivery.tiers.map((tier, index) => (
+            <div key={index} className="flex items-center gap-2">
+              <span className="text-xs text-gray-500">Up to</span>
+              <input
+                type="number"
+                step="0.5"
+                value={tier.upToKm}
+                onChange={(event) => {
+                  const tiers = [...delivery.tiers];
+                  tiers[index] = { ...tier, upToKm: Number(event.target.value) };
+                  setDelivery({ ...delivery, tiers });
+                }}
+                className="w-20 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+              />
+              <span className="text-xs text-gray-500">km → Rs</span>
+              <input
+                type="number"
+                value={tier.fee}
+                onChange={(event) => {
+                  const tiers = [...delivery.tiers];
+                  tiers[index] = { ...tier, fee: Number(event.target.value) };
+                  setDelivery({ ...delivery, tiers });
+                }}
+                className="w-24 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+              />
+              <button
+                onClick={() =>
+                  setDelivery({
+                    ...delivery,
+                    tiers: delivery.tiers.filter((_, i) => i !== index),
+                  })
+                }
+                className="rounded p-1 text-gray-400 hover:text-red-600"
+                aria-label="Remove tier"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() =>
+              setDelivery({
+                ...delivery,
+                tiers: [
+                  ...delivery.tiers,
+                  { upToKm: delivery.maxRadiusKm, fee: 0 },
+                ],
+              })
+            }
+            className="flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add tier
+          </button>
+          <p className="text-xs text-gray-400">
+            The last tier must reach the maximum radius.
+          </p>
+        </div>
+      </section>
+
+      {/* Payment */}
+      <section className="rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900">
+          <CreditCard className="h-4 w-4 text-emerald-600" /> Payment
+        </h2>
+
+        <label className="mb-4 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={payment.codEnabled}
+            onChange={(event) =>
+              setPayment({ ...payment, codEnabled: event.target.checked })
+            }
+            className="accent-emerald-600"
+          />
+          <span className="text-gray-700">Enable cash on delivery</span>
+        </label>
+
+        <div className="space-y-4">
+          {payment.paymentQrs.map((qr, index) => (
+            <div
+              key={index}
+              className="space-y-2 rounded-lg border border-gray-200 p-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-gray-700">
+                  QR #{index + 1}
+                </span>
+                <button
+                  onClick={() =>
+                    setPayment({
+                      ...payment,
+                      paymentQrs: payment.paymentQrs.filter(
+                        (_, i) => i !== index
+                      ),
+                    })
+                  }
+                  className="rounded p-1 text-gray-400 hover:text-red-600"
+                  aria-label="Remove QR"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  value={qr.label_en}
+                  onChange={(event) => {
+                    const paymentQrs = [...payment.paymentQrs];
+                    paymentQrs[index] = {
+                      ...qr,
+                      label_en: event.target.value,
+                    };
+                    setPayment({ ...payment, paymentQrs });
+                  }}
+                  placeholder="Label (e.g. eSewa)"
+                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                />
+                <input
+                  value={qr.accountDetails}
+                  onChange={(event) => {
+                    const paymentQrs = [...payment.paymentQrs];
+                    paymentQrs[index] = {
+                      ...qr,
+                      accountDetails: event.target.value,
+                    };
+                    setPayment({ ...payment, paymentQrs });
+                  }}
+                  placeholder="Account details"
+                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <ImageUploadField
+                label="QR image"
+                value={qr.imageUrl}
+                onChange={(url) => {
+                  const paymentQrs = [...payment.paymentQrs];
+                  paymentQrs[index] = { ...qr, imageUrl: url };
+                  setPayment({ ...payment, paymentQrs });
+                }}
+                folder="kalki-store/promotions"
+              />
+            </div>
+          ))}
+
+          <button
+            onClick={() =>
+              setPayment({
+                ...payment,
+                paymentQrs: [...payment.paymentQrs, { ...EMPTY_QR }],
+              })
+            }
+            className="flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add payment QR
+          </button>
+        </div>
+
+        <button
+          onClick={() =>
+            save("payment", "/api/payment-settings", {
+              codEnabled: payment.codEnabled,
+              paymentQrs: activeQrs,
+            })
+          }
+          disabled={saving !== ""}
+          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+        >
+          {saving === "payment" ? "Saving…" : "Save payment settings"}
+        </button>
+      </section>
+
+      {/* Notifications */}
+      <section className="rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900">
+          <BellRing className="h-4 w-4 text-emerald-600" /> Owner notifications
+        </h2>
+
+        <label className="block">
+          <span className="mb-1 block text-xs font-medium text-gray-700">
+            Alert email (Resend)
+          </span>
+          <input
+            type="email"
+            value={notifications.ownerAlertEmail}
+            onChange={(event) =>
+              setNotifications({
+                ...notifications,
+                ownerAlertEmail: event.target.value,
+              })
+            }
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          />
+        </label>
+
+        <div className="mt-3 flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={notifications.telegramEnabled}
+              onChange={(event) =>
+                setNotifications({
+                  ...notifications,
+                  telegramEnabled: event.target.checked,
+                })
+              }
+              className="accent-emerald-600"
+            />
+            <span className="text-gray-700">Telegram</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={notifications.emailEnabled}
+              onChange={(event) =>
+                setNotifications({
+                  ...notifications,
+                  emailEnabled: event.target.checked,
+                })
+              }
+              className="accent-emerald-600"
+            />
+            <span className="text-gray-700">Email</span>
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => test("telegram")}
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Send test to Telegram
+          </button>
+          <button
+            onClick={() => test("email")}
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Send test email
+          </button>
+          {testResult.telegram && (
+            <span className="text-xs text-gray-500">
+              Telegram: {testResult.telegram}
+            </span>
+          )}
+          {testResult.email && (
+            <span className="text-xs text-gray-500">
+              Email: {testResult.email}
+            </span>
+          )}
+        </div>
+
+        <button
+          onClick={() =>
+            save(
+              "notifications",
+              "/api/admin/notification-settings",
+              notifications
+            )
+          }
+          disabled={saving !== ""}
+          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+        >
+          {saving === "notifications" ? "Saving…" : "Save notification settings"}
+        </button>
+      </section>
+    </div>
+  );
+}
