@@ -40,6 +40,13 @@ How the grocery-delivery store works end to end, and how to operate it.
 - Store open check: `lib/storeHours.ts` (`manuallyClosed`, per-day `closed`, hours window).
 - Store closed → checkout blocks placing orders.
 
+## Data retention
+
+- **Permanent:** `products`, `categories`, `settings`, `users` (admin).
+- **Temporary:** `orders` — TTL index on `createdAt` (7 days) auto-deletes customer orders
+  (customer details, items, location, notifications) after 7 days.
+
+
 ## Payments
 
 - COD enabled/disabled via settings; QR list via Cloudinary uploads.

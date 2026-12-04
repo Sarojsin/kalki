@@ -35,9 +35,12 @@ async function run(): Promise<void> {
         { unique: true, sparse: true }
       ),
     db.collection("orders").createIndex({ createdAt: -1 }),
-    db
-      .collection("orders")
-      .createIndex({ status: 1, createdAt: -1 }),
+    // Customer order data is temporary: auto-delete 7 days after creation.
+    db.collection("orders").createIndex(
+      { createdAt: 1 },
+      { expireAfterSeconds: 7 * 24 * 60 * 60 }
+    ),
+    db.collection("orders").createIndex({ status: 1, createdAt: -1 }),
     db
       .collection("orders")
       .createIndex(
