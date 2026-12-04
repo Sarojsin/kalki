@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    command:
+      - sh
+      - -c
+      - npm run dev -- -H 0.0.0.0 -p 3000
+    environment:
+      NODE_ENV: development
+      MONGO_URI: mongodb://mongo:27017/kalki-store
+      MONGO_DB_NAME: kalki-store
+      JWT_SECRET: dev-only-jwt-secret-please-change-this-0123456789abcdef
+      STORE_LAT: "27.6707981"
+      STORE_LNG: "85.2486751"
+      APP_URL: "http://localhost:3000"
+      NOTIFICATIONS_ENABLED: "false"
+      LOG_LEVEL: "debug"
+      CLOUDINARY_CLOUD_NAME: "demo-cloud"
+      CLOUDINARY_API_KEY: "demo-key"
+      CLOUDINARY_API_SECRET: "demo-secret"
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHAT_ID: ""
+      RESEND_API_KEY: ""
+      RESEND_FROM: "onboarding@resend.dev"
+      OWNER_ALERT_EMAIL: ""
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"

@@ -49,6 +49,23 @@ npm run build
 npm run start
 ```
 
+## Docker (local demo / team member run)
+
+Uses two containers: local **MongoDB 8** + the Next.js **app**.
+
+```bash
+# Production-like run (seeds demo data automatically on first boot)
+docker compose up --build
+
+# Dev run with hot reload
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+- App: http://localhost:3000
+- MongoDB: `mongodb://mongo:27017/kalki-store` (volume `mongo-data`)
+- Seeded admin: `admin@kalki.store` / `DevKalki2026`
+- No real secrets are included — only local dev placeholders are used inside the compose files.
+
 ## Health & ops endpoints
 
 - `GET /api/health` — health check

@@ -1,0 +1,68 @@
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--eval",
+          "db.adminCommand('ping').ok",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  seed:
+    build: .
+    command:
+      - sh
+      - -c
+      - >-
+        node scripts/seed-defaults.js &&
+        node scripts/seed-products.js &&
+        node scripts/seed-admin.js admin@kalki.store DevKalki2026
+    environment:
+      MONGO_URI: mongodb://mongo:27017/kalki-store
+      ADMIN_EMAIL: admin@kalki.store
+      ADMIN_PASSWORD: DevKalki2026
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/kalki-store
+      MONGO_DB_NAME: kalki-store
+      JWT_SECRET: dev-only-jwt-secret-please-change-this-0123456789abcdef
+      STORE_LAT: "27.6707981"
+      STORE_LNG: "85.2486751"
+      APP_URL: "http://localhost:3000"
+      NOTIFICATIONS_ENABLED: "false"
+      LOG_LEVEL: "info"
+      CLOUDINARY_CLOUD_NAME: "demo-cloud"
+      CLOUDINARY_API_KEY: "demo-key"
+      CLOUDINARY_API_SECRET: "demo-secret"
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHAT_ID: ""
+      RESEND_API_KEY: ""
+      RESEND_FROM: "onboarding@resend.dev"
+      OWNER_ALERT_EMAIL: ""
+    depends_on:
+      mongo:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+
+volumes:
+  mongo-data:
