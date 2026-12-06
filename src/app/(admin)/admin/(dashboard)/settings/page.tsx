@@ -7,6 +7,7 @@ import {
   CreditCard,
   MapPin,
   Plus,
+  Store,
   Trash2,
 } from "lucide-react";
 import ImageUploadField from "@/components/admin/ImageUploadField";
@@ -47,6 +48,13 @@ interface NotificationSettings {
   emailEnabled: boolean;
 }
 
+interface StoreProfile {
+  shopName: string;
+  phone: string;
+  address: string;
+  panVat: string;
+}
+
 const DAYS: { key: Day; label: string }[] = [
   { key: "mon", label: "Monday" },
   { key: "tue", label: "Tuesday" },
@@ -71,23 +79,30 @@ export default function SettingsPage() {
   const [payment, setPayment] = useState<PaymentSettings | null>(null);
   const [notifications, setNotifications] =
     useState<NotificationSettings | null>(null);
+  const [profile, setProfile] = useState<StoreProfile | null>(null);
 
   const [saving, setSaving] = useState("");
   const [message, setMessage] = useState("");
   const [testResult, setTestResult] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
-    const [deliveryResponse, paymentResponse, notificationsResponse] =
-      await Promise.all([
-        fetch("/api/delivery-settings"),
-        fetch("/api/payment-settings"),
-        fetch("/api/admin/notification-settings"),
-      ]);
+    const [
+      deliveryResponse,
+      paymentResponse,
+      notificationsResponse,
+      profileResponse,
+    ] = await Promise.all([
+      fetch("/api/delivery-settings"),
+      fetch("/api/payment-settings"),
+      fetch("/api/admin/notification-settings"),
+      fetch("/api/admin/store-profile"),
+    ]);
 
     if (deliveryResponse.ok) setDelivery(await deliveryResponse.json());
     if (paymentResponse.ok) setPayment(await paymentResponse.json());
     if (notificationsResponse.ok)
       setNotifications(await notificationsResponse.json());
+    if (profileResponse.ok) setProfile(await profileResponse.json());
   }, []);
 
   useEffect(() => {
@@ -138,7 +153,7 @@ export default function SettingsPage() {
     }
   }
 
-  if (!delivery || !payment || !notifications) {
+  if (!delivery || !payment || !notifications || !profile) {
     return <p className="text-sm text-gray-500">Loading settings…</p>;
   }
 
@@ -163,6 +178,80 @@ export default function SettingsPage() {
           {message}
         </div>
       )}
+
+      {/* Store profile */}
+      <section className="rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-1 flex items-center gap-2 text-base font-bold text-gray-900">
+          <Store className="h-4 w-4 text-emerald-600" /> Store profile
+        </h2>
+        <p className="mb-4 text-xs text-gray-500">
+          Printed on order bills, the PDF invoice and Telegram messages.
+        </p>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Shop name
+            </span>
+            <input
+              type="text"
+              value={profile.shopName}
+              onChange={(event) =>
+                setProfile({ ...profile, shopName: event.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Phone
+            </span>
+            <input
+              type="tel"
+              value={profile.phone}
+              onChange={(event) =>
+                setProfile({ ...profile, phone: event.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Address
+            </span>
+            <input
+              type="text"
+              value={profile.address}
+              onChange={(event) =>
+                setProfile({ ...profile, address: event.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              PAN / VAT number
+            </span>
+            <input
+              type="text"
+              value={profile.panVat}
+              onChange={(event) =>
+                setProfile({ ...profile, panVat: event.target.value })
+              }
+              placeholder="e.g. 123456789"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
+        </div>
+
+        <button
+          onClick={() => save("profile", "/api/admin/store-profile", profile)}
+          disabled={saving !== ""}
+          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+        >
+          {saving === "profile" ? "Saving…" : "Save store profile"}
+        </button>
+      </section>
 
       {/* Store hours */}
       <section className="rounded-xl border border-gray-200 bg-white p-5">

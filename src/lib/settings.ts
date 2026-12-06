@@ -3,9 +3,14 @@ import type {
   DeliverySettingsInput,
   NotificationSettingsInput,
   PaymentSettingsInput,
+  StoreProfileInput,
 } from "./validation";
 
-export type SettingsId = "delivery" | "payment" | "notifications";
+export type SettingsId =
+  | "delivery"
+  | "payment"
+  | "notifications"
+  | "storeProfile";
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -92,4 +97,22 @@ export function getNotificationSettings() {
 
 export function saveNotificationSettings(value: NotificationSettingsInput) {
   return writeSettings("notifications", value);
+}
+
+export const DEFAULT_STORE_PROFILE: StoreProfileInput = {
+  shopName: "Kalki Store",
+  phone: process.env.STORE_PHONE || "",
+  address: process.env.STORE_ADDRESS || "Kathmandu, Nepal",
+  panVat: process.env.STORE_PAN_VAT || "",
+};
+
+export function getStoreProfile() {
+  return readSettings<StoreProfileInput>(
+    "storeProfile",
+    DEFAULT_STORE_PROFILE
+  );
+}
+
+export function saveStoreProfile(value: StoreProfileInput) {
+  return writeSettings("storeProfile", value);
 }

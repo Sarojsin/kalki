@@ -2,6 +2,7 @@ import { logger } from "../logger";
 import { skipped, type ChannelResult } from "./types";
 
 const TIMEOUT_MS = 5000;
+const DOCUMENT_TIMEOUT_MS = 15000;
 const RETRY_DELAY_MS = 500;
 
 function sleep(ms: number) {
@@ -84,4 +85,61 @@ export async function sendTelegram(
 
   logger.warn("telegram.failed", { attempts, error: lastError });
   return { status: "failed", attempts, error: lastError };
+}
+
+/**
+ * Sends a document (e.g. the PDF invoice) with an optional HTML caption.
+ */
+export async function sendTelegramDocument(
+  file: { filename: string; data: Uint8Array },
+  caption: string,
+  enabled: boolean
+): Promise<ChannelResult> {
+  if (!enabled) return skipped("telegram disabled");
+
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return skipped("telegram not configured");
+
+  let lastError: string | null = null;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const form = new FormData();
+      form.append("chat_id", chatId);
+      if (caption) {
+        form.append("caption", caption);
+        form.append("parse_mode", "HTML");
+      }
+      // Copy into a fresh ArrayBuffer so the Blob part type is satisfied.
+      const bytes = new Uint8Array(file.data.byteLength);
+      bytes.set(file.data);
+      form.append(
+        "document",
+        new Blob([bytes.buffer], { type: "application/pdf" }),
+        file.filename
+      );
+
+      const response = await fetch(
+        `https://api.telegram.org/bot${token}/sendDocument`,
+        {
+          method: "POST",
+          body: form,
+          signal: AbortSignal.timeout(DOCUMENT_TIMEOUT_MS),
+        }
+      );
+
+      if (!response.ok) {
+        const body = await response.text().catch(() => "");
+        throw new Error(`Telegram ${response.status}: ${body.slice(0, 200)}`);
+      }
+      return { status: "sent", attempts: attempt, error: null };
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (attempt === 1) await sleep(RETRY_DELAY_MS);
+    }
+  }
+
+  logger.warn("telegram.document_failed", { error: lastError });
+  return { status: "failed", attempts: 2, error: lastError };
 }

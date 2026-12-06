@@ -161,8 +161,16 @@ export const notificationSettingsSchema = z.object({
   emailEnabled: z.boolean(),
 });
 
+export const storeProfileSchema = z.object({
+  shopName: z.string().trim().min(1).max(120),
+  phone: z.string().trim().max(30).optional().default(""),
+  address: z.string().trim().max(200).optional().default(""),
+  panVat: z.string().trim().max(30).optional().default(""),
+});
+
 export type DeliverySettingsInput = z.infer<typeof deliverySettingsSchema>;
 export type PaymentSettingsInput = z.infer<typeof paymentSettingsSchema>;
 export type NotificationSettingsInput = z.infer<
   typeof notificationSettingsSchema
 >;
+export type StoreProfileInput = z.infer<typeof storeProfileSchema>;

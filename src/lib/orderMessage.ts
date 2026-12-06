@@ -44,9 +44,17 @@ export interface MessageOrder {
   createdAt: Date | string;
 }
 
+export interface StoreProfileInfo {
+  shopName: string;
+  phone?: string;
+  address?: string;
+  panVat?: string;
+}
+
 export interface BuildOptions {
   appUrl?: string;
   locale?: "en" | "ne";
+  storeProfile?: StoreProfileInfo;
 }
 
 type Block =
@@ -143,6 +151,24 @@ function buildSections(
 ): Section[] {
   const sections: Section[] = [];
 
+  const shop = options.storeProfile;
+  if (shop?.shopName) {
+    const shopBlocks: Block[] = [
+      { type: "heading", text: `🧾 ${shop.shopName}` },
+    ];
+    if (shop.address) {
+      shopBlocks.push({ type: "line", value: shop.address });
+    }
+    if (shop.phone) {
+      shopBlocks.push({ type: "line", label: "Phone", value: shop.phone });
+    }
+    if (shop.panVat) {
+      shopBlocks.push({ type: "line", label: "PAN/VAT", value: shop.panVat });
+    }
+    shopBlocks.push({ type: "divider" });
+    sections.push({ key: "shop", blocks: shopBlocks });
+  }
+
   sections.push({
     key: "header",
     blocks: [
@@ -168,9 +194,9 @@ function buildSections(
 
   const itemBlocks: Block[] = order.items.map((item) => ({
     type: "line",
-    value: `• ${item.name_en} (${item.unit}) × ${item.qty} — ${formatRs(
-      item.lineTotal
-    )}`,
+    value: `• ${item.name_en} (${item.unit}) × ${item.qty}${
+      item.qty > 1 ? ` @ ${formatRs(item.price)}` : ""
+    } — ${formatRs(item.lineTotal)}`,
   }));
   sections.push({ key: "items", blocks: itemBlocks });
 

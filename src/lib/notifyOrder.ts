@@ -7,9 +7,14 @@ import {
   type OrderEvent,
 } from "./orderMessage";
 import { sendEmail } from "./notify/email";
-import { sendTelegram } from "./notify/telegram";
+import { sendTelegram, sendTelegramDocument } from "./notify/telegram";
 import type { ChannelResult } from "./notify/types";
-import { getNotificationSettings } from "./settings";
+import {
+  DEFAULT_STORE_PROFILE,
+  getNotificationSettings,
+  getStoreProfile,
+} from "./settings";
+import { buildInvoicePdf } from "./invoicePdf";
 
 export interface NotificationEntry {
   channel: "telegram" | "email";
@@ -58,6 +63,20 @@ function entry(
   };
 }
 
+/** Worst outcome of two sends on the same channel, with attempts summed. */
+function combine(a: ChannelResult, b: ChannelResult): ChannelResult {
+  const attempts = a.attempts + b.attempts;
+  if (b.status === "skipped") return { ...a, attempts };
+  if (a.status === "skipped") return { ...b, attempts };
+  if (a.status === "sent" && b.status === "sent") {
+    return { status: "sent", attempts, error: null };
+  }
+  if (a.status === "failed" && b.status === "failed") {
+    return { status: "failed", attempts, error: a.error ?? b.error };
+  }
+  return { status: "partial", attempts, error: a.error ?? b.error };
+}
+
 /**
  * Builds, delivers and records an order notification across every channel.
  *
@@ -74,7 +93,10 @@ export async function notifyOrder(
   const notificationsEnabled = process.env.NOTIFICATIONS_ENABLED !== "false";
 
   try {
-    const settings = await getNotificationSettings();
+    const [settings, storeProfile] = await Promise.all([
+      getNotificationSettings(),
+      getStoreProfile().catch(() => DEFAULT_STORE_PROFILE),
+    ]);
     const alreadySent = new Set(
       (order.notifications ?? [])
         .filter(
@@ -96,13 +118,41 @@ export async function notifyOrder(
     const message = buildOrderMessage(
       { ...order, _id: String(order._id) },
       event,
-      { appUrl: process.env.APP_URL }
+      { appUrl: process.env.APP_URL, storeProfile }
     );
 
+    const telegramSend = (async (): Promise<ChannelResult | null> => {
+      if (!sendTelegramChannel) return null;
+
+      const textResult = await sendTelegram(
+        message.telegramChunks,
+        notificationsEnabled
+      );
+      if (event !== "created") return textResult;
+
+      // New orders also get the PDF invoice as a Telegram document.
+      try {
+        const pdf = await buildInvoicePdf(
+          { ...order, _id: String(order._id) },
+          storeProfile
+        );
+        const documentResult = await sendTelegramDocument(
+          { filename: `invoice-${order.orderNumber}.pdf`, data: pdf },
+          `🧾 Invoice ${order.orderNumber}`,
+          notificationsEnabled
+        );
+        return combine(textResult, documentResult);
+      } catch (error) {
+        logger.warn("invoice.build_failed", {
+          orderId: String(order._id),
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return textResult;
+      }
+    })();
+
     const [telegramResult, emailResult] = await Promise.all([
-      sendTelegramChannel
-        ? sendTelegram(message.telegramChunks, notificationsEnabled)
-        : Promise.resolve(null),
+      telegramSend,
       sendEmailChannel
         ? sendEmail(
             {

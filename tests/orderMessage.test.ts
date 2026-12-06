@@ -156,4 +156,32 @@ describe("buildOrderMessage", () => {
     expect(message.telegramHtml).toContain("Payment Verified");
     expect(message.emailSubject).toContain("Payment verified");
   });
+
+  it("prepends the shop bill header when a store profile is provided", () => {
+    const message = buildOrderMessage(makeOrder(), "created", {
+      storeProfile: {
+        shopName: "Kalki Store",
+        phone: "9800000000",
+        address: "Baneshwor, Kathmandu",
+        panVat: "123456789",
+      },
+    });
+    expect(message.telegramHtml).toContain("🧾 Kalki Store");
+    expect(message.telegramHtml).toContain("PAN/VAT");
+    expect(message.telegramHtml).toContain("123456789");
+    expect(message.telegramHtml).toContain("Baneshwor, Kathmandu");
+    expect(message.telegramHtml.indexOf("Kalki Store")).toBeLessThan(
+      message.telegramHtml.indexOf("New Order")
+    );
+  });
+
+  it("omits the shop header when no store profile is provided", () => {
+    const message = buildOrderMessage(makeOrder(), "created");
+    expect(message.telegramHtml).not.toContain("PAN/VAT");
+  });
+
+  it("shows the unit rate when quantity is more than one", () => {
+    const message = buildOrderMessage(makeOrder(), "created");
+    expect(message.telegramHtml).toContain("× 2 @ Rs 100");
+  });
 });
