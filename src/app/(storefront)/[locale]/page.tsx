@@ -1,15 +1,32 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, Search } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
+import JsonLd from "@/components/seo/JsonLd";
 import {
   getActiveCategories,
   getActivePromotions,
   getFeaturedProducts,
   getLatestProducts,
 } from "@/lib/catalog";
+import { localBusinessJsonLd, pageAlternates, websiteJsonLd } from "@/lib/seo";
+import {
+  DEFAULT_DELIVERY_SETTINGS,
+  getDeliverySettings,
+} from "@/lib/settings";
+import type { DeliverySettingsInput } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: pageAlternates(locale) };
+}
 
 export default async function HomePage({
   params,
@@ -29,8 +46,18 @@ export default async function HomePage({
 
   const products = featured.length > 0 ? featured : await getLatestProducts(8);
 
+  let delivery: DeliverySettingsInput = DEFAULT_DELIVERY_SETTINGS;
+  try {
+    delivery = await getDeliverySettings();
+  } catch {
+    // Keep defaults when the database is unreachable.
+  }
+
   return (
     <div className="bg-gray-50">
+      <JsonLd data={websiteJsonLd()} />
+      <JsonLd data={localBusinessJsonLd(delivery.storeHours)} />
+
       {/* Hero */}
       <section className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">

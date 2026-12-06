@@ -46,6 +46,16 @@ How the grocery-delivery store works end to end, and how to operate it.
 - **Temporary:** `orders` — TTL index on `createdAt` (7 days) auto-deletes customer orders
   (customer details, items, location, notifications) after 7 days.
 
+## SEO & content pages
+
+- Public pages: `/about`, `/delivery`, `/faq`, `/contact`, `/policies` (English and `/ne` Nepali).
+- Generated files: `sitemap.xml` (products/categories, hreflang alternates), `robots.txt`, `llms.txt`.
+- Structured data (JSON-LD): `GroceryStore`, `WebSite` + `SearchAction`, `Product` + `Offer`,
+  `BreadcrumbList`, `FAQPage`.
+- Canonical + hreflang alternates are set per page; cart, checkout, search, order and pay pages are `noindex`.
+- Set `APP_URL` to the production domain so canonical/sitemap URLs are absolute and correct.
+
+
 
 ## Payments
 

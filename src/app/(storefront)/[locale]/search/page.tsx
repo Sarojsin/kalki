@@ -13,7 +13,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "search" });
-  return { title: t("title") };
+  return { title: t("title"), robots: { index: false, follow: true } };
 }
 
 export default async function SearchPage({

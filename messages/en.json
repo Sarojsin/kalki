@@ -192,6 +192,164 @@
     "tooShort": "Type at least 2 characters.",
     "submit": "Search"
   },
+  "footer": {
+    "tagline": "Your neighborhood departmental store in Kathmandu, delivering daily essentials to your door.",
+    "pages": "Pages",
+    "about": "About us",
+    "delivery": "Delivery",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "policies": "Policies",
+    "rights": "All rights reserved."
+  },
+  "about": {
+    "title": "About us",
+    "metaDescription": "Kalki Store is your trusted neighborhood departmental store in Kathmandu, delivering groceries, household essentials, personal care and daily necessities to your door.",
+    "tagline": "Your everyday needs, delivered to your doorstep!",
+    "welcome": "Welcome to Kalki Store, your trusted neighborhood destination for everyday essentials. We are dedicated to making shopping easier, faster, and more convenient by bringing a wide range of quality products together under one roof.",
+    "welcome2": "Whether you are stocking up for the week or picking up a quick daily necessity, we carry everything you need for your home and family.",
+    "whatWeCarryTitle": "What we carry",
+    "whatWeCarry": {
+      "groceries": "Groceries & fresh food",
+      "household": "Household essentials",
+      "personalCare": "Personal care products",
+      "beverages": "Beverages & daily necessities"
+    },
+    "deliveryTitle": "Home delivery service",
+    "deliveryIntro": "Get your daily essentials delivered straight to your doorstep with transparent, hassle-free options:",
+    "freeDeliveryLabel": "Free delivery:",
+    "freeDeliveryAbove": "within our service area ({radius} km) and on orders above {amount}.",
+    "freeDeliveryRadiusOnly": "within our service area ({radius} km).",
+    "distanceChargesLabel": "Distance-based charges:",
+    "distanceCharges": "ordering from outside the free zone? A small, transparent fee applies based on the distance.",
+    "orderingLabel": "Effortless ordering:",
+    "ordering": "browse, place your order online in minutes, and let us take care of the rest.",
+    "missionTitle": "Our mission",
+    "mission": "To make everyday shopping simple, affordable, and convenient by providing quality products and reliable home delivery services.",
+    "visionTitle": "Our vision",
+    "vision": "To become a trusted departmental store known for quality products, affordable prices, excellent customer service, and convenient shopping experiences.",
+    "whyTitle": "Why choose us?",
+    "why": {
+      "quality": {
+        "title": "Quality products",
+        "body": "Carefully selected items for your everyday routines."
+      },
+      "prices": {
+        "title": "Affordable prices",
+        "body": "Honest everyday value for your household budget."
+      },
+      "variety": {
+        "title": "Wide variety",
+        "body": "Groceries, home care, personal items and more in one stop."
+      },
+      "freeDelivery": {
+        "title": "Free home delivery",
+        "body": "Complimentary delivery within our designated service zone."
+      },
+      "reliable": {
+        "title": "Reliable service",
+        "body": "Prompt, careful and dependable drop-offs."
+      },
+      "satisfaction": {
+        "title": "Customer satisfaction",
+        "body": "Your trust and comfort come first."
+      }
+    },
+    "location": "Based in Kathmandu, Nepal."
+  },
+  "contact": {
+    "title": "Contact us",
+    "metaDescription": "Contact Kalki Store in Kathmandu: phone, WhatsApp, email, store location and opening hours.",
+    "intro": "Questions about an order or delivery? Reach us through any of the channels below.",
+    "reachUs": "Reach us",
+    "whatsapp": "Chat on WhatsApp",
+    "openMap": "Open in Maps",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "hoursNote": "All times are Nepal time (Asia/Kathmandu).",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "metaDescription": "Answers about delivery areas, delivery fees, payments, order tracking and store hours at Kalki Store.",
+    "intro": "Quick answers about ordering, delivery and payment.",
+    "items": {
+      "deliveryArea": {
+        "q": "Where do you deliver?",
+        "a": "We deliver across Kathmandu within our service area (about 8 km from the store). Drop your pin on the map at checkout and the delivery fee is calculated instantly."
+      },
+      "deliveryFee": {
+        "q": "How is the delivery fee calculated?",
+        "a": "The fee depends on the straight-line distance from the store to your address, using clear tiers. Orders above the free-delivery amount are delivered free of charge within our area."
+      },
+      "payment": {
+        "q": "How can I pay?",
+        "a": "You can pay cash on delivery, or by QR using eSewa or your banking app. For QR orders, submit the transaction ID or a screenshot and the store verifies it."
+      },
+      "qrPayment": {
+        "q": "I paid by QR. What happens next?",
+        "a": "Open your order link, enter the transaction ID and optionally upload a screenshot. The owner verifies the payment and your order status updates."
+      },
+      "orderTracking": {
+        "q": "Can I track my order?",
+        "a": "Yes. After placing an order you receive a private order link showing its status: new, confirmed, out for delivery, delivered or cancelled."
+      },
+      "storeHours": {
+        "q": "When is the store open?",
+        "a": "Every day from 7:00 AM to 9:00 PM, Nepal time. While the store is closed, new orders are paused until we reopen."
+      },
+      "cancelOrder": {
+        "q": "Can I change or cancel my order?",
+        "a": "Contact us on WhatsApp with your order number before the order is dispatched and we will do our best to help."
+      }
+    }
+  },
+  "delivery": {
+    "title": "Delivery information",
+    "metaDescription": "How home delivery works at Kalki Store: service area, free delivery, distance-based fees and payment options.",
+    "intro": "Transparent delivery across Kathmandu, with fees based on distance from the store.",
+    "freeDeliveryTitle": "Free delivery",
+    "freeDelivery": "Free delivery within {radius} km of the store, and on orders above {amount}.",
+    "freeDeliveryRadiusOnly": "Free delivery within {radius} km of the store.",
+    "tiersTitle": "Distance-based delivery fees",
+    "tiersNote": "The exact fee for your address is calculated at checkout from the pin you drop on the map.",
+    "distanceColumn": "Distance from store",
+    "feeColumn": "Delivery fee",
+    "upTo": "Up to {km} km",
+    "howTitle": "How ordering works",
+    "how1": "Browse the shop and add products to your cart.",
+    "how2": "At checkout, drop a pin on the map and enter your contact details.",
+    "how3": "We prepare your order and deliver it to your door.",
+    "paymentTitle": "Payment",
+    "paymentCash": "Cash on delivery: pay when your order arrives.",
+    "paymentQr": "QR payment: pay with eSewa or your bank app, then submit the transaction ID."
+  },
+  "policies": {
+    "title": "Policies",
+    "metaDescription": "Privacy, terms of service and returns policy for Kalki Store.",
+    "updated": "Last updated: December 2026",
+    "privacyTitle": "Privacy policy",
+    "privacyCollected": "When you place an order we collect your name, phone number, delivery address, delivery location and order details. Admin accounts have an email address stored securely for login.",
+    "privacyUse": "We use this information only to prepare, deliver and support your order, and to contact you about it.",
+    "privacyRetention": "Customer order data is kept for 7 days and then deleted automatically from our database. Products, store settings and admin accounts are kept long term.",
+    "privacyThirdParties": "Product images and optional payment screenshots are stored with Cloudinary. Order notifications may be sent to the store owner via Telegram and email.",
+    "privacyRights": "You can ask us for a copy or deletion of your data at any time using the contact details on the Contact page.",
+    "termsTitle": "Terms of service",
+    "termsOrders": "Orders are subject to product availability. If an item is unavailable we may contact you to substitute it or adjust the order.",
+    "termsPricing": "Prices are shown in Nepali rupees (NPR). Delivery fees are calculated from the distance between the store and your delivery pin, and are shown before you place the order.",
+    "termsPayment": "You can pay in cash on delivery or by QR. QR payments are verified by the store owner before the order is marked as paid.",
+    "returnsTitle": "Returns and refunds",
+    "returnsDamaged": "If an item arrives damaged, incorrect or expired, contact us within 24 hours of delivery with a photo and your order number.",
+    "returnsRefund": "We will replace the item or refund it, at your choice, once the issue is confirmed."
+  },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "Network error. Check your connection.",

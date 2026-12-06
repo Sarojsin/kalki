@@ -4,8 +4,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import AddToCartButton from "@/components/product/AddToCartButton";
+import JsonLd from "@/components/seo/JsonLd";
 import { getProductById } from "@/lib/catalog";
 import { formatRs } from "@/lib/format";
+import {
+  breadcrumbJsonLd,
+  localePath,
+  pageAlternates,
+  productJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +31,7 @@ export async function generateMetadata({
   return {
     title: name,
     description: product.description_en || product.description_ne || name,
+    alternates: pageAlternates(locale, `/product/${product._id}`),
     openGraph: product.imageUrl ? { images: [product.imageUrl] } : undefined,
   };
 }
@@ -52,6 +60,13 @@ export default async function ProductPage({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <JsonLd data={productJsonLd(product, locale)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Kalki Store", path: localePath(locale) },
+          { name, path: localePath(locale, `/product/${product._id}`) },
+        ])}
+      />
       <Link
         href="/search"
         className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900"

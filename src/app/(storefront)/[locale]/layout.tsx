@@ -5,6 +5,8 @@ import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/header/Header";
+import Footer from "@/components/footer/Footer";
+import { SITE_URL } from "@/lib/seo";
 import "../../globals.css";
 
 export function generateStaticParams() {
@@ -27,16 +29,9 @@ export async function generateMetadata({
     : "Fresh groceries delivered to your door in Kathmandu. COD + QR online payment.";
 
   return {
+    metadataBase: new URL(SITE_URL),
     title,
     description,
-    alternates: {
-      canonical: isNe ? "/ne" : "/",
-      languages: {
-        en: "/",
-        ne: "/ne",
-        "x-default": "/",
-      },
-    },
     openGraph: {
       title,
       description,
@@ -68,6 +63,7 @@ export default async function LocaleLayout({
           <CartProvider>
             <Header />
             <main className="flex-1">{children}</main>
+            <Footer />
           </CartProvider>
         </NextIntlClientProvider>
       </body>
