@@ -77,6 +77,53 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 - `npm run seed:admin` — admin user from email/password args or env
 - `npm run set:password` — rotate admin password
 
+## Product import from the shop's Excel sheet
+
+The owner's master workbook is **not** stored in the repository — its VAT register
+sheet holds supplier PAN numbers and purchase values. Only the cleaned export in
+`data/` is committed.
+
+```bash
+# 1. Read the workbook and write the refined CSVs into data/
+npm run products:build
+
+# 2. Check what would be imported, without touching the database
+npm run products:dry-run
+
+# 3. Import (creates categories, upserts products by name + unit)
+npm run products:import
+```
+
+Re-running is safe: products are matched on **name + unit**, so nothing is
+duplicated and a price the owner has edited in the admin panel is never
+overwritten by a re-import.
+
+### Output files
+
+| File | Contents |
+|---|---|
+| `data/kalki-products.csv` | Sellable catalog, one row per product |
+| `data/needs-review.csv` | Every held-back row, with reason and suggested action |
+
+### How the source workbook is treated
+
+- **Sheet14 is the source of truth.** It is the only sheet with a complete,
+  consistent product master (name, code, unit, category, sell price, cost).
+- **Sheet12 and `product Lists`** are used only to backfill products whose code
+  does not appear on Sheet14, plus stock and barcode figures.
+- **Sheet8 is ignored entirely.** Its lower block reuses product codes already
+  assigned to other products, so its prices cannot be trusted.
+- **`opening sheet`** is an opening stock count with almost no prices; names that
+  exist nowhere else are listed in `needs-review.csv`.
+- **`Sheet9` is a VAT purchase register**, not product data.
+
+### What is held back rather than guessed
+
+Tobacco products, rows with no selling price, items priced below cost, negative
+costs, pack-size price inversions, rows that share a name and unit at two
+different prices, and names that cannot be classified confidently. Each one is
+listed in `needs-review.csv` with the reason and what to do about it.
+
 ## Notes
 
 - Storefront reads are non-throwing (empty state on DB failure) so builds work without a live DB.

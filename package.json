@@ -12,7 +12,10 @@
     "test:watch": "vitest",
     "seed:admin": "node scripts/seed-admin.js",
     "seed:defaults": "node scripts/seed-defaults.js",
-    "set:password": "node scripts/set-admin-password.js",
+    "seed:admin": "node scripts/seed-admin.js",
+    "products:build": "node scripts/build-product-import.js",
+    "products:import": "node scripts/import-products.js",
+    "products:dry-run": "node scripts/import-products.js --dry-run",    "set:password": "node scripts/set-admin-password.js",
     "db:setup": "node scripts/seed-defaults.js"
   },
   "dependencies": {

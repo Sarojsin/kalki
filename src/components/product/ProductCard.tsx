@@ -58,8 +58,16 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-gray-400">
-            {t("noImage")}
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-emerald-50 to-gray-50 px-3 text-center">
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700"
+            >
+              {name.charAt(0).toUpperCase()}
+            </span>
+            <span className="line-clamp-2 text-[11px] font-medium leading-tight text-gray-500">
+              {name}
+            </span>
           </div>
         )}
         {!product.inStock && (

@@ -1,0 +1,153 @@
+﻿name,code,reason,detail,action
+Amrit Sun Oil 1 L,kds-121,Selling price below cost,"Price Rs 300, cost Rs 316.4 (loss of Rs 16.40)",Raise the price before selling online
+Gillette Vector 2,kds-177,No selling price,Cost Rs 150 with no selling price in the sheet,"Set a selling price, then add"
+Wai Wai Quick,kds-187,Selling price below cost,"Price Rs 540, cost Rs 587.6 (loss of Rs 47.60)",Raise the price before selling online
+Wai Wai Veg,kds-188,Selling price below cost,"Price Rs 540, cost Rs 587.6 (loss of Rs 47.60)",Raise the price before selling online
+Wai Wai,kds-190,Selling price below cost,"Price Rs 540, cost Rs 598.9 (loss of Rs 58.90)",Raise the price before selling online
+Wai Wai Kg,kds-274,Selling price below cost,"Price Rs 120, cost Rs 124.3 (loss of Rs 4.30)",Raise the price before selling online
+Bhaleswor Dalmot,kds-279,No selling price,Cost Rs 0 with no selling price in the sheet,"Set a selling price, then add"
+Bhaleswor Dalmot,kds-279,No selling price,Cost Rs 0 with no selling price in the sheet,"Set a selling price, then add"
+Dark Desire,kds-323,Negative cost,"Price Rs 3, cost Rs -7",Confirm the real cost and price
+Rajma 500 g,kds-360,No selling price,Cost Rs 105 with no selling price in the sheet,"Set a selling price, then add"
+Rajma 1 kg,kds-361,No selling price,Cost Rs 210 with no selling price in the sheet,"Set a selling price, then add"
+SURYA,kds-383,Tobacco product,"Category ""Cigarette"", price Rs 20",Excluded from online catalog
+SURYA,kds-383,Tobacco product,"Category ""Cigarette"", price Rs 359.9954",Excluded from online catalog
+SHIKHAR ICE,kds-384,Tobacco product,"Category ""Cigarette"", price Rs 15",Excluded from online catalog
+PILOT,kds-385,Tobacco product,"Category ""Cigarette"", price Rs 10.000001",Excluded from online catalog
+SAAN,kds-386,Tobacco product,"Category ""Cigarette"", price Rs 5",Excluded from online catalog
+SAAN,kds-386,Tobacco product,"Category ""Cigarette"", price Rs 99.9937",Excluded from online catalog
+CAPTAIN,kds-387,Tobacco product,"Category ""Cigarette"", price Rs 10.000001",Excluded from online catalog
+CAPTAIN,kds-387,Tobacco product,"Category ""Cigarette"", price Rs 169.9972",Excluded from online catalog
+BHOLA,kds-388,Tobacco product,"Category ""Gutka"", price Rs 5",Excluded from online catalog
+CURRENT,kds-389,Tobacco product,"Category ""Gutka"", price Rs 6.66",Excluded from online catalog
+Hajmola Regular,kds-400,Low price after rounding,Price Rs 1 (from 1.25),Confirm this is the intended retail price
+Current Cheese Balls,kds-432,No selling price,Cost Rs 380 with no selling price in the sheet,"Set a selling price, then add"
+Hajmola Pudina,kds-453,Low price after rounding,Price Rs 1 (from 1.25),Confirm this is the intended retail price
+Red Bull,kkk-01,Selling price below cost,"Price Rs 83, cost Rs 91.67 (loss of Rs 8.67)",Raise the price before selling online
+Jelly Fruit Cocktail,kkk-36,Selling price below cost,"Price Rs 60, cost Rs 62.15 (loss of Rs 2.15)",Raise the price before selling online
+Anish Chilli Powder (40),p-acp1,No selling price,Cost Rs 35 with no selling price in the sheet,"Set a selling price, then add"
+Anish Chilli Powder (20),p-acp2,No selling price,Cost Rs 18 with no selling price in the sheet,"Set a selling price, then add"
+IRD TEST PRODUCT,p-itp1,Placeholder or test row,Sheet14 row 592,Ignored
+Misri,p-m1,No selling price,Cost Rs 0 with no selling price in the sheet,"Set a selling price, then add"
+Seto Til 100 g,kds-362,Price looks wrong for pack size,Rs 100 vs Seto Til 500 g at Rs 80 — the larger pack is cheaper,"Check both prices, then add"
+Seto Til 500 g,kds-364,Price looks wrong for pack size,Rs 80 vs Seto Til 100 g at Rs 100 — the larger pack is cheaper,"Check both prices, then add"
+Aalas 100 g,kds-371,Price looks wrong for pack size,Rs 70 vs Aalas 200 g at Rs 20 — the larger pack is cheaper,"Check both prices, then add"
+Aalas 200 g,kds-372,Price looks wrong for pack size,Rs 20 vs Aalas 100 g at Rs 70 — the larger pack is cheaper,"Check both prices, then add"
+Mr Muscle,kds-06,"Same name and unit, different price","Rs 350 here, Rs 398 (kds-426) on another row",Label them by size or delete the wrong row
+Mr Muscle,kds-426,"Same name and unit, different price","Rs 398 here, Rs 350 (kds-06) on another row",Label them by size or delete the wrong row
+Ariel Complete 500 g,kds-193,"Same name and unit, different price","Rs 270 here, Rs 290 (kds-194) on another row",Label them by size or delete the wrong row
+Ariel Complete+ 500 g,kds-194,"Same name and unit, different price","Rs 290 here, Rs 270 (kds-193) on another row",Label them by size or delete the wrong row
+Kailo Til 200 g,kds-366,"Same name and unit, different price","Rs 70 here, Rs 200 (kds-368) on another row",Label them by size or delete the wrong row
+Kailo Til 200 g,kds-368,"Same name and unit, different price","Rs 200 here, Rs 70 (kds-366) on another row",Label them by size or delete the wrong row
+Kailo Til 500 g,kds-367,"Same name and unit, different price","Rs 175 here, Rs 40 (kds-369) on another row",Label them by size or delete the wrong row
+Kailo Til 500 g,kds-369,"Same name and unit, different price","Rs 40 here, Rs 175 (kds-367) on another row",Label them by size or delete the wrong row
+Dhoni Soap,kkk-05,"Same name and unit, different price","Rs 40 here, Rs 50 (kkk-06) on another row",Label them by size or delete the wrong row
+Dhoni Soap,kkk-06,"Same name and unit, different price","Rs 50 here, Rs 40 (kkk-05) on another row",Label them by size or delete the wrong row
+Bhaisi Dudh,p-bd1,"Same name and unit, different price","Rs 140 here, Rs 70 (p-bd1) on another row",Label them by size or delete the wrong row
+Bhaisi Dudh,p-bd1,"Same name and unit, different price","Rs 70 here, Rs 140 (p-bd1) on another row",Label them by size or delete the wrong row
+Rajnigandha Pan,kds-132,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Tulsi,kds-133,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Kleen,kds-183,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Newari 5 kg,kds-245,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Dark Desire,kds-323,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Byron 42mm,kkk-13,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Byron 52mm,kkk-14,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Byron 67mm,kkk-15,Unclear product type,"Sheet lists it under ""General"" — unclear which shelf it belongs to","Assign a category, then add"
+Bajaj Oil,kds-458,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Wai Wai Pizza,p-wpf1,In opening stock but no price,"Quantity 152 in the opening count, never priced in any sheet","Add a price, then import"
+Wai Wai Regular,P-WWR1,In opening stock but no price,"Quantity 112 in the opening count, never priced in any sheet","Add a price, then import"
+Misri 500 g,pm1,In opening stock but no price,"Quantity 22 in the opening count, never priced in any sheet","Add a price, then import"
+Byron 42mm,ADDED,In opening stock but no price,"Quantity 1 in the opening count, never priced in any sheet","Add a price, then import"
+Undefined,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Tulasi,ADDED,In opening stock but no price,"Quantity 38 in the opening count, never priced in any sheet","Add a price, then import"
+Rajanigandha,ADDED,In opening stock but no price,"Quantity 7 in the opening count, never priced in any sheet","Add a price, then import"
+Like Surti,ADDED,In opening stock but no price,"Quantity 23 in the opening count, never priced in any sheet","Add a price, then import"
+Super Power,ADDED,In opening stock but no price,"Quantity 74 in the opening count, never priced in any sheet","Add a price, then import"
+Seto Til 50 g,ADDED,In opening stock but no price,"Quantity 2 in the opening count, never priced in any sheet","Add a price, then import"
+Jawno 1 kg,ADDED,In opening stock but no price,"Quantity 5 in the opening count, never priced in any sheet","Add a price, then import"
+Hario Kereyo 500 g,ADDED,In opening stock but no price,"Quantity 38 in the opening count, never priced in any sheet","Add a price, then import"
+Wifi Candy,#N/A,In opening stock but no price,"Quantity 71 in the opening count, never priced in any sheet","Add a price, then import"
+Evst Ginger Garlic Paste - [kds-97],doone,In opening stock but no price,"Quantity 67 in the opening count, never priced in any sheet","Add a price, then import"
+Dyfur Big M,ADDED,In opening stock but no price,"Quantity 3 in the opening count, never priced in any sheet","Add a price, then import"
+Dyfur Big Xl,ADDED,In opening stock but no price,"Quantity 1 in the opening count, never priced in any sheet","Add a price, then import"
+Dyfur M,ADDED,In opening stock but no price,"Quantity 1 in the opening count, never priced in any sheet","Add a price, then import"
+Mammy Poko S,ADDED,In opening stock but no price,"Quantity 5 in the opening count, never priced in any sheet","Add a price, then import"
+Mammy Poko M,ADDED,In opening stock but no price,"Quantity 1 in the opening count, never priced in any sheet","Add a price, then import"
+Meenbhog,ADDED,In opening stock but no price,"Quantity 9 in the opening count, never priced in any sheet","Add a price, then import"
+Ashiyana,ADDED,In opening stock but no price,"Quantity 6 in the opening count, never priced in any sheet","Add a price, then import"
+Jambo Cococola,ADDED,In opening stock but no price,"Quantity 23 in the opening count, never priced in any sheet","Add a price, then import"
+Jambo Fanta,ADDED,In opening stock but no price,"Quantity 2 in the opening count, never priced in any sheet","Add a price, then import"
+Jambo Sprite,ADDED,In opening stock but no price,"Quantity 2 in the opening count, never priced in any sheet","Add a price, then import"
+Cococola 150 ml,ADDED,In opening stock but no price,"Quantity 30 in the opening count, never priced in any sheet","Add a price, then import"
+Machine Tapari,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Paper Cup,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Kucho,,In opening stock but no price,"Quantity 5 in the opening count, never priced in any sheet","Add a price, then import"
+Paat,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Tapari,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Bota,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Dankinidhup,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Jhadu,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Dori Babiyo Big,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Panchapallav,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sunkopartima,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Saptamitrika,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sarbosadhi,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Pancharatna,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Mato Dhupauro,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Damaru Mato,,In opening stock but no price,"Quantity 1 in the opening count, never priced in any sheet","Add a price, then import"
+Damaru Plastic,,In opening stock but no price,"Quantity 3 in the opening count, never priced in any sheet","Add a price, then import"
+Paper Plate 70,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Paper Plate 50,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Deepmala Chandan,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sauvagya,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Paper Plate,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Plastic Kachaura,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Rajdhani Kesar Chandan,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Ruru Pitambari,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Nag Champa Cone,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Oats 900 g,,In opening stock but no price,"Quantity 3 in the opening count, never priced in any sheet","Add a price, then import"
+Hari Darshan,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Surya Darshan,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Kesari Batta,,In opening stock but no price,"Quantity 62 in the opening count, never priced in any sheet","Add a price, then import"
+Kasturi Tilak,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Puja Ghee 40,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Kalash,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Gopi Chandan Stick,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Gopi Chandan Powder,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Puja Ghee 40 g,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Rajdhani,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Bansuri,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Morning Glory 100,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Parijat,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Good Luck,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Tulsi Chandan,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Shree,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Shivaji,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Morning Glory,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Lucky Flower,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Pratidin,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Mangaldeep Chandan 30,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Nag Champa,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Nag Patchouli,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Chandanam,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Manmohak,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Arpan,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Om Shanti,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Mangaldeep Chandan,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sayapatri,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Honey Rose,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Nag Meditation,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sweet Dream,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Godhuli,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sudha Til Ko Tel,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Jasmine Agarbatti,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Pure Camphor,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Bhimseni Kapur,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Jau Ko Pitho,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sindur,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Kapur,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Abir,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Kesari,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Sada Plastic Plate,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Plastic Spoon,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
+Chandan Camphor,undefined,In opening stock but no price,"Quantity - in the opening count, never priced in any sheet","Add a price, then import"
