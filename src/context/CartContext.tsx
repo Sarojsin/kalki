@@ -6,7 +6,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -73,25 +72,26 @@ function readStorage(): CartItem[] {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
-  const hydratedRef = useRef(false);
 
   // Load once on mount so server-rendered markup and the first client render
   // match (empty cart), then hydrate from localStorage.
   useEffect(() => {
     setItems(readStorage());
-    hydratedRef.current = true;
     setHydrated(true);
   }, []);
 
-  // Persist after hydration only, so we never clobber a saved cart with [].
+  // Persist only after hydration. This effect runs in the same commit as the
+  // load above, so it must key off the `hydrated` state rather than a ref:
+  // on the first commit `items` is still [], and writing that would wipe a
+  // saved cart on every full page load.
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
       // Storage full or disabled — the in-memory cart still works.
     }
-  }, [items]);
+  }, [items, hydrated]);
 
   // Keep multiple tabs in sync.
   useEffect(() => {
