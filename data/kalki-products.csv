@@ -1,8 +1,11 @@
 ﻿name_en,unit,price,category,in_stock,stock_qty,barcode,source_code
+Aalas 100 g,1 pc,70,Grocery,true,,,kds-371
 Aarsha Baking Powder,1 pc,55,Grocery,true,,,kds-168
 Apple Chamal,25 kg bag,2000,Grocery,true,12,,kds-469
+Ashiyana Chamal,25 kg bag,2000,Grocery,true,6,,added
 Bambino Seviyan Long,1 pc,60,Grocery,true,13,8901242199205,kds-216
 Bambino Vermiceli 150 g,1 pc,50,Grocery,true,22,8939130532698,kds-213
+Bhaisi Dudh,1 L,70,Grocery,true,,,p-bd1
 Bhaleswor Dalmot,1 pc,150,Grocery,true,49,,kds-279
 Bhaleswor Peanut 1 kg,1 pc,420,Grocery,false,0,,kds-273
 Bnb Baking Powder 100 g,1 pc,75,Grocery,true,,,kds-167
@@ -44,6 +47,7 @@ Hr Sada Papad 150 g,1 pc,100,Grocery,true,2,8904063233943,kds-259
 Hr Sada Papad 73 g,1 pc,50,Grocery,true,18,8904063233219,kds-261
 Ideal Khursani 200 g,1 pc,160,Grocery,false,0,,kds-212
 Instant Fish,1 pc,65,Grocery,true,,,p-if1
+Jau Ko Pitho,1 kg,120,Grocery,true,,,undefined
 Jauko Satu 500 g,1 pc,160,Grocery,true,1,,kds-116
 Jawno 100 g,1 pc,60,Grocery,true,,,kds-377
 Jawno 200 g,1 pc,120,Grocery,true,,,kds-378
@@ -53,6 +57,8 @@ Kacho Badam,200 g,60,Grocery,true,,,p-kb1
 Kacho Badam,100 g,30,Grocery,true,,,p-kb1
 Kacho Badam,500 g,140,Grocery,true,,,p-kb1
 Kailo Til 100 g,1 pc,35,Grocery,false,0,,kds-365
+Kailo Til 200 g,1 pc,70,Grocery,true,,,kds-366
+Kailo Til 500 g,1 pc,175,Grocery,true,,,kds-367
 Kalo Til 100 g,1 pc,35,Grocery,true,,,kds-370
 Kelloggs Oats 400 g,1 pc,250,Grocery,false,0,8901499011374,kkk-16
 Kelloggs Oats 425 g,1 pc,265,Grocery,true,2,8901499011534,kds-39
@@ -73,6 +79,7 @@ Manali Besan 180 g,1 pc,50,Grocery,true,5,796554451008,kds-242
 Manbhog,25 kg bag,1950,Grocery,true,7,,kds-468
 Mass Daal 1 kg,1 pc,220,Grocery,true,25,,kds-340
 Mass Daal 500 g,1 pc,110,Grocery,true,25,,kds-339
+Meenbhog Chamal,25 kg bag,1975,Grocery,true,9,,added
 Methi 100 g,1 pc,25,Grocery,true,,,kds-374
 Methi 200 g,1 pc,50,Grocery,true,,,kds-375
 Methi 50 g,1 pc,15,Grocery,true,,,kds-373
@@ -88,6 +95,7 @@ Nariwol,1 kg,1000,Grocery,true,,,p-n1
 Nauni,1 kg,1000,Grocery,true,,,p-n2
 Nepal Top Soyabean,1 pc,60,Grocery,true,40,8939131355210,kds-125
 Newari,25 kg bag,3750,Grocery,false,0,,kds-466
+Newari 5 kg,1 pc,1050,Grocery,false,0,8906211750241,kds-245
 Okhar 1000 g,1 pc,600,Grocery,false,0,,kds-31
 Okhar 500 g,1 pc,300,Grocery,true,3,,kds-30
 Pani Puri 150 g,1 pc,70,Grocery,true,12,,kds-98
@@ -96,10 +104,13 @@ Pashupati Papad 300 g,1 pc,150,Grocery,false,0,,kds-231
 Pearl Chamal,25 kg bag,2650,Grocery,true,8,,kds-464
 Pkt Maida 1 kg,1 pc,120,Grocery,true,4,,kds-120
 Rajhansh,25 kg bag,2675,Grocery,true,4,,kds-467
+Rajma 1 kg,1 pc,215,Grocery,false,0,,kds-361
+Rajma 500 g,1 pc,110,Grocery,false,0,,kds-360
 Rasgulla,1 pc,360,Grocery,false,0,8901242508809,kds-247
 Sachamoti 200 g,1 pc,50,Grocery,true,20,8908027649115,kds-217
 Seto Chana 1 kg,1 pc,250,Grocery,true,18,,kds-357
 Seto Chana 500 g,1 pc,125,Grocery,true,10,,kds-356
+Seto Til 100 g,1 pc,100,Grocery,false,0,,kds-362
 Seto Til 200 g,1 pc,250,Grocery,false,0,,kds-363
 Shabhudhana,1 packet,50,Grocery,true,,,p-s2
 Shakar 1 kg,1 pc,200,Grocery,false,0,,kds-02
@@ -112,13 +123,12 @@ Sunder Soan Papad 200 g,1 pc,150,Grocery,true,1,8906152261240,kds-165
 Taichin Chamal 1 kg,1 pc,200,Grocery,true,26,,kds-352
 Taichin Chamal 500 g,1 pc,100,Grocery,true,21,,kds-353
 Taichin Chiura 800 g,1 pc,150,Grocery,true,4,,kds-173
-Tarai Chiura 1 kg,1 pc,100,Grocery,true,19,,kds-350
 Tarai Chiura 500 g,1 pc,50,Grocery,true,38,,kds-351
 Tarai Chiura 700 g,1 pc,125,Grocery,true,25,8939138116784,kds-422
 Yeast,1 pc,280,Grocery,true,6,6917790982413,kds-44
 Zayco Pani Puri 1 kg,1 pc,200,Grocery,false,0,8908007475031,kds-244
 Abc Sunflower Oil 1 L,1 L,300,Oil & Ghee,true,,,p-as12
-Amrit Sun Oil 1 L,1 pc,300,Oil & Ghee,true,55,,kds-121
+Amrit Sun Oil 1 L,1 pc,320,Oil & Ghee,true,55,,kds-121
 Amrit Sun Oil 1/2 L,1 pc,145,Oil & Ghee,false,0,,kds-122
 Bajaj Oil 95 ml,1 pc,130,Oil & Ghee,true,8906014767309,8906014767309,kds-458
 Dhara Tori Tel,1 pc,410,Oil & Ghee,true,8,710535718027,kds-412
@@ -130,10 +140,13 @@ Kent Olive Oil 1 L,1 pc,1250,Oil & Ghee,true,1,8690133006974,kds-317
 Local Ghee 250 g,1 pc,260,Oil & Ghee,true,,,kds-393
 Local Ghee 500 g,1 pc,700,Oil & Ghee,true,,,kds-392
 Navratna Oil,1 pc,75,Oil & Ghee,true,8901248104784,8901248104784,kds-457
+Sudha Til Ko Tel,1 pc,60,Oil & Ghee,true,,,undefined
 Sunflower Oil 1 L,1 L,300,Oil & Ghee,true,,,p-so12
 Tori Ko Tel 5 Liters,1 L,1750,Oil & Ghee,true,,,p-tkt5l1
 Tori Tel Bhuteko 1 L,1 pc,400,Oil & Ghee,true,27,,kds-296
 Tori Tel Bhuteko 1/2 L,1 pc,200,Oil & Ghee,true,27,,kds-295
+Anish Chilli Powder (20),1 packet,20,Spices & Masala,true,,,p-acp2
+Anish Chilli Powder (40),1 packet,40,Spices & Masala,true,,,p-acp1
 Anish Fish Masala,1 pc,60,Spices & Masala,true,7,,kds-228
 Anish Jeera Dhulo,1 pc,20,Spices & Masala,true,20,,kds-406
 Anish Jeera Dhulo 600 g,1 pc,180,Spices & Masala,true,10,,kds-407
@@ -169,7 +182,6 @@ Bam Pasta Spring 675 g,1 packet,200,Packaged Food,false,0,8939130532148,kds-131
 Bambino Pasta 325 g,1 pc,100,Packaged Food,true,12,8939130532070,kds-126
 Bambino Pasta 350 g,1 pc,100,Packaged Food,true,9,8901242192305,kds-128
 Bambino Pasta 675 g,1 packet,354,Packaged Food,true,8939130532148,,kds-129
-Bambino Pasta 700 g,1 packet,200,Packaged Food,true,8,8939130532148,kds-127
 Bambino Pasta Spr 350 g,1 pc,100,Packaged Food,false,0,8901242192305,kds-130
 Chicken Soup,1 pc,100,Packaged Food,true,8,8901242199816,kds-403
 Current 2x Pcs,1 pc,50,Packaged Food,true,2,8906088860401,kds-186
@@ -185,12 +197,12 @@ Rara (Carton),1 carton,550,Packaged Food,true,38,8908002377057,kds-189
 Sinka Chowmin,1 pc,70,Packaged Food,true,24,,kds-423
 Soyam Kema Noodles,1 packet,100,Packaged Food,true,,,p-skn1
 Wai Wai,1 pc,20,Packaged Food,true,130,8901741000019,kds-190
-Wai Wai (Box),1 box,540,Packaged Food,true,130,8901741000019,kds-190
-Wai Wai Kg,1 pc,120,Packaged Food,true,9,8901741001917,kds-274
+Wai Wai (Box),1 box,600,Packaged Food,true,130,8901741000019,kds-190
+Wai Wai Kg,1 pc,130,Packaged Food,true,9,8901741001917,kds-274
 Wai Wai Quick,1 pc,20,Packaged Food,true,184,8901741003027,kds-187
-Wai Wai Quick (Box),1 box,540,Packaged Food,true,184,8901741003027,kds-187
+Wai Wai Quick (Box),1 box,590,Packaged Food,true,184,8901741003027,kds-187
 Wai Wai Veg,1 pc,20,Packaged Food,true,242,8901741000255,kds-188
-Wai Wai Veg (Box),1 box,540,Packaged Food,true,242,8901741000255,kds-188
+Wai Wai Veg (Box),1 box,590,Packaged Food,true,242,8901741000255,kds-188
 Barambar Peanut Cookies Big,1 pc,550,Biscuit,true,2,,kds-320
 Barambar Peanut Cookies Small,1 pc,300,Biscuit,false,0,,kds-318
 Bardanko Digestive,1 pc,50,Biscuit,true,3,9776028900097,kds-166
@@ -252,6 +264,7 @@ Chocos 250 g,1 pc,270,Snacks,true,8901499010711,8901499010711,kds-408
 Chocos 360 g,1 pc,430,Snacks,true,2,8901499010773,kds-409
 Current Achari,1 pc,50,Snacks,true,10,8906088861378,kds-428
 Current Cheese Balls,1 pc,50,Snacks,true,10,8906088860913,kds-432
+Current Cheese Balls (Packet),1 packet,385,Snacks,true,10,8906088860913,kds-432
 Current Chips,1 pc,50,Snacks,true,8906088863822,,kds-138
 Current Magic Masala,1 pc,50,Snacks,true,10,8906088863815,kds-431
 Current Naga Chilly,1 pc,50,Snacks,true,10,8906088863501,kds-430
@@ -343,9 +356,13 @@ Cavins Cold Coffee,1 pc,90,Beverages,true,2,8902979005326,kds-199
 Cavins Kaju Milk Shake,1 pc,90,Beverages,true,1,8902979050906,kds-197
 Cavins Milkshake,1 pc,90,Beverages,true,1,8902979050906,kkk-31
 Cavins Strawberry Ms,1 pc,90,Beverages,false,0,8902979050890,kds-198
+Cococola 150 ml,1 pc,25,Beverages,true,30,,added
 Fruit Cocktail 60,1 pc,60,Beverages,true,5,9701546224516,kkk-21
+Jambo Cococola,1 pc,60,Beverages,true,23,,added
+Jambo Fanta,1 pc,60,Beverages,true,2,,added
+Jambo Sprite,1 pc,60,Beverages,true,2,,added
 Jelly Apple,1 pc,60,Beverages,true,6,9701546224868,kkk-40
-Jelly Fruit Cocktail,1 pc,60,Beverages,true,5,9701546224516,kkk-36
+Jelly Fruit Cocktail,1 pc,65,Beverages,true,5,9701546224516,kkk-36
 Jelly Fruit Cocktail 100,1 pc,100,Beverages,true,1,9701546224509,kkk-39
 Jelly Pineapple,1 pc,60,Beverages,true,17,9701546224813,kkk-37
 Jelly Pineapple 100,1 pc,100,Beverages,true,6,,kkk-38
@@ -370,7 +387,7 @@ Real Mixed Fruit 1 L,1 pc,300,Beverages,false,0,8901888040350,kds-311
 Real Orange 1 L,1 pc,300,Beverages,true,1,8901888090348,kds-310
 Real Pineapple 1 L,1 pc,300,Beverages,true,2,8901888030351,kds-313
 Real Pomegranate 1 L,1 pc,300,Beverages,true,3,8901888003256,kds-309
-Red Bull,1 pc,83,Beverages,true,80,8850228007730,kkk-01
+Red Bull,1 pc,95,Beverages,true,80,8850228007730,kkk-01
 Saanvi Tea 500 g,1 pc,340,Beverages,true,1,,kds-275
 Sai Kripa 1 kg Pot,1 pc,820,Beverages,true,6,766679386455,kds-330
 Saikripa 1000 g,1 pc,650,Beverages,true,17,,kds-20
@@ -398,6 +415,9 @@ Aer Pocket,1 pc,110,Personal Care,true,,,p-ap1
 Aer Spray Forest Fresh,1 pc,160,Personal Care,true,1,8901157045109,kds-169
 Aer Spray Rose,1 pc,160,Personal Care,false,0,8901157045093,kds-170
 Alfa Super 60 g,1 pc,10,Personal Care,true,,,kds-420
+Byron 42mm,1 pc,160,Personal Care,true,1,,kkk-13
+Byron 52mm,1 pc,280,Personal Care,true,1,,kkk-14
+Byron 67mm,1 pc,380,Personal Care,true,4,,kkk-15
 Byron Zig Zag,1 pc,100,Personal Care,true,2,8908802278035,kds-416
 Close Up 150 g,1 pc,140,Personal Care,true,10,8906073148040,kds-93
 Close Up 38 g,1 pc,30,Personal Care,true,3,8906073148026,kds-91
@@ -415,10 +435,12 @@ Dabur Red 175 g,1 packet,190,Personal Care,true,,,p-dr12
 Dabur Red 80 g,1 packet,95,Personal Care,true,,,p-dr89
 Dant Kanti 100 g,1 pc,90,Personal Care,true,12,8906179300335,kds-325
 Dant Kanti 200 g,1 pc,170,Personal Care,true,12,8906179300373,kds-326
+Dark Desire,1 pc,3,Personal Care,false,0,9505000022249,kds-323
 Dettol 100 g,1 pc,70,Personal Care,false,0,,kds-270
 Dettol 5*100 g,1 pc,290,Personal Care,false,0,8901396602088,kds-269
 Dhoni 4 pc Set,1 pc,200,Personal Care,true,28,,kkk-08
 Dhoni 6 pc Set,1 pc,375,Personal Care,false,0,,kkk-09
+Dhoni Soap,1 pc,40,Personal Care,true,43,,kkk-05
 Dhoni Soap 60,1 pc,60,Personal Care,false,0,,kkk-07
 Difur Big M,1 packet,900,Personal Care,true,,,p-dbm1
 Difur Big Xl,1 packet,900,Personal Care,true,,,p-dbx1
@@ -433,13 +455,14 @@ Gillette Mach3 4,1 pc,1235,Personal Care,true,2,7702018264230,kds-179
 Gillette Mach3 Razor 1,1 pc,469,Personal Care,true,2,4902430540872,kds-180
 Gillette Presto,1 pc,40,Personal Care,true,12,149871762862,kds-182
 Gillette Super Thin,1 pc,40,Personal Care,true,19,7702018877201,kds-184
-Gillette Vector 2,1 pc,160,Personal Care,true,1,4987176278579,kds-177
+Gillette Vector 2,1 pc,155,Personal Care,true,1,4987176278579,kds-177
 Gillette Vector 4,1 pc,200,Personal Care,true,8,4987176278630,kds-178
 Gillette Vector Razor 1,1 pc,170,Personal Care,true,7,4987176278562,kds-181
 Gillette7 O Clock,1 pc,130,Personal Care,true,1,4987176151650,kds-175
 Glowdent 09,1 pc,60,Personal Care,true,12,,kds-419
 Int Lux 125 g,1 pc,110,Personal Care,true,,,p-il12
 Int Lux 75 g,1 pc,70,Personal Care,true,,,p-il78
+Kleen,1 pc,25,Personal Care,true,2,8908003134536,kds-183
 Kleen Shave Ks Ii,1 pc,20,Personal Care,true,,,p-kski1
 Lakme Spf 30,1 pc,430,Personal Care,true,,,p-ls34
 Lakme Spf 50,1 pc,475,Personal Care,true,,,p-ls56
@@ -521,29 +544,46 @@ Top Herbs 57 g (Packet),1 packet,350,Hair Care,false,0,8901928220650,kds-305
 Arie 6 kg Matic,1 pc,2900,Household & Cleaning,true,4,4987176375186,kds-401
 Ariel 3 kg Matic,1 pc,1950,Household & Cleaning,true,4,4987176028440,kds-04
 Ariel Complete + 1 kg,1 pc,560,Household & Cleaning,true,20,4987176177636,kds-195
+Ariel Complete 500 g,1 pc,270,Household & Cleaning,true,7,4987176177612,kds-193
+Ariel Complete+ 500 g,1 pc,290,Household & Cleaning,true,9,4987176397171,kds-194
 Ariel Power Gel,1 pc,475,Household & Cleaning,false,0,4987176371843,kds-05
 Ariel Power Gel (Bottle),1 bottle,520,Household & Cleaning,true,,,p-apg1
 Ariel Power Gel 900 g,1 packet,430,Household & Cleaning,true,,,p-apg910
 Baygon 200 ml,1 pc,200,Household & Cleaning,true,2,8904271200362,kkk-12
+Bota,1 pc,50,Household & Cleaning,true,,,undefined
 Capton Harpic,1 pc,160,Household & Cleaning,true,8,8904000905612,kds-404
 Colin Glass,1 pc,160,Household & Cleaning,false,0,,kds-07
 Comfort 210 ml,1 pc,90,Household & Cleaning,true,2,8909106022003,kds-283
 Domex 1 L,1 pc,415,Household & Cleaning,true,1,8901030710698,kds-282
 Domex 500 ml,1 pc,190,Household & Cleaning,true,1,8901030710681,kds-281
+Dori Babiyo Big,1 pc,40,Household & Cleaning,true,,,undefined
 Flush Mate,1 pc,200,Household & Cleaning,true,2,8906004132650,kds-455
 Giffy Liquid 500,1 pc,255,Household & Cleaning,false,0,8901399191213,kds-15
 Giffy Liquid 900 Gre,1 pc,414,Household & Cleaning,true,4,8901399192814,kds-13
 Giffy Liquid 900 Ye,1 pc,414,Household & Cleaning,false,0,8901399190810,kds-12
 Good Knight Set,1 pc,175,Household & Cleaning,true,,,p-gks1
+Jhadu,1 pc,70,Household & Cleaning,true,,,undefined
+Kucho,1 pc,60,Household & Cleaning,true,5,,
 Lifebuoy Liquid 175 ml,1 pc,130,Household & Cleaning,true,3,8906073148231,kds-17
 Lifebuoy Liquid 675 ml,1 pc,170,Household & Cleaning,true,7,8906073148255,kds-16
+Machine Tapari,1 pc,80,Household & Cleaning,true,,,undefined
+Mr Muscle,1 pc,350,Household & Cleaning,false,0,8904271201567,kds-06
 National Harpic,1 pc,150,Household & Cleaning,true,12,,kds-424
 National Phenyl,1 pc,140,Household & Cleaning,true,12,,kds-425
+Paat,1 pc,50,Household & Cleaning,true,,,undefined
 Panasonic Aa,1 pc,20,Household & Cleaning,true,8901255000543,,kds-382
+Paper Cup,1 pc,60,Household & Cleaning,true,,,undefined
+Paper Plate,1 pc,5,Household & Cleaning,true,,,undefined
+Paper Plate 50,1 packet,50,Household & Cleaning,true,,,undefined
+Paper Plate 70,1 packet,70,Household & Cleaning,true,,,undefined
 Patanjali Super,1 pc,20,Household & Cleaning,true,,,p-ps1
+Plastic Kachaura,1 pc,25,Household & Cleaning,true,,,undefined
+Plastic Spoon,1 packet,20,Household & Cleaning,true,,,undefined
+Sada Plastic Plate,1 pc,15,Household & Cleaning,true,,,undefined
 Surf Excel 2 L,1 packet,768,Household & Cleaning,true,,,p-se23
 Surf Excel Matic Fl,1 pc,408,Household & Cleaning,false,0,8901030992216,kds-277
 Surf Excel Matic Fl 500 ml,1 pc,240,Household & Cleaning,true,2,8901030695612,kds-278
+Tapari,1 pc,60,Household & Cleaning,true,,,undefined
 Tide 1 kg,1 pc,310,Household & Cleaning,true,7,4987176373281,kds-192
 Tide 500 g,1 pc,160,Household & Cleaning,true,12,4987176373267,kds-191
 Vim Bar 70 g,1 pc,10,Household & Cleaning,true,40,,kkk-03
@@ -554,3 +594,51 @@ Vim Liquid 500 ml,1 pc,220,Household & Cleaning,true,7,8906073148408,kds-09
 Vim Tub,1 pc,120,Household & Cleaning,true,11,8906073140884,kds-14
 Xtra Surf 120,1 pc,120,Household & Cleaning,false,0,,kkk-11
 Xtraa Surf 55,1 pc,55,Household & Cleaning,false,0,,kkk-10
+Abir,1 pc,30,Puja Samagri,true,,,undefined
+Arpan,1 pc,60,Puja Samagri,true,,,undefined
+Bansuri,1 pc,30,Puja Samagri,true,,,undefined
+Bhimseni Kapur,1 packet,55,Puja Samagri,true,,,undefined
+Chandan Camphor,1 packet,55,Puja Samagri,true,,,undefined
+Chandanam,1 pc,60,Puja Samagri,true,,,undefined
+Damaru Mato,1 pc,50,Puja Samagri,true,1,,
+Damaru Plastic,1 pc,40,Puja Samagri,true,3,,
+Deepmala Chandan,1 pc,60,Puja Samagri,true,,,undefined
+Godhuli,1 pc,60,Puja Samagri,true,,,undefined
+Gopi Chandan Powder,1 pc,30,Puja Samagri,true,,,undefined
+Gopi Chandan Stick,1 pc,20,Puja Samagri,true,,,undefined
+Hari Darshan,1 pc,60,Puja Samagri,true,,,undefined
+Honey Rose,1 pc,60,Puja Samagri,true,,,undefined
+Jasmine Agarbatti,1 pc,60,Puja Samagri,true,,,undefined
+Kalash,1 pc,150,Puja Samagri,true,,,undefined
+Kapur,1 packet,55,Puja Samagri,true,,,undefined
+Kasturi Tilak,1 pc,25,Puja Samagri,true,,,undefined
+Kesari,1 pc,30,Puja Samagri,true,,,undefined
+Kesari Batta,1 pc,40,Puja Samagri,true,62,,
+Lucky Flower,1 pc,60,Puja Samagri,true,,,undefined
+Mangaldeep Chandan,1 packet,90,Puja Samagri,true,,,undefined
+Mangaldeep Chandan 30,1 pc,40,Puja Samagri,true,,,undefined
+Manmohak,1 pc,60,Puja Samagri,true,,,undefined
+Mato Dhupauro,1 pc,25,Puja Samagri,true,,,undefined
+Morning Glory,1 pc,60,Puja Samagri,true,,,undefined
+Morning Glory 100,1 packet,90,Puja Samagri,true,,,undefined
+Nag Champa,1 pc,60,Puja Samagri,true,,,undefined
+Nag Champa Cone,1 pc,60,Puja Samagri,true,,,undefined
+Nag Meditation,1 pc,60,Puja Samagri,true,,,undefined
+Nag Patchouli,1 pc,60,Puja Samagri,true,,,undefined
+Om Shanti,1 pc,60,Puja Samagri,true,,,undefined
+Parijat,1 pc,60,Puja Samagri,true,,,undefined
+Pratidin,1 pc,60,Puja Samagri,true,,,undefined
+Puja Ghee 40,1 pc,30,Puja Samagri,true,,,undefined
+Puja Ghee 40 g,1 pc,30,Puja Samagri,true,,,undefined
+Pure Camphor,1 packet,55,Puja Samagri,true,,,undefined
+Rajdhani,1 pc,60,Puja Samagri,true,,,undefined
+Rajdhani Kesar Chandan,1 pc,60,Puja Samagri,true,,,undefined
+Ruru Pitambari,1 pc,40,Puja Samagri,true,,,undefined
+Sauvagya,1 pc,60,Puja Samagri,true,,,undefined
+Sayapatri,1 pc,60,Puja Samagri,true,,,undefined
+Shivaji,1 pc,60,Puja Samagri,true,,,undefined
+Shree,1 pc,60,Puja Samagri,true,,,undefined
+Sindur,1 pc,20,Puja Samagri,true,,,undefined
+Surya Darshan,1 pc,60,Puja Samagri,true,,,undefined
+Sweet Dream,1 pc,60,Puja Samagri,true,,,undefined
+Tulsi Chandan,1 pc,60,Puja Samagri,true,,,undefined

@@ -1,0 +1,63 @@
+﻿name,code,rule,was,now,cost,note
+Amrit Sun Oil 1 L,kds-121,Cost floor,300,320,316.4,Sheet price Rs 300 was below cost Rs 316.4; raised to Rs 320
+Gillette Vector 2,kds-177,Derived from cost,,155,150,No selling price on the sheet; priced from cost Rs 150
+Wai Wai Quick,kds-187,Cost floor,540,590,587.6,Sheet price Rs 540 was below cost Rs 587.6; raised to Rs 590
+Wai Wai Veg,kds-188,Cost floor,540,590,587.6,Sheet price Rs 540 was below cost Rs 587.6; raised to Rs 590
+Wai Wai,kds-190,Cost floor,540,600,598.9,Sheet price Rs 540 was below cost Rs 598.9; raised to Rs 600
+Wai Wai Kg,kds-274,Cost floor,120,130,124.3,Sheet price Rs 120 was below cost Rs 124.3; raised to Rs 130
+Dark Desire,kds-323,Dropped bad cost,3,3,,Sheet cost Rs -7 is a data error; kept price Rs 3 and ignored the cost
+Rajma 500 g,kds-360,Derived from cost,,110,105,No selling price on the sheet; priced from cost Rs 105
+Rajma 1 kg,kds-361,Derived from cost,,215,210,No selling price on the sheet; priced from cost Rs 210
+Current Cheese Balls,kds-432,Derived from cost,,385,380,No selling price on the sheet; priced from cost Rs 380
+Red Bull,kkk-01,Cost floor,83,95,91.67,Sheet price Rs 83 was below cost Rs 91.67; raised to Rs 95
+Jelly Fruit Cocktail,kkk-36,Cost floor,60,65,62.15,Sheet price Rs 60 was below cost Rs 62.15; raised to Rs 65
+Anish Chilli Powder (40),p-acp1,Derived from cost,,40,35,No selling price on the sheet; priced from cost Rs 35
+Anish Chilli Powder (20),p-acp2,Derived from cost,,20,18,No selling price on the sheet; priced from cost Rs 18
+Machine Tapari,undefined,Estimated price,,80,,Household & Cleaning: no price in the workbook. Defaulted to Rs 80; confirm the packet price.
+Paper Cup,undefined,Estimated price,,60,,Household & Cleaning: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Paat,undefined,Estimated price,,50,,Household & Cleaning: no price in the workbook. Defaulted to Rs 50; confirm the packet price.
+Tapari,undefined,Estimated price,,60,,Household & Cleaning: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Bota,undefined,Estimated price,,50,,Household & Cleaning: no price in the workbook. Defaulted to Rs 50; confirm the packet price.
+Dori Babiyo Big,undefined,Estimated price,,40,,Household & Cleaning: no price in the workbook. Defaulted to Rs 40; confirm the packet price.
+Mato Dhupauro,undefined,Estimated price,,25,,Puja Samagri: no price in the workbook. Defaulted to Rs 25; confirm the packet price.
+Damaru Mato,,Estimated price,,50,,Puja Samagri: no price in the workbook. Defaulted to Rs 50; confirm the packet price.
+Damaru Plastic,,Estimated price,,40,,Puja Samagri: no price in the workbook. Defaulted to Rs 40; confirm the packet price.
+Deepmala Chandan,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Sauvagya,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Plastic Kachaura,undefined,Estimated price,,25,,Household & Cleaning: no price in the workbook. Defaulted to Rs 25; confirm the packet price.
+Rajdhani Kesar Chandan,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Ruru Pitambari,undefined,Estimated price,,40,,Puja Samagri: no price in the workbook. Defaulted to Rs 40; confirm the packet price.
+Nag Champa Cone,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Hari Darshan,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Surya Darshan,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Kasturi Tilak,undefined,Estimated price,,25,,Puja Samagri: no price in the workbook. Defaulted to Rs 25; confirm the packet price.
+Puja Ghee 40,undefined,Estimated price,,30,,Puja Samagri: no price in the workbook. Defaulted to Rs 30; confirm the packet price.
+Gopi Chandan Stick,undefined,Estimated price,,20,,Puja Samagri: no price in the workbook. Defaulted to Rs 20; confirm the packet price.
+Gopi Chandan Powder,undefined,Estimated price,,30,,Puja Samagri: no price in the workbook. Defaulted to Rs 30; confirm the packet price.
+Rajdhani,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Bansuri,undefined,Estimated price,,30,,Puja Samagri: no price in the workbook. Defaulted to Rs 30; confirm the packet price.
+Parijat,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Tulsi Chandan,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Shree,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Shivaji,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Morning Glory,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Lucky Flower,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Pratidin,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Mangaldeep Chandan 30,undefined,Estimated price,,40,,Puja Samagri: no price in the workbook. Defaulted to Rs 40; confirm the packet price.
+Nag Champa,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Nag Patchouli,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Chandanam,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Manmohak,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Arpan,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Om Shanti,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Sayapatri,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Honey Rose,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Nag Meditation,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Sweet Dream,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Godhuli,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Sudha Til Ko Tel,undefined,Estimated price,,60,,Oil & Ghee: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Jasmine Agarbatti,undefined,Estimated price,,60,,Puja Samagri: no price in the workbook. Defaulted to Rs 60; confirm the packet price.
+Sindur,undefined,Estimated price,,20,,Puja Samagri: no price in the workbook. Defaulted to Rs 20; confirm the packet price.
+Abir,undefined,Estimated price,,30,,Puja Samagri: no price in the workbook. Defaulted to Rs 30; confirm the packet price.
+Kesari,undefined,Estimated price,,30,,Puja Samagri: no price in the workbook. Defaulted to Rs 30; confirm the packet price.
+Sada Plastic Plate,undefined,Estimated price,,15,,Household & Cleaning: no price in the workbook. Defaulted to Rs 15; confirm the packet price.

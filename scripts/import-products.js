@@ -36,6 +36,7 @@ const CATEGORY_NE = {
   "Personal Care": "व्यक्तिगत हेरचाह",
   "Hair Care": "कपाल हेरचाह",
   "Household & Cleaning": "घरायसी र सफाई",
+  "Puja Samagri": "पूजा सामग्री",
   General: "अन्य",
 };
 
@@ -52,6 +53,7 @@ const CATEGORY_SLUG = {
   "Personal Care": "personal-care",
   "Hair Care": "hair-care",
   "Household & Cleaning": "household-cleaning",
+  "Puja Samagri": "puja-samagri",
   General: "general",
 };
 

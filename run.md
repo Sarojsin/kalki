@@ -104,6 +104,7 @@ overwritten by a re-import.
 |---|---|
 | `data/kalki-products.csv` | Sellable catalog, one row per product |
 | `data/needs-review.csv` | Every held-back row, with reason and suggested action |
+| `data/price-adjustments.csv` | Every price the script set or changed, with the reason |
 
 ### How the source workbook is treated
 
@@ -113,16 +114,35 @@ overwritten by a re-import.
   does not appear on Sheet14, plus stock and barcode figures.
 - **Sheet8 is ignored entirely.** Its lower block reuses product codes already
   assigned to other products, so its prices cannot be trusted.
-- **`opening sheet`** is an opening stock count with almost no prices; names that
-  exist nowhere else are listed in `needs-review.csv`.
-- **`Sheet9` is a VAT purchase register**, not product data.
+- **`opening sheet`** is an opening stock count with almost no prices. Where a
+  row names a product the workbook never prices, it is resolved from
+  `scripts/lib/product-decisions.js` (duplicate of something already on the
+  shop, deliberately not sold, or a hand-set price). Anything still unresolved
+  goes to `needs-review.csv`.
+- **`Sheet9` is a VAT register**, not product data.
+
+### How prices are decided
+
+The sheet price is used as-is wherever it is a real retail price. Three cases are
+handled automatically, and every one is written to `data/price-adjustments.csv`:
+
+- **Sold at or below cost** — the price is lifted to the next clean Rs 5 above
+  cost, so nothing sells at a loss (`Cost floor`).
+- **No selling price but a cost exists** — the price is derived from the cost
+  (`Derived from cost`).
+- **Negative cost** — the bad cost figure is dropped and the shelf price kept
+  (`Dropped bad cost`).
+
+Prices for products the workbook never prices at all are set by hand in
+`scripts/lib/product-decisions.js` and marked `Estimated price`, so they are easy
+to audit and correct.
 
 ### What is held back rather than guessed
 
-Tobacco products, rows with no selling price, items priced below cost, negative
-costs, pack-size price inversions, rows that share a name and unit at two
-different prices, and names that cannot be classified confidently. Each one is
-listed in `needs-review.csv` with the reason and what to do about it.
+Tobacco products, rows with no selling price and no cost, pack-size price
+inversions (a larger pack cheaper than a smaller one), rows that share a name and
+unit at two different prices, and names that cannot be classified confidently.
+Each one is listed in `needs-review.csv` with the reason and what to do about it.
 
 ## Notes
 
