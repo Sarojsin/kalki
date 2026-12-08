@@ -46,7 +46,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Link
       href={`/product/${product._id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50 transition-shadow hover:shadow-md"
     >
       <div className="relative h-36 w-full overflow-hidden bg-gray-100 sm:h-44">
         {product.imageUrl ? (

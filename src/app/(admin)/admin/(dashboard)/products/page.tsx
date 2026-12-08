@@ -48,16 +48,22 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const PAGE_SIZE = 10;
+
   const load = useCallback(async () => {
     setLoading(true);
     const params = new URLSearchParams();
     if (search.trim().length >= 2) params.set("q", search.trim());
-    params.set("limit", "100");
+    params.set("page", String(page));
+    params.set("limit", String(PAGE_SIZE));
 
     const [productsResponse, categoriesResponse] = await Promise.all([
       fetch(`/api/products?${params}`),
@@ -67,10 +73,20 @@ export default function ProductsPage() {
     const productsBody = await productsResponse.json();
     const categoriesBody = await categoriesResponse.json();
 
-    if (productsResponse.ok) setProducts(productsBody.products ?? []);
+    if (productsResponse.ok) {
+      const items: Product[] = productsBody.products ?? [];
+      // Deleting the last row of the last page leaves an empty page: step back.
+      if (items.length === 0 && page > 1) {
+        setPage((current) => Math.max(1, current - 1));
+      } else {
+        setProducts(items);
+        setTotal(productsBody.total ?? items.length);
+        setPages(productsBody.pages ?? 1);
+      }
+    }
     if (categoriesResponse.ok) setCategories(categoriesBody);
     setLoading(false);
-  }, [search]);
+  }, [search, page]);
 
   useEffect(() => {
     const handle = window.setTimeout(load, 250);
@@ -115,13 +131,18 @@ export default function ProductsPage() {
     }
 
     setDraft(null);
-    load();
+    // New products sort to the top, so jump back to the first page.
+    if (!draft._id && page !== 1) {
+      setPage(1);
+    } else {
+      load();
+    }
   }
 
   async function remove(product: Product) {
     if (!window.confirm(`Delete "${product.name_en}"?`)) return;
     await fetch(`/api/products/${product._id}`, { method: "DELETE" });
-    setProducts((current) => current.filter((item) => item._id !== product._id));
+    load();
   }
 
   async function toggle(product: Product, field: "inStock" | "featured" | "active") {
@@ -159,7 +180,10 @@ export default function ProductsPage() {
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <input
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
           placeholder="Search products"
           className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm"
         />
@@ -289,6 +313,38 @@ export default function ProductsPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 px-4 py-3 text-sm text-gray-600">
+          <span>
+            {total === 0
+              ? "No products"
+              : `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(
+                  page * PAGE_SIZE,
+                  total
+                )} of ${total}`}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              disabled={page <= 1 || loading}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-gray-500">
+              Page {page} of {pages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((current) => Math.min(pages, current + 1))}
+              disabled={page >= pages || loading}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
 

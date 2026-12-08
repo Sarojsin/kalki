@@ -2,14 +2,17 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import CategoryChips from "@/components/category/CategoryChips";
 import { ArrowRight, Search } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
+import ProductRail from "@/components/product/ProductRail";
 import JsonLd from "@/components/seo/JsonLd";
 import {
   getActiveCategories,
   getActivePromotions,
   getFeaturedProducts,
   getLatestProducts,
+  getProductsByCategoryPage,
 } from "@/lib/catalog";
 import { localBusinessJsonLd, pageAlternates, websiteJsonLd } from "@/lib/seo";
 import {
@@ -47,6 +50,14 @@ export default async function HomePage({
 
   const products = featured.length > 0 ? featured : await getLatestProducts(8);
 
+  // First window of every category for the home-page rails.
+  const categoryRails = await Promise.all(
+    categories.map(async (category) => {
+      const window = await getProductsByCategoryPage(category._id, { limit: 10 });
+      return { category, products: window.products, total: window.total };
+    })
+  );
+
   let delivery: DeliverySettingsInput = DEFAULT_DELIVERY_SETTINGS;
   try {
     delivery = await getDeliverySettings();
@@ -55,7 +66,7 @@ export default async function HomePage({
   }
 
   return (
-    <div className="bg-gray-50">
+    <div className="bg-emerald-50">
       <JsonLd data={websiteJsonLd()} />
       <JsonLd data={localBusinessJsonLd(delivery.storeHours)} />
 
@@ -150,44 +161,11 @@ export default async function HomePage({
 
         {/* Categories */}
         {categories.length > 0 && (
-          <section id="categories">
+          <section id="categories" className="py-2">
             <h2 className="mb-4 text-lg font-bold text-gray-900">
               {t("browseCategories")}
             </h2>
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-              {categories.map((category) => {
-                const name =
-                  locale === "ne" && category.name_ne
-                    ? category.name_ne
-                    : category.name_en;
-                return (
-                  <Link
-                    key={category._id}
-                    href={`/category/${category.slug}`}
-                    className="group flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white p-3 text-center hover:border-emerald-300 hover:shadow-sm"
-                  >
-                    <div className="h-14 w-14 overflow-hidden rounded-full bg-gray-100">
-                      {category.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={category.imageUrl}
-                          alt={name}
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-lg font-bold text-emerald-600">
-                          {name.charAt(0)}
-                        </div>
-                      )}
-                    </div>
-                    <span className="line-clamp-2 text-xs font-medium text-gray-700 group-hover:text-emerald-700">
-                      {name}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
+            <CategoryChips categories={categories} locale={locale} />
           </section>
         )}
 
@@ -218,6 +196,24 @@ export default async function HomePage({
             </p>
           )}
         </section>
+
+        {/* Category shelves */}
+        {categoryRails
+          .filter((rail) => rail.products.length > 0)
+          .map((rail) => (
+            <ProductRail
+              key={rail.category._id}
+              categoryId={rail.category._id}
+              name={
+                locale === "ne" && rail.category.name_ne
+                  ? rail.category.name_ne
+                  : rail.category.name_en
+              }
+              slug={rail.category.slug}
+              initialProducts={rail.products}
+              total={rail.total}
+            />
+          ))}
       </div>
     </div>
   );
