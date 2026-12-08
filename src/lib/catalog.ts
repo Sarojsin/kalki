@@ -189,6 +189,37 @@ export function getProductsByCategory(categoryId: string) {
   );
 }
 
+/**
+ * One window of a category's products plus the total count, used by the
+ * home-page rails. In-stock items come first; the rest stay visible after them.
+ */
+export function getProductsByCategoryPage(
+  categoryId: string,
+  { skip = 0, limit = 10 }: { skip?: number; limit?: number } = {}
+) {
+  return safe(
+    "productsByCategoryPage",
+    async () => {
+      if (!ObjectId.isValid(categoryId)) {
+        return { products: [] as StorefrontProduct[], total: 0 };
+      }
+      const products = await getCollection("products");
+      const query = { active: true, categoryId: new ObjectId(categoryId) };
+      const [docs, total] = await Promise.all([
+        products
+          .find(query)
+          .sort({ inStock: -1, sortOrder: 1, createdAt: -1, _id: 1 })
+          .skip(Math.max(0, skip))
+          .limit(Math.min(50, Math.max(1, limit)))
+          .toArray(),
+        products.countDocuments(query),
+      ]);
+      return { products: docs.map(toProduct), total };
+    },
+    { products: [] as StorefrontProduct[], total: 0 }
+  );
+}
+
 export function searchProducts(query: string) {
   return safe(
     "searchProducts",
