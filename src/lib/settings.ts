@@ -104,6 +104,8 @@ export const DEFAULT_STORE_PROFILE: StoreProfileInput = {
   phone: process.env.STORE_PHONE || "",
   address: process.env.STORE_ADDRESS || "Kathmandu, Nepal",
   panVat: process.env.STORE_PAN_VAT || "",
+  whatsapp: process.env.OWNER_WHATSAPP || process.env.NEXT_PUBLIC_OWNER_WHATSAPP || "",
+  telegram: process.env.OWNER_TELEGRAM || "",
 };
 
 export function getStoreProfile() {

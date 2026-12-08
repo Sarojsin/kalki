@@ -8,6 +8,8 @@ const profile: StoreProfileInput = {
   phone: "9800000000",
   address: "Baneshwor, Kathmandu",
   panVat: "123456789",
+  whatsapp: "9800000000",
+  telegram: "@kalki_store",
 };
 
 function makeOrder(overrides: Partial<MessageOrder> = {}): MessageOrder {

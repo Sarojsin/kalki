@@ -166,6 +166,8 @@ export const storeProfileSchema = z.object({
   phone: z.string().trim().max(30).optional().default(""),
   address: z.string().trim().max(200).optional().default(""),
   panVat: z.string().trim().max(30).optional().default(""),
+  whatsapp: z.string().trim().max(30).optional().default(""),
+  telegram: z.string().trim().max(60).optional().default(""),
 });
 
 export type DeliverySettingsInput = z.infer<typeof deliverySettingsSchema>;
