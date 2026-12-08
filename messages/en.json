@@ -257,12 +257,19 @@
     },
     "location": "Based in Kathmandu, Nepal."
   },
+  "chat": {
+    "heading": "Need something special?",
+    "hint": "Chat with the shop before ordering and we will arrange it.",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram"
+  },
   "contact": {
     "title": "Contact us",
     "metaDescription": "Contact Kalki Store in Kathmandu: phone, WhatsApp, email, store location and opening hours.",
     "intro": "Questions about an order or delivery? Reach us through any of the channels below.",
     "reachUs": "Reach us",
     "whatsapp": "Chat on WhatsApp",
+    "telegram": "Chat on Telegram",
     "openMap": "Open in Maps",
     "hours": "Opening hours",
     "closed": "Closed",
