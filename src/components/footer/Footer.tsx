@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { SITE_CONTACT, SITE_NAME } from "@/lib/seo";
@@ -21,9 +22,13 @@ export default function Footer({
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-emerald-100 text-lg font-bold text-emerald-700">
-              K
-            </span>
+            <Image
+              src="/images/brand/logo.jpeg"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded object-cover"
+            />
             <span className="text-sm font-bold tracking-tight text-gray-900">
               {SITE_NAME}
             </span>

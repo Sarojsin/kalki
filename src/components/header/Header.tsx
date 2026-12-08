@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Menu, X, ShoppingCart, Search, Home, Store } from "lucide-react";
@@ -16,9 +17,13 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded bg-emerald-100 text-lg font-bold text-emerald-700">
-            K
-          </span>
+          <Image
+            src="/images/brand/logo.jpeg"
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded object-cover"
+          />
           <span className="text-sm font-bold tracking-tight text-gray-900">
             Kalki Store
           </span>

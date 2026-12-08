@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, Search } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
@@ -59,8 +60,16 @@ export default async function HomePage({
       <JsonLd data={localBusinessJsonLd(delivery.storeHours)} />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+      <section className="relative overflow-hidden bg-emerald-700 text-white">
+        <Image
+          src="/images/brand/banner.jpeg"
+          alt=""
+          fill
+          priority
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-emerald-950/60" />
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <h1 className="max-w-2xl text-3xl font-bold leading-tight sm:text-4xl">
             {t("heroTitle")}
           </h1>
