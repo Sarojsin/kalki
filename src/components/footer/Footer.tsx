@@ -2,11 +2,18 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { SITE_CONTACT, SITE_NAME } from "@/lib/seo";
 
-export default function Footer() {
+export default function Footer({
+  whatsapp,
+  telegram,
+}: {
+  whatsapp?: string | null;
+  telegram?: string | null;
+}) {
   const t = useTranslations("footer");
+  const chat = useTranslations("chat");
   const year = new Date().getFullYear();
 
   return (
@@ -74,6 +81,32 @@ export default function Footer() {
               <Mail className="h-4 w-4 shrink-0 text-emerald-600" />
               {SITE_CONTACT.email}
             </li>
+            {whatsapp && (
+              <li className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 shrink-0 text-emerald-600" />
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-emerald-700"
+                >
+                  {chat("whatsapp")}
+                </a>
+              </li>
+            )}
+            {telegram && (
+              <li className="flex items-center gap-2">
+                <Send className="h-4 w-4 shrink-0 text-sky-600" />
+                <a
+                  href={telegram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-sky-700"
+                >
+                  {chat("telegram")}
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       </div>

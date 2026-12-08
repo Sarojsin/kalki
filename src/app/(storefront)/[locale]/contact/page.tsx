@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone, Send } from "lucide-react";
 import { getStoreCoords } from "@/lib/config";
 import { pageAlternates, SITE_CONTACT } from "@/lib/seo";
+import { telegramHref, whatsappHref } from "@/lib/chatLinks";
 import {
   DEFAULT_DELIVERY_SETTINGS,
+  DEFAULT_STORE_PROFILE,
   getDeliverySettings,
+  getStoreProfile,
 } from "@/lib/settings";
-import type { DeliverySettingsInput } from "@/lib/validation";
+import type { DeliverySettingsInput, StoreProfileInput } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +46,17 @@ export default async function ContactPage({
     // Fall back to defaults when the database is unreachable.
   }
 
+  let profile: StoreProfileInput = DEFAULT_STORE_PROFILE;
+  try {
+    profile = await getStoreProfile();
+  } catch {
+    // Fall back to defaults when the database is unreachable.
+  }
+
   const geo = getStoreCoords();
   const mapUrl = `https://maps.google.com/?q=${geo.lat},${geo.lng}`;
-  const whatsappUrl = `https://wa.me/${SITE_CONTACT.whatsapp.replace(/\D/g, "")}`;
+  const whatsappUrl = whatsappHref(profile.whatsapp || SITE_CONTACT.whatsapp);
+  const telegramUrl = telegramHref(profile.telegram);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -68,17 +79,32 @@ export default async function ContactPage({
                 {SITE_CONTACT.phone}
               </a>
             </li>
-            <li className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 shrink-0 text-emerald-600" />
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-emerald-700"
-              >
-                {t("whatsapp")}
-              </a>
-            </li>
+            {whatsappUrl && (
+              <li className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 shrink-0 text-emerald-600" />
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-emerald-700"
+                >
+                  {t("whatsapp")}
+                </a>
+              </li>
+            )}
+            {telegramUrl && (
+              <li className="flex items-center gap-2">
+                <Send className="h-4 w-4 shrink-0 text-sky-600" />
+                <a
+                  href={telegramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-sky-700"
+                >
+                  {t("telegram")}
+                </a>
+              </li>
+            )}
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 shrink-0 text-emerald-600" />
               <a

@@ -53,6 +53,8 @@ interface StoreProfile {
   phone: string;
   address: string;
   panVat: string;
+  whatsapp: string;
+  telegram: string;
 }
 
 const DAYS: { key: Day; label: string }[] = [
@@ -242,7 +244,41 @@ export default function SettingsPage() {
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
             />
           </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              WhatsApp number
+            </span>
+            <input
+              type="tel"
+              value={profile.whatsapp}
+              onChange={(event) =>
+                setProfile({ ...profile, whatsapp: event.target.value })
+              }
+              placeholder="+977 98XXXXXXXX"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Telegram username
+            </span>
+            <input
+              type="text"
+              value={profile.telegram}
+              onChange={(event) =>
+                setProfile({ ...profile, telegram: event.target.value })
+              }
+              placeholder="@kalki_store"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+          </label>
         </div>
+
+        <p className="mt-3 text-xs text-gray-500">
+          The WhatsApp and Telegram links appear on the checkout page, contact
+          page and footer so customers can chat with the shop directly. Leave a
+          field empty to hide that link.
+        </p>
 
         <button
           onClick={() => save("profile", "/api/admin/store-profile", profile)}

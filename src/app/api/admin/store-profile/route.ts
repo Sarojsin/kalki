@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin, isSameOriginRequest } from "@/lib/auth";
 import { parseJson, jsonError, withErrorHandling } from "@/lib/http";
 import { storeProfileSchema } from "@/lib/validation";
@@ -23,6 +24,9 @@ export const PUT = withErrorHandling(
     if (!parsed.ok) return parsed.response;
 
     await saveStoreProfile(parsed.data);
+    // Static storefront pages (FAQ, policies, ...) render the footer chat
+    // links from these settings, so refresh them when the profile changes.
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   }
 );

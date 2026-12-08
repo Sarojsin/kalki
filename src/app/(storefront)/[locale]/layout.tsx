@@ -7,6 +7,8 @@ import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/header/Header";
 import Footer from "@/components/footer/Footer";
 import { SITE_URL } from "@/lib/seo";
+import { telegramHref, whatsappHref } from "@/lib/chatLinks";
+import { getStoreProfile } from "@/lib/settings";
 import "../../globals.css";
 
 export function generateStaticParams() {
@@ -56,6 +58,16 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
+  let whatsapp: string | null = null;
+  let telegram: string | null = null;
+  try {
+    const profile = await getStoreProfile();
+    whatsapp = whatsappHref(profile.whatsapp);
+    telegram = telegramHref(profile.telegram);
+  } catch {
+    // Footer chat links are optional; skip them if settings cannot be read.
+  }
+
   return (
     <html lang={locale} className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-white text-gray-900">
@@ -63,7 +75,7 @@ export default async function LocaleLayout({
           <CartProvider>
             <Header />
             <main className="flex-1">{children}</main>
-            <Footer />
+            <Footer whatsapp={whatsapp} telegram={telegram} />
           </CartProvider>
         </NextIntlClientProvider>
       </body>
