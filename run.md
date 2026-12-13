@@ -49,6 +49,8 @@ npm run build
 npm run start
 ```
 
+Hosting: see `docs/deploy-azure.md` for the Azure App Service (Docker, B1) deployment runbook.
+
 ## Docker (local demo / team member run)
 
 Uses two containers: local **MongoDB 8** + the Next.js **app**.
