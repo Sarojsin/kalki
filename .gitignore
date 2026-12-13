@@ -37,6 +37,15 @@
 # somewhere private instead.
 /backups/
 
+# product photos after they have been uploaded to Cloudinary. They are moved out
+# of public/ so the container image and the repo stay small; Cloudinary is the
+# copy the shop actually serves.
+/data/published-images/
+
+# dry-run artefact of scripts/publish-product-images.js; the real report
+# (data/image_publish_report.csv) is committed as provenance.
+/data/image_publish_dry_run.csv
+
 # debug
 npm-debug.log*
 yarn-debug.log*

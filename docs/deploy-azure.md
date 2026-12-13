@@ -162,6 +162,36 @@ node scripts/optimize-images.js --out="$env:TEMP\kalki-img-stage"
 # then copy each staged file over public\images\... with [IO.File] streams
 ```
 
+### Filling the gaps: fetch → compress → upload
+
+Products imported before an image existed have `imageUrl: ""` and render a
+letter placeholder. Three stages fix that (all read `.env.local`):
+
+```bash
+npm run images:fetch-pending   # 1. download into public/images/products + log
+npm run images:publish:dry     # 2. preview: compress + upload plan, no writes
+npm run images:publish         # 3. WebP -> Cloudinary -> products.imageUrl
+npm run images:enrich          # 1 + 3, for the whole backlog
+```
+
+- `--pending` targets every product whose `imageUrl` is empty **in MongoDB**
+  (not a whole category), and uses each product's own category for the search
+  query. Categories not passed to `--category` were never attempted before,
+  which is why whole shelves were missing.
+- `publish` compresses to WebP (≤1000 px, q78). The local original is moved to
+  `data/published-images/` (gitignored) after Cloudinary confirms, so neither
+  the repo nor the container carries a copy the shop does not serve.
+- `products.imageUrl` is written **after** the upload succeeds, so a failure
+  never leaves a dead URL. `imageSource` (`bing`, `open-food-facts`) and
+  `imageUploadedAt` record provenance for the spot-check report.
+- `data/image_publish_report.csv` lists every attempt; review it for wrong
+  products instead of trusting the search blindly.
+- Re-running is safe: published products are skipped, and `public_id` is the
+  slugified product name, so a retry overwrites rather than duplicates.
+- `apply-product-images` now skips products that already have an image (pass
+  `--force` to override) and accepts `https://` log entries, so it can no longer
+  replace a Cloudinary URL during a catalog re-import.
+
 ## 7. Custom domain (`kalkistore.com.np`)
 
 Registrar DNS:

@@ -26,14 +26,23 @@
  * Usage:
  *   node scripts/fetch-product-images.js                    # Puja Samagri
  *   node scripts/fetch-product-images.js --category=Grocery
+ *   node scripts/fetch-product-images.js --pending           # every product with no image
  *   node scripts/fetch-product-images.js --limit=5          # try a few first
  *   node scripts/fetch-product-images.js --force            # redo logged names
+ *
+ * `--pending` reads the products collection instead of the catalog, so it picks
+ * up exactly the products the shop cannot render a photo for - whatever their
+ * category - and uses each product's own category to build the search query.
+ * Every row it writes is picked up later by scripts/publish-product-images.js.
  */
+
+require("dotenv").config({ path: ".env.local", quiet: true });
 
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { readCsvFile } = require("./lib/csv");
+const { safeStem } = require("./lib/imagePipeline");
 
 const ROOT = path.resolve(__dirname, "..");
 const CATALOG = path.join(ROOT, "data", "kalki-products.csv");
@@ -51,12 +60,15 @@ const hasFlag = (name) => argv.includes(`--${name}`);
 const CATEGORY = argValue("category", "Puja Samagri");
 const LIMIT = Number(argValue("limit", "0")) || 0;
 const FORCE = hasFlag("force");
+const PENDING = hasFlag("pending");
 
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 const MIN_BYTES = 10 * 1024;
-const MIN_EDGE = 180;
+// A 180 px image looks like a blurred thumbnail once a product page stretches
+// it; 500 px is the smallest edge that still reads as a product photo.
+const MIN_EDGE = 500;
 const MAX_CANDIDATES = 8;
 const DELAY_MS = 2000;
 const RETRY_DELAY_MS = 12000;
@@ -209,10 +221,10 @@ const QUERY_OVERRIDES = {
   "Top Herb 57 g": "Top Herb biscuit 57 g",
 };
 
-function buildQuery(name) {
+function buildQuery(name, category = CATEGORY) {
   if (QUERY_OVERRIDES[name]) return QUERY_OVERRIDES[name];
-  if (CATEGORY !== "Puja Samagri") {
-    return `${name} ${CATEGORY_SUFFIX[CATEGORY] || "product photo"}`;
+  if (category !== "Puja Samagri") {
+    return `${name} ${CATEGORY_SUFFIX[category] || "product photo"}`;
   }
   for (const [pattern, suffix] of QUERY_RULES) {
     if (pattern.test(name)) return `${name} ${suffix}`;
@@ -323,7 +335,7 @@ function tokenMatches(token, text) {
  * Nepali words translated), so "Apple Chamal" cannot match a photo of apples
  * because the title never says rice.
  */
-function isAcceptableResult(title, imageUrl, name) {
+function isAcceptableResult(title, imageUrl, name, category = CATEGORY) {
   const text = String(title || "").toLowerCase();
   const url = String(imageUrl || "").toLowerCase();
 
@@ -331,7 +343,7 @@ function isAcceptableResult(title, imageUrl, name) {
     return false;
   }
 
-  if (CATEGORY === "Puja Samagri") {
+  if (category === "Puja Samagri") {
     return RELEVANT_WORDS.some((word) => text.includes(word));
   }
 
@@ -349,21 +361,10 @@ function isAcceptableResult(title, imageUrl, name) {
 // ---------------------------------------------------------------------------
 
 /**
- * Safe filename from a product name: spaces become underscores, characters that
- * are illegal on Windows and Linux are dropped. The extension is added later
+ * Safe filename from a product name comes from lib/imagePipeline so the
+ * publisher can find the file this script saved. The extension is added later
  * once the real image type is known.
  */
-function safeStem(name) {
-  return String(name)
-    .replace(/[\\/:*?"<>|]/g, "")
-    .replace(/[’'`]/g, "")
-    .replace(/&/g, "and")
-    .replace(/\+/g, "plus")
-    .replace(/\s+/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^_|_$/g, "")
-    .slice(0, 80);
-}
 
 /** First free path for this stem, appending _1, _2 ... when the name repeats. */
 function reservePath(stem, ext) {
@@ -635,6 +636,50 @@ function existingHashes() {
 // Main
 // ---------------------------------------------------------------------------
 
+/**
+ * Products the shop currently renders without a photo. Mongo is the only place
+ * `imageUrl` exists - the catalog CSV does not carry it - so `--pending` reads
+ * the database and falls back to the CSV for the category name (which the
+ * search query needs).
+ */
+async function pendingProducts() {
+  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (!uri) {
+    console.error("--pending needs MONGO_URI. Add it to .env.local first.");
+    process.exit(1);
+  }
+
+  const categoryByName = new Map(
+    readCsvFile(CATALOG).map((row) => [row.name_en, row.category])
+  );
+
+  const { MongoClient } = require("mongodb");
+  const client = new MongoClient(uri);
+  try {
+    await client.connect();
+    const docs = await client
+      .db(process.env.MONGO_DB_NAME || "kalki-store")
+      .collection("products")
+      .find({
+        $or: [{ imageUrl: { $exists: false } }, { imageUrl: "" }, { imageUrl: null }],
+      })
+      .project({ name_en: 1 })
+      .sort({ name_en: 1 })
+      .toArray();
+
+    const products = [];
+    const unknown = [];
+    for (const doc of docs) {
+      const category = categoryByName.get(doc.name_en);
+      if (category) products.push({ name_en: doc.name_en, category });
+      else unknown.push(doc.name_en);
+    }
+    return { products, unknown };
+  } finally {
+    await client.close();
+  }
+}
+
 async function main() {
   if (!fs.existsSync(CATALOG)) {
     console.error(`Missing catalog: ${path.relative(ROOT, CATALOG)}`);
@@ -644,17 +689,29 @@ async function main() {
   fs.mkdirSync(IMAGE_DIR, { recursive: true });
   ensureLog();
 
-  let products = readCsvFile(CATALOG).filter((row) => row.category === CATEGORY);
+  let products;
+  let unknownCategory = [];
+
+  if (PENDING) {
+    const pending = await pendingProducts();
+    products = pending.products;
+    unknownCategory = pending.unknown;
+  } else {
+    products = readCsvFile(CATALOG).filter((row) => row.category === CATEGORY);
+  }
   if (LIMIT > 0) products = products.slice(0, LIMIT);
 
   const alreadyLogged = new Map(readLog().map((row) => [row.product_name, row]));
   const usedHashes = existingHashes();
 
-  console.log(`Category : ${CATEGORY}`);
+  console.log(`Scope    : ${PENDING ? "pending (no imageUrl in MongoDB)" : CATEGORY}`);
   console.log(`Products : ${products.length}`);
   console.log(`Images   : ${path.relative(ROOT, IMAGE_DIR)}`);
   console.log(`Log      : ${path.relative(ROOT, LOG_FILE)}`);
   console.log(`On disk  : ${usedHashes.size} unique images`);
+  if (unknownCategory.length > 0) {
+    console.log(`No cat.  : ${unknownCategory.length} (not in the catalog CSV, skipped)`);
+  }
   if (alreadyLogged.size > 0) {
     console.log(`Logged   : ${alreadyLogged.size}${FORCE ? " (redoing)" : " (skipped)"}`);
   }
@@ -666,15 +723,26 @@ async function main() {
 
   for (const [index, product] of products.entries()) {
     const name = product.name_en;
+    const category = product.category || CATEGORY;
     const label = `[${index + 1}/${products.length}] ${name}`;
 
     // A NOT_FOUND row is retried on the next run: throttling or a bad query
     // should not permanently bury a product.
     const logged = alreadyLogged.get(name);
     if (logged && logged.image_path !== "NOT_FOUND" && !FORCE) {
-      skipped += 1;
-      console.log(`${label} - already logged, skipped`);
-      continue;
+      if (!PENDING) {
+        skipped += 1;
+        console.log(`${label} - already logged, skipped`);
+        continue;
+      }
+      // Pending mode only cares about the database, so a photo that is already
+      // on disk but not published yet must not be downloaded a second time.
+      const onDisk = path.join(ROOT, "public", logged.image_path.replace(/^\//, ""));
+      if (fs.existsSync(onDisk)) {
+        skipped += 1;
+        console.log(`${label} - already downloaded, waiting for publish`);
+        continue;
+      }
     }
 
     let saved = null;
@@ -709,18 +777,18 @@ async function main() {
         // First the name as written, then - for non-puja categories - the
         // English translation of it, because Nepali shelf words ("Jawno",
         // "Nariwol") often do not appear in online listings.
-        const queries = [buildQuery(name)];
-        if (CATEGORY !== "Puja Samagri") {
+        const queries = [buildQuery(name, category)];
+        if (category !== "Puja Samagri") {
           const english = nameTokens(name)
             .map((token) => (TOKEN_SYNONYMS[token] || [token])[0])
             .join(" ");
-          const suffix = CATEGORY_SUFFIX[CATEGORY] || "product photo";
+          const suffix = CATEGORY_SUFFIX[category] || "product photo";
           if (english && english !== name.toLowerCase()) queries.push(`${english} ${suffix}`);
         }
 
         for (const query of queries) {
           const candidates = (await bingResults(query)).filter((item) =>
-            isAcceptableResult(item.title, item.url, name)
+            isAcceptableResult(item.title, item.url, name, category)
           );
           const result = await firstWorkingDownload(candidates, usedHashes);
           if (result.failed) continue;

@@ -66,4 +66,21 @@ function readCsvFile(filePath) {
   return toRecords(parseCsv(fs.readFileSync(filePath, "utf8")));
 }
 
-module.exports = { parseCsv, toRecords, readCsvFile };
+/** One CSV cell, quoted only when it has to be. */
+function toCsvCell(value) {
+  const text = String(value ?? "");
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/**
+ * Writes a report CSV with a BOM so Excel opens Nepali product names correctly.
+ * `rows` are objects keyed by the header names.
+ */
+function writeCsvFile(filePath, header, rows) {
+  const fs = require("fs");
+  const lines = [header.map(toCsvCell).join(",")];
+  for (const row of rows) lines.push(header.map((key) => toCsvCell(row[key])).join(","));
+  fs.writeFileSync(filePath, `\uFEFF${lines.join("\n")}\n`, "utf8");
+}
+
+module.exports = { parseCsv, toRecords, readCsvFile, toCsvCell, writeCsvFile };
