@@ -18,7 +18,8 @@
     "images:optimize": "node scripts/optimize-images.js",
     "images:optimize:dry": "node scripts/optimize-images.js --dry-run",
     "set:password": "node scripts/set-admin-password.js",
-    "db:setup": "node scripts/seed-defaults.js"
+    "db:setup": "node scripts/seed-defaults.js",
+    "db:backup": "node scripts/backup-db.js"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",

@@ -199,7 +199,24 @@ docker build --target runner --platform linux/amd64 -t kalkistoreacr.azurecr.io/
 
 Add `DOCKER_ENABLE_CI=true` plus an ACR webhook to roll out on push instead.
 
-## 9. Cost
+## 9. Backups
+
+The container is stateless, so redeploying never touches data. The risk is the
+database itself: **Atlas M0 has no automatic backups**.
+
+```bash
+npm run db:backup          # -> backups/<timestamp>/*.json
+npm run db:backup --out=D:\kalki-backups
+```
+
+Write it outside the repo if you can - the dumps contain customer names, phones
+and addresses, so `backups/` is gitignored and must never be committed.
+
+Recovery without a dump: `data/kalki-products.csv` + `data/product_images_log.csv`
+rebuild the whole catalogue (`products:import` then `apply-product-images`).
+Customer orders cannot be rebuilt, which is what makes the dump matter.
+
+## 10. Cost
 
 | Item | List price | Notes |
 |---|---|---|
@@ -223,3 +240,5 @@ Add `DOCKER_ENABLE_CI=true` plus an ACR webhook to roll out on push instead.
 | Images are letter placeholders | `imageUrl` empty | run `apply-product-images.js` |
 | Container runs the seeder / `MONGO_URI is not set (check .env.local)` | image built from the last Dockerfile stage (`seed`) | build with `--target runner`; `seed` now precedes `runner` |
 | `UNKNOWN: unknown error, open` while optimizing images | Windows security filter blocks Node writes | `--out=<dir>` staging + .NET copy |
+| `/api/health` returns `db:down` but pages show products | a container from the previous image is still serving some requests (it booted while Atlas blocked the IP) | restart the app; `src/lib/db.ts` no longer caches a rejected connection |
+| Canonical/sitemap URLs point at the wrong domain | `APP_URL` is a runtime app setting, and metadata routes are evaluated per request | set `APP_URL`, then restart; `/robots.txt` is `force-dynamic` for this reason |

@@ -9,13 +9,24 @@ import { SITE_CONTACT, SITE_NAME } from "@/lib/seo";
 export default function Footer({
   whatsapp,
   telegram,
+  phone,
+  email,
+  address,
 }: {
   whatsapp?: string | null;
   telegram?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
 }) {
   const t = useTranslations("footer");
   const chat = useTranslations("chat");
   const year = new Date().getFullYear();
+
+  // Admin-editable store profile wins; the constants are only a fallback.
+  const contactPhone = phone || SITE_CONTACT.phone;
+  const contactEmail = email || SITE_CONTACT.email;
+  const contactAddress = address || SITE_CONTACT.addressLine;
 
   return (
     <footer className="mt-12 border-t border-gray-200 bg-gray-50">
@@ -76,15 +87,17 @@ export default function Footer({
           <ul className="space-y-2">
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              {SITE_CONTACT.addressLine}
+              {contactAddress}
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-emerald-600" />
-              {SITE_CONTACT.phone}
+              {contactPhone}
             </li>
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 shrink-0 text-emerald-600" />
-              {SITE_CONTACT.email}
+              <a href={`mailto:${contactEmail}`} className="hover:text-emerald-700">
+                {contactEmail}
+              </a>
             </li>
             {whatsapp && (
               <li className="flex items-center gap-2">

@@ -164,6 +164,10 @@ export const notificationSettingsSchema = z.object({
 export const storeProfileSchema = z.object({
   shopName: z.string().trim().min(1).max(120),
   phone: z.string().trim().max(30).optional().default(""),
+  email: z
+    .union([z.email().max(120), z.literal("")])
+    .optional()
+    .default(""),
   address: z.string().trim().max(200).optional().default(""),
   panVat: z.string().trim().max(30).optional().default(""),
   whatsapp: z.string().trim().max(30).optional().default(""),

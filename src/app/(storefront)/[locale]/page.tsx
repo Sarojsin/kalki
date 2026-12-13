@@ -17,9 +17,14 @@ import {
 import { localBusinessJsonLd, pageAlternates, websiteJsonLd } from "@/lib/seo";
 import {
   DEFAULT_DELIVERY_SETTINGS,
+  DEFAULT_STORE_PROFILE,
   getDeliverySettings,
+  getStoreProfile,
 } from "@/lib/settings";
-import type { DeliverySettingsInput } from "@/lib/validation";
+import type {
+  DeliverySettingsInput,
+  StoreProfileInput,
+} from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -65,10 +70,23 @@ export default async function HomePage({
     // Keep defaults when the database is unreachable.
   }
 
+  let profile: StoreProfileInput = DEFAULT_STORE_PROFILE;
+  try {
+    profile = await getStoreProfile();
+  } catch {
+    // Keep defaults when the database is unreachable.
+  }
+
   return (
     <div className="bg-emerald-50">
       <JsonLd data={websiteJsonLd()} />
-      <JsonLd data={localBusinessJsonLd(delivery.storeHours)} />
+      <JsonLd
+        data={localBusinessJsonLd(delivery.storeHours, {
+          phone: profile.phone,
+          email: profile.email,
+          address: profile.address,
+        })}
+      />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-emerald-700 text-white">

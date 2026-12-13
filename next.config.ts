@@ -34,14 +34,33 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    const headers = [...securityHeaders];
+    const base = [...securityHeaders];
     if (process.env.NODE_ENV === "production") {
-      headers.push({
+      base.push({
         key: "Strict-Transport-Security",
         value: "max-age=31536000; includeSubDomains",
       });
     }
-    return [{ source: "/:path*", headers }];
+
+    const azureHost = ".*\\.azurewebsites\\.net";
+
+    return [
+      {
+        // Staging hostname: keep search engines away so the preview never
+        // competes with kalkistore.com.np as duplicate content.
+        source: "/:path*",
+        has: [{ type: "host", value: azureHost }],
+        headers: base.concat({
+          key: "X-Robots-Tag",
+          value: "noindex, nofollow",
+        }),
+      },
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: azureHost }],
+        headers: base,
+      },
+    ];
   },
 };
 

@@ -58,6 +58,11 @@ export default async function ContactPage({
   const whatsappUrl = whatsappHref(profile.whatsapp || SITE_CONTACT.whatsapp);
   const telegramUrl = telegramHref(profile.telegram);
 
+  // Admin-editable store profile wins; the constants are only a fallback.
+  const contactPhone = profile.phone || SITE_CONTACT.phone;
+  const contactEmail = profile.email || SITE_CONTACT.email;
+  const contactAddress = profile.address || SITE_CONTACT.addressLine;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold text-gray-900">{t("title")}</h1>
@@ -71,12 +76,12 @@ export default async function ContactPage({
           <ul className="space-y-3 text-gray-700">
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              <span>{SITE_CONTACT.addressLine}</span>
+              <span>{contactAddress}</span>
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-emerald-600" />
-              <a href={`tel:${SITE_CONTACT.phone}`} className="hover:text-emerald-700">
-                {SITE_CONTACT.phone}
+              <a href={`tel:${contactPhone}`} className="hover:text-emerald-700">
+                {contactPhone}
               </a>
             </li>
             {whatsappUrl && (
@@ -108,10 +113,10 @@ export default async function ContactPage({
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 shrink-0 text-emerald-600" />
               <a
-                href={`mailto:${SITE_CONTACT.email}`}
+                href={`mailto:${contactEmail}`}
                 className="hover:text-emerald-700"
               >
-                {SITE_CONTACT.email}
+                {contactEmail}
               </a>
             </li>
           </ul>

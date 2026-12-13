@@ -6,6 +6,7 @@ import type { StoreProfileInput } from "@/lib/validation";
 const profile: StoreProfileInput = {
   shopName: "Kalki Store",
   phone: "9800000000",
+  email: "hello@kalkistore.com.np",
   address: "Baneshwor, Kathmandu",
   panVat: "123456789",
   whatsapp: "9800000000",

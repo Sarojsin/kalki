@@ -51,6 +51,7 @@ interface NotificationSettings {
 interface StoreProfile {
   shopName: string;
   phone: string;
+  email: string;
   address: string;
   panVat: string;
   whatsapp: string;
@@ -216,6 +217,24 @@ export default function SettingsPage() {
               }
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
             />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Public email
+            </span>
+            <input
+              type="email"
+              value={profile.email}
+              onChange={(event) =>
+                setProfile({ ...profile, email: event.target.value })
+              }
+              placeholder="hello@kalkistore.com.np"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+            <span className="mt-1 block text-xs text-gray-500">
+              Shown in the footer, on the contact page and in Google&apos;s
+              store listing. Leave empty to hide it.
+            </span>
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-gray-700">

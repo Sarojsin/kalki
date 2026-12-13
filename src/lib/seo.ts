@@ -3,19 +3,32 @@ import type { StoreHours } from "./storeHours";
 
 export const SITE_NAME = "Kalki Store";
 
-/** Public base URL. Set APP_URL in production (e.g. https://kalki.store). */
+/** Public base URL. APP_URL is required in production. */
 export const SITE_URL = (
-  process.env.APP_URL || "https://kalki.store"
+  process.env.APP_URL || "https://kalkistore.com.np"
 ).replace(/\/+$/, "");
+
+const OWNER_WHATSAPP = (process.env.OWNER_WHATSAPP || "").replace(/[^0-9]/g, "");
+
+/** "+977-9820243416" from the digits stored in OWNER_WHATSAPP. */
+function formatNepaliPhone(digits: string): string {
+  if (digits.length === 13 && digits.startsWith("977")) {
+    return `+977-${digits.slice(3)}`;
+  }
+  if (digits.length === 10) return `+977-${digits}`;
+  return "";
+}
 
 /**
  * Public contact details shown on the storefront, footer and structured data.
- * TODO: replace the placeholder phone numbers with the owner's real details.
+ * The phone comes from OWNER_WHATSAPP so it can never drift from the number the
+ * order notifications use. Set OWNER_EMAIL before launch - search engines read
+ * this through the LocalBusiness JSON-LD.
  */
 export const SITE_CONTACT = {
-  phone: "+977-98XXXXXXXX",
-  whatsapp: "+977-98XXXXXXXX",
-  email: "hello@kalki.store",
+  phone: formatNepaliPhone(OWNER_WHATSAPP) || "+977-98XXXXXXXX",
+  whatsapp: formatNepaliPhone(OWNER_WHATSAPP) || "+977-98XXXXXXXX",
+  email: process.env.OWNER_EMAIL || "hello@kalkistore.com.np",
   addressLine: "Kathmandu, Nepal",
   city: "Kathmandu",
   region: "Bagmati",
@@ -58,8 +71,21 @@ const DAY_NAMES: Record<string, string> = {
   sun: "Sunday",
 };
 
-export function localBusinessJsonLd(storeHours?: StoreHours) {
+/** Contact overrides from the admin-editable store profile. */
+export interface StoreContactOverride {
+  phone?: string;
+  email?: string;
+  address?: string;
+}
+
+export function localBusinessJsonLd(
+  storeHours?: StoreHours,
+  contact?: StoreContactOverride
+) {
   const geo = getStoreCoords();
+  const phone = contact?.phone || SITE_CONTACT.phone;
+  const email = contact?.email || SITE_CONTACT.email;
+  const streetAddress = contact?.address || SITE_CONTACT.addressLine;
   const openingHours = storeHours
     ? Object.entries(storeHours.days)
         .filter(([, day]) => !day.closed)
@@ -76,15 +102,15 @@ export function localBusinessJsonLd(storeHours?: StoreHours) {
     "@type": "GroceryStore",
     name: SITE_NAME,
     url: SITE_URL,
-    telephone: SITE_CONTACT.phone,
-    email: SITE_CONTACT.email,
+    telephone: phone,
+    email: email,
     priceRange: "Rs",
     currenciesAccepted: "NPR",
     paymentAccepted: "Cash, QR code",
     areaServed: { "@type": "City", name: "Kathmandu" },
     address: {
       "@type": "PostalAddress",
-      streetAddress: SITE_CONTACT.addressLine,
+      streetAddress: streetAddress,
       addressLocality: SITE_CONTACT.city,
       addressRegion: SITE_CONTACT.region,
       addressCountry: SITE_CONTACT.country,

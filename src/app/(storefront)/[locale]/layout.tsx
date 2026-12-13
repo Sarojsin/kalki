@@ -60,12 +60,18 @@ export default async function LocaleLayout({
 
   let whatsapp: string | null = null;
   let telegram: string | null = null;
+  let phone: string | null = null;
+  let email: string | null = null;
+  let address: string | null = null;
   try {
     const profile = await getStoreProfile();
     whatsapp = whatsappHref(profile.whatsapp);
     telegram = telegramHref(profile.telegram);
+    phone = profile.phone || null;
+    email = profile.email || null;
+    address = profile.address || null;
   } catch {
-    // Footer chat links are optional; skip them if settings cannot be read.
+    // Footer contact details are optional; skip them if settings cannot be read.
   }
 
   return (
@@ -75,7 +81,13 @@ export default async function LocaleLayout({
           <CartProvider>
             <Header />
             <main className="flex-1">{children}</main>
-            <Footer whatsapp={whatsapp} telegram={telegram} />
+            <Footer
+              whatsapp={whatsapp}
+              telegram={telegram}
+              phone={phone}
+              email={email}
+              address={address}
+            />
           </CartProvider>
         </NextIntlClientProvider>
       </body>
