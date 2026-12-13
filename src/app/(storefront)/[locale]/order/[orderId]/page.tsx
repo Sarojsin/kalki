@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { CheckCircle2, Clock, MapPin, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, MapPin, ReceiptText, XCircle } from "lucide-react";
 import RememberToken from "@/components/order/RememberToken";
 import RecoverOrder from "@/components/order/RecoverOrder";
 import { findOrderByToken } from "@/lib/orderAccess";
 import { readOrderToken } from "@/lib/orderToken";
+import { getPaymentSettings } from "@/lib/settings";
 import { formatKathmanduDateTime, formatRs } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -51,20 +52,35 @@ export default async function OrderPage({
   const order = await findOrderByToken(orderId, token);
   if (!order) notFound();
 
-  const [t, common] = await Promise.all([
+  const [t, common, payment] = await Promise.all([
     getTranslations("order"),
     getTranslations("common"),
+    getPaymentSettings(),
   ]);
 
   const statusLabel = t((STATUS_KEY[order.status] ?? "statusNew") as never);
+  // Already keyed on paymentStatus, so a cash order that was paid online reads
+  // "Payment verified" rather than "Pay on delivery".
   const paymentLabel = t(
     (PAYMENT_KEY[order.paymentStatus] ?? "paymentPending") as never
   );
 
+  // The pay page only makes sense while at least one QR is published; hiding the
+  // button when the shop has none prevents a dead end for cash customers.
+  const hasQr = payment.paymentQrs.some(
+    (qr) => qr.active !== false && qr.imageUrl.trim() !== ""
+  );
+
+  // Cash-on-delivery orders start at `not_required`, so the online option has to
+  // follow the payment state rather than the method chosen at checkout.
   const needsPayment =
-    order.paymentMethod === "qr" &&
-    order.paymentStatus !== "verified" &&
-    order.status !== "cancelled";
+    hasQr &&
+    (order.paymentStatus === "not_required" ||
+      order.paymentStatus === "pending") &&
+    order.status !== "cancelled" &&
+    order.status !== "delivered";
+
+  const isCod = order.paymentMethod === "cod";
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
@@ -112,13 +128,20 @@ export default async function OrderPage({
         </dl>
 
         {needsPayment && (
-          <Link
-            href={`/pay/${orderId}?t=${encodeURIComponent(token)}`}
-            className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-          >
-            <Clock className="h-4 w-4" />
-            {t("openPayment")}
-          </Link>
+          <>
+            <Link
+              href={`/pay/${orderId}?t=${encodeURIComponent(token)}`}
+              className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+            >
+              <Clock className="h-4 w-4" />
+              {isCod ? t("openPaymentOnline") : t("openPayment")}
+            </Link>
+            {isCod && (
+              <p className="mt-2 text-center text-xs text-gray-500">
+                {t("codHint")}
+              </p>
+            )}
+          </>
         )}
       </div>
 
@@ -191,7 +214,16 @@ export default async function OrderPage({
         </div>
       )}
 
-      <div className="mt-6 text-center">
+      <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href={`/api/orders/${orderId}/invoice?t=${encodeURIComponent(token)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          <ReceiptText className="h-4 w-4" />
+          {t("downloadBill")}
+        </a>
         <Link
           href="/"
           className="inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"

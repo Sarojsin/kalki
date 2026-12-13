@@ -153,6 +153,9 @@
     "paymentVerified": "Payment verified",
     "paymentRejected": "Payment rejected",
     "openPayment": "Continue to payment",
+    "openPaymentOnline": "Pay online instead",
+    "codHint": "Or pay cash when your order arrives.",
+    "downloadBill": "Download bill",
     "orderNotFound": "Order not found",
     "orderNotFoundBody": "This order link is invalid or has expired.",
     "contactOwner": "Contact the store",
@@ -183,6 +186,7 @@
     "alreadyVerified": "This payment has already been verified.",
     "paymentRejected": "This payment was rejected. Please contact the store.",
     "noQr": "No payment QR codes are configured yet. Please contact the store.",
+    "codOptional": "You chose cash on delivery. You can also pay online now and the rider will not collect cash.",
     "orderNotFound": "Order not found",
     "orderNotFoundBody": "This payment link is invalid or has expired."
   },

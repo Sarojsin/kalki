@@ -141,6 +141,50 @@ function mapsUrl(location: { lat: number; lng: number }): string {
 }
 
 /* ------------------------------------------------------------------ */
+/* Payment wording                                                     */
+/* ------------------------------------------------------------------ */
+
+interface PaymentSummary {
+  method: string;
+  status: string;
+}
+
+/**
+ * One description of the payment state for every channel.
+ *
+ * A cash-on-delivery order can still be paid online before it is delivered, so
+ * the wording has to follow `paymentStatus` rather than `paymentMethod` alone -
+ * otherwise the shop and the rider read "Payment on delivery" for an order that
+ * was already settled online.
+ */
+function paymentSummary(order: MessageOrder): PaymentSummary {
+  if (order.paymentMethod === "cod") {
+    switch (order.paymentStatus) {
+      case "submitted":
+        return {
+          method: "Cash on Delivery (online payment sent)",
+          status: "Awaiting verification",
+        };
+      case "verified":
+        return { method: "Paid online", status: "Verified - do not collect cash" };
+      case "rejected":
+        return {
+          method: "Cash on Delivery",
+          status: "Online payment rejected - collect cash",
+        };
+      default:
+        return { method: "Cash on Delivery", status: "Payment on delivery" };
+    }
+  }
+
+  const qr = order.paymentQrUsed?.label_en;
+  return {
+    method: qr ? `QR Online (${qr})` : "QR Online",
+    status: order.paymentStatus.replace(/_/g, " "),
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Section model                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -200,29 +244,17 @@ function buildSections(
   }));
   sections.push({ key: "items", blocks: itemBlocks });
 
-  const payment: Block[] = [];
-  if (order.paymentMethod === "cod") {
-    payment.push({ type: "line", label: "Method", value: "Cash on Delivery" });
-    payment.push({ type: "line", label: "Status", value: "Payment on delivery" });
-  } else {
-    const qr = order.paymentQrUsed?.label_en;
+  const summary = paymentSummary(order);
+  const payment: Block[] = [
+    { type: "line", label: "Method", value: summary.method },
+    { type: "line", label: "Status", value: summary.status },
+  ];
+  if (order.transactionId) {
     payment.push({
       type: "line",
-      label: "Method",
-      value: qr ? `QR Online (${qr})` : "QR Online",
+      label: "Transaction ID",
+      value: order.transactionId,
     });
-    payment.push({
-      type: "line",
-      label: "Status",
-      value: order.paymentStatus.replace(/_/g, " "),
-    });
-    if (order.transactionId) {
-      payment.push({
-        type: "line",
-        label: "Transaction ID",
-        value: order.transactionId,
-      });
-    }
   }
   payment.push({
     type: "line",
@@ -429,11 +461,11 @@ function renderWhatsApp(
   }
 
   lines.push("", "*Payment*");
-  lines.push(
-    order.paymentMethod === "cod"
-      ? "Method: Cash on Delivery"
-      : `Method: QR Online${order.paymentQrUsed?.label_en ? ` (${order.paymentQrUsed.label_en})` : ""}`
-  );
+  const payment = paymentSummary(order);
+  lines.push(`Method: ${payment.method}`);
+  if (order.paymentMethod === "cod" && order.paymentStatus !== "not_required") {
+    lines.push(`Status: ${payment.status}`);
+  }
   lines.push(`Items total: ${formatRs(order.itemsTotal)}`);
   lines.push(
     `Delivery: ${formatRs(order.deliveryFee)} (${order.deliveryDistanceKm.toFixed(1)} km)`

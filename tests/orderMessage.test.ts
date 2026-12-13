@@ -151,6 +151,48 @@ describe("buildOrderMessage", () => {
     expect(message.telegramHtml).not.toContain("Transaction ID");
   });
 
+  it("reports a cash order that was paid online as verified, not on delivery", () => {
+    const message = buildOrderMessage(
+      makeOrder({
+        paymentMethod: "cod",
+        paymentStatus: "verified",
+        transactionId: "ABC123",
+        paymentQrUsed: { label_en: "eSewa" },
+      }),
+      "payment_verified"
+    );
+    expect(message.telegramHtml).toContain("Paid online");
+    expect(message.telegramHtml).toContain("do not collect cash");
+    expect(message.telegramHtml).toContain("ABC123");
+    expect(message.telegramHtml).not.toContain("Payment on delivery");
+    expect(message.whatsappFull).toContain("do not collect cash");
+  });
+
+  it("flags a cash order whose online payment is awaiting review", () => {
+    const message = buildOrderMessage(
+      makeOrder({
+        paymentMethod: "cod",
+        paymentStatus: "submitted",
+        paymentQrUsed: { label_en: "eSewa" },
+      }),
+      "payment_submitted"
+    );
+    expect(message.telegramHtml).toContain("Awaiting verification");
+    expect(message.telegramHtml).not.toContain("Payment on delivery");
+  });
+
+  it("tells the rider to collect cash when the online payment was rejected", () => {
+    const message = buildOrderMessage(
+      makeOrder({
+        paymentMethod: "cod",
+        paymentStatus: "rejected",
+        paymentQrUsed: null,
+      }),
+      "payment_rejected"
+    );
+    expect(message.telegramHtml).toContain("collect cash");
+  });
+
   it("uses an event-specific heading", () => {
     const message = buildOrderMessage(makeOrder(), "payment_verified");
     expect(message.telegramHtml).toContain("Payment Verified");

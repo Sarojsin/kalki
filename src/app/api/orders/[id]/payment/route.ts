@@ -5,6 +5,7 @@ import { findOrderByToken, tokenFromRequest } from "@/lib/orderAccess";
 import { parseJson, jsonError, withErrorHandling } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { notifyOrder, type NotifiableOrder } from "@/lib/notifyOrder";
+import { paymentSubmissionBlock } from "@/lib/paymentRules";
 import { logger } from "@/lib/logger";
 
 const bodySchema = z
@@ -34,18 +35,14 @@ export const POST = withErrorHandling(
     const order = await findOrderByToken(id, tokenFromRequest(request));
     if (!order) return jsonError(404, "Order not found", "NOT_FOUND");
 
-    if (order.paymentMethod !== "qr") {
-      return jsonError(400, "This order does not require online payment.", "NOT_QR_ORDER");
-    }
-
-    if (order.paymentStatus === "verified") {
-      return jsonError(409, "This payment has already been verified.", "ALREADY_VERIFIED");
-    }
-    if (order.paymentStatus === "submitted") {
-      return jsonError(409, "Payment proof was already submitted.", "ALREADY_SUBMITTED");
-    }
-    if (order.status === "cancelled" || order.paymentStatus === "rejected") {
-      return jsonError(409, "This order was cancelled. Please contact the store.", "ORDER_CANCELLED");
+    // Method alone is not the gate: a cash-on-delivery order may be paid online
+    // before it is delivered, so the current payment state decides.
+    const blocked = paymentSubmissionBlock(order);
+    if (!blocked.ok) {
+      // Unreachable states stay a 400 to keep the previous contract; every
+      // real conflict (already paid, delivered, cancelled) is a 409.
+      const status = blocked.absence === "NOT_PAYABLE" ? 400 : 409;
+      return jsonError(status, blocked.reason, blocked.absence);
     }
 
     const parsed = await parseJson(request, bodySchema);

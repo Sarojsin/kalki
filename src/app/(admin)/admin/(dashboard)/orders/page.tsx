@@ -197,7 +197,11 @@ export default function OrdersPage() {
                         }`}
                       >
                         {order.paymentMethod === "cod"
-                          ? "COD"
+                          ? order.paymentStatus === "verified"
+                            ? "COD · paid online"
+                            : order.paymentStatus === "submitted"
+                              ? "COD · verifying"
+                              : "COD"
                           : order.paymentStatus}
                       </span>
                     </td>

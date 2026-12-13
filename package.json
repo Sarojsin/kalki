@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "kalki-app",
     "version":  "0.1.0",
     "private":  true,
@@ -23,7 +23,8 @@
                     "images:fetch-pending":  "node scripts/fetch-product-images.js --pending",
                     "images:publish":  "node scripts/publish-product-images.js",
                     "images:publish:dry":  "node scripts/publish-product-images.js --dry-run",
-                    "images:enrich":  "node scripts/fetch-product-images.js --pending \u0026\u0026 node scripts/publish-product-images.js"
+                    "images:enrich":  "node scripts/fetch-product-images.js --pending \u0026\u0026 node scripts/publish-product-images.js",
+                    "check:encoding":  "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-encoding.ps1"
                 },
     "dependencies":  {
                          "cloudinary":  "^2.11.0",

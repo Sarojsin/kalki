@@ -255,6 +255,15 @@ export default function OrderDetailPage() {
             )}
             New customer link
           </button>
+          <a
+            href={`/api/orders/${id}/invoice`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+          >
+            <ReceiptText className="h-3.5 w-3.5" />
+            Print bill
+          </a>
         </div>
       </div>
 
@@ -446,6 +455,16 @@ export default function OrderDetailPage() {
             <p className="text-xs text-gray-500">
               Status: {order.paymentStatus.replace(/_/g, " ")}
             </p>
+            {order.paymentMethod === "cod" && order.paymentStatus === "submitted" && (
+              <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs font-medium text-amber-800">
+                Online payment submitted - verify before the rider collects cash.
+              </p>
+            )}
+            {order.paymentMethod === "cod" && order.paymentStatus === "verified" && (
+              <p className="mt-2 rounded-lg bg-emerald-50 p-2 text-xs font-medium text-emerald-800">
+                Paid online - do not collect cash.
+              </p>
+            )}
             {order.transactionId && (
               <p className="mt-1 text-xs text-gray-500">
                 Transaction: <span className="font-mono">{order.transactionId}</span>
@@ -457,49 +476,47 @@ export default function OrderDetailPage() {
               </p>
             )}
 
-            {order.paymentMethod === "qr" && (
-              <div className="mt-3 space-y-2">
-                {order.paymentScreenshotPublicId && (
+            <div className="mt-3 space-y-2">
+              {order.paymentScreenshotPublicId && (
+                <button
+                  onClick={showProof}
+                  disabled={busy !== ""}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  {busy === "proof" ? "Loading…" : "View screenshot"}
+                </button>
+              )}
+
+              {proofUrl && (
+                <a
+                  href={proofUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-center text-xs font-medium text-emerald-700 hover:underline"
+                >
+                  Open screenshot
+                </a>
+              )}
+
+              {order.paymentStatus === "submitted" && (
+                <div className="grid grid-cols-2 gap-2">
                   <button
-                    onClick={showProof}
+                    onClick={() => reviewPayment("verify")}
                     disabled={busy !== ""}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                   >
-                    {busy === "proof" ? "Loading…" : "View screenshot"}
+                    Verify
                   </button>
-                )}
-
-                {proofUrl && (
-                  <a
-                    href={proofUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-center text-xs font-medium text-emerald-700 hover:underline"
+                  <button
+                    onClick={() => reviewPayment("reject")}
+                    disabled={busy !== ""}
+                    className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
                   >
-                    Open screenshot
-                  </a>
-                )}
-
-                {order.paymentStatus === "submitted" && (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => reviewPayment("verify")}
-                      disabled={busy !== ""}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                    >
-                      Verify
-                    </button>
-                    <button
-                      onClick={() => reviewPayment("reject")}
-                      disabled={busy !== ""}
-                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+                    Reject
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
 
           {order.statusHistory && order.statusHistory.length > 0 && (

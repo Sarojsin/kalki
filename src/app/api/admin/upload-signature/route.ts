@@ -7,6 +7,7 @@ const ALLOWED_FOLDERS = new Set([
   "kalki-store/products",
   "kalki-store/categories",
   "kalki-store/promotions",
+  "kalki-store/payment",
 ]);
 
 export const POST = withErrorHandling(

@@ -5,6 +5,7 @@ import { getCollection } from "@/lib/db";
 import { requireAdmin, isSameOriginRequest } from "@/lib/auth";
 import { parseJson, jsonError, withErrorHandling } from "@/lib/http";
 import { notifyOrder, type NotifiableOrder } from "@/lib/notifyOrder";
+import { resolvePaymentReview } from "@/lib/paymentRules";
 import { logger } from "@/lib/logger";
 
 const bodySchema = z.object({
@@ -32,10 +33,6 @@ export const POST = withErrorHandling(
     const order = await orders.findOne({ _id: new ObjectId(id) });
     if (!order) return jsonError(404, "Order not found", "NOT_FOUND");
 
-    if (order.paymentMethod !== "qr") {
-      return jsonError(400, "This order has no online payment to review.", "NOT_QR_ORDER");
-    }
-
     // Idempotent: a double click must not re-notify or corrupt state.
     if (
       (action === "verify" && order.paymentStatus === "verified") ||
@@ -53,12 +50,18 @@ export const POST = withErrorHandling(
     }
 
     const now = new Date();
-    const nextStatus = action === "verify" ? "confirmed" : "cancelled";
-    const paymentStatus = action === "verify" ? "verified" : "rejected";
+    const resolution = resolvePaymentReview(
+      {
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus,
+        status: order.status,
+      },
+      action
+    );
 
     const update = {
-      paymentStatus,
-      status: nextStatus,
+      paymentStatus: resolution.paymentStatus,
+      status: resolution.status,
       paymentReviewedAt: now,
       paymentReviewNote: note ?? null,
       updatedAt: now,
@@ -70,10 +73,10 @@ export const POST = withErrorHandling(
         $set: update,
         $push: {
           statusHistory: {
-            status: nextStatus,
+            status: resolution.status,
             at: now,
             by: admin.email,
-            note: action === "verify" ? "payment verified" : "payment rejected",
+            note: resolution.historyNote,
           },
         } as never,
       }
@@ -95,6 +98,10 @@ export const POST = withErrorHandling(
       by: admin.email,
     });
 
-    return NextResponse.json({ success: true, paymentStatus, status: nextStatus });
+    return NextResponse.json({
+      success: true,
+      paymentStatus: resolution.paymentStatus,
+      status: resolution.status,
+    });
   }
 );

@@ -7,7 +7,8 @@ import { uploadToCloudinary } from "@/lib/uploadClient";
 type Folder =
   | "kalki-store/products"
   | "kalki-store/categories"
-  | "kalki-store/promotions";
+  | "kalki-store/promotions"
+  | "kalki-store/payment";
 
 export default function ImageUploadField({
   label,

@@ -69,6 +69,12 @@ export default async function PayPage({
         </p>
       </div>
 
+      {order.paymentMethod === "cod" && !settled && (
+        <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          {t("codOptional")}
+        </p>
+      )}
+
       {order.paymentStatus === "verified" && (
         <StatusCard
           tone="success"

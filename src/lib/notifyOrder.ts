@@ -10,8 +10,10 @@ import { sendEmail } from "./notify/email";
 import { sendTelegram, sendTelegramDocument } from "./notify/telegram";
 import type { ChannelResult } from "./notify/types";
 import {
+  DEFAULT_PAYMENT_SETTINGS,
   DEFAULT_STORE_PROFILE,
   getNotificationSettings,
+  getPaymentSettings,
   getStoreProfile,
 } from "./settings";
 import { buildInvoicePdf } from "./invoicePdf";
@@ -130,11 +132,27 @@ export async function notifyOrder(
       );
       if (event !== "created") return textResult;
 
-      // New orders also get the PDF invoice as a Telegram document.
+      // New orders also get the PDF invoice as a Telegram document. The QR is
+      // resolved from current settings so the attached bill is printable at the
+      // door even when the customer chose cash on delivery.
       try {
+        const payment = await getPaymentSettings().catch(
+          () => DEFAULT_PAYMENT_SETTINGS
+        );
         const pdf = await buildInvoicePdf(
           { ...order, _id: String(order._id) },
-          storeProfile
+          storeProfile,
+          {
+            qrs: payment.paymentQrs
+              .filter(
+                (qr) => qr.active !== false && qr.imageUrl.trim() !== ""
+              )
+              .map((qr) => ({
+                label: qr.label_en,
+                imageUrl: qr.imageUrl,
+                accountDetails: qr.accountDetails,
+              })),
+          }
         );
         const documentResult = await sendTelegramDocument(
           { filename: `invoice-${order.orderNumber}.pdf`, data: pdf },

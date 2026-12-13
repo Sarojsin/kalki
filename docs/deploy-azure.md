@@ -229,7 +229,38 @@ docker build --target runner --platform linux/amd64 -t kalkistoreacr.azurecr.io/
 
 Add `DOCKER_ENABLE_CI=true` plus an ACR webhook to roll out on push instead.
 
-## 9. Backups
+## 9. Bills and online payment for cash orders
+
+Every bill is rebuilt on request from the current settings, never stored:
+
+| Route | Who | Notes |
+|---|---|---|
+| `GET /api/orders/<id>/invoice?t=<token>` | customer (order link) | `no-store`; add `&download=1` for an attachment |
+| `GET /api/orders/<id>/invoice` | admin session | "Print bill" in Admin -> Orders -> one order |
+
+Because nothing is cached, changing a payment QR in Admin -> Settings changes
+every bill printed afterwards. Paper that was already printed keeps the old QR -
+reprint it. The PDF attached to the Telegram "new order" message is a snapshot
+for the same reason.
+
+A cash-on-delivery order can be paid online before delivery. It starts at
+`paymentStatus: not_required`, moves to `submitted` when the customer sends a
+transaction ID or screenshot, then `verified` (or back to `not_required` if the
+admin rejects it - the order stays alive and the rider collects cash).
+
+The bill reflects that state, and the rider is the reason it does:
+
+| Payment state | Bill shows |
+|---|---|
+| cash, unpaid | QR + amount + "cash also accepted" |
+| `submitted` | no QR, **PAID ONLINE - DO NOT COLLECT CASH** (pending) |
+| `verified` | no QR, **PAID ONLINE - DO NOT COLLECT CASH** |
+| QR order | QR until settled, as before |
+
+A QR image that cannot be fetched never breaks a bill: the label and account
+details are printed as text instead.
+
+## 10. Backups
 
 The container is stateless, so redeploying never touches data. The risk is the
 database itself: **Atlas M0 has no automatic backups**.
@@ -246,7 +277,7 @@ Recovery without a dump: `data/kalki-products.csv` + `data/product_images_log.cs
 rebuild the whole catalogue (`products:import` then `apply-product-images`).
 Customer orders cannot be rebuilt, which is what makes the dump matter.
 
-## 10. Cost
+## 11. Cost
 
 | Item | List price | Notes |
 |---|---|---|

@@ -532,6 +532,13 @@ export default function SettingsPage() {
           <span className="text-gray-700">Enable cash on delivery</span>
         </label>
 
+        <p className="mb-4 rounded-lg bg-gray-50 p-3 text-xs leading-relaxed text-gray-600">
+          These QR codes are shown on the pay page and printed on the bill. A
+          bill is rebuilt from these settings each time it is opened, so changing
+          a QR here updates every new and reprinted bill - paper that was already
+          printed keeps the old code.
+        </p>
+
         <div className="space-y-4">
           {payment.paymentQrs.map((qr, index) => (
             <div
@@ -595,7 +602,7 @@ export default function SettingsPage() {
                   paymentQrs[index] = { ...qr, imageUrl: url };
                   setPayment({ ...payment, paymentQrs });
                 }}
-                folder="kalki-store/promotions"
+                folder="kalki-store/payment"
               />
             </div>
           ))}
