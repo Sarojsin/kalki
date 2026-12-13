@@ -23,6 +23,10 @@
  *     failed upload never leaves a product pointing at nothing;
  *   - re-running overwrites the same public_id, so a retry cannot create
  *     duplicate assets;
+ *   - the public_id also carries the last 6 characters of the product _id,
+ *     because a catalogue may hold the same name twice ("Kacho Badam" exists
+ *     as 100 g, 200 g, 500 g and 1 kg) and a name-only slug would make three
+ *     products silently overwrite one shared asset;
  *   - products that already have an image are skipped, so Ctrl-C is safe;
  *   - the local file is moved to `data/published-images/` (gitignored) once the
  *     database is updated, keeping the container and the repo lean.
@@ -116,16 +120,43 @@ function resolveLocalFile(name, logRow) {
   return candidates[0] || null;
 }
 
-/** Moves a published file out of the container image; failing is not fatal. */
-function archiveLocalFile(file) {
-  try {
-    fs.mkdirSync(ARCHIVE_DIR, { recursive: true });
-    const destination = path.join(ARCHIVE_DIR, path.basename(file));
-    fs.renameSync(file, destination);
-    return destination;
-  } catch (error) {
-    return `move failed: ${error.code || error.message}`;
+/**
+ * Moves a published file out of the container image.
+ *
+ * Two guards matter more than the move itself:
+ *   - a file may still be the `imageUrl` of another product. The catalogue has
+ *     repeated names ("Kacho Badam" 100 g / 200 g / 500 g / 1 kg), and picking
+ *     the wrong sibling would delete a live image;
+ *   - Windows locks a file for a moment after the upload stream closes, so a
+ *     single EBUSY is retried before it is reported.
+ *
+ * Returns null on success, or a short note for the report.
+ */
+async function archiveLocalFile(file, products) {
+  const webPath = `/${path
+    .relative(path.join(ROOT, "public"), file)
+    .split(path.sep)
+    .join("/")}`;
+
+  const stillUsed = await products.countDocuments({ imageUrl: webPath });
+  if (stillUsed > 0) return `kept: still used by ${stillUsed} product(s)`;
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      fs.mkdirSync(ARCHIVE_DIR, { recursive: true });
+      fs.renameSync(file, path.join(ARCHIVE_DIR, path.basename(file)));
+      return null;
+    } catch (error) {
+      if (attempt === 3) return `move failed: ${error.code || error.message}`;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250 * (attempt + 1));
+    }
   }
+  return null;
+}
+
+/** Public id is the slug plus a short, stable suffix from the document id. */
+function publicIdFor(product) {
+  return `${slugify(product.name_en)}-${String(product._id).slice(-6)}`;
 }
 
 async function main() {
@@ -228,7 +259,7 @@ async function main() {
 
     let result;
     try {
-      result = await uploadBuffer(compressed.buffer, { publicId: slugify(name) });
+      result = await uploadBuffer(compressed.buffer, { publicId: publicIdFor(product) });
     } catch (error) {
       failed += 1;
       report.push({ ...base, status: "upload_failed", source, local_file: path.relative(ROOT, file), note: error.message });
@@ -246,7 +277,7 @@ async function main() {
     );
 
     appendLog({ product_name: name, image_path: url, source: `Cloudinary (${source})` });
-    const archived = archiveLocalFile(file);
+    const archived = await archiveLocalFile(file, products);
 
     published += 1;
     beforeBytes += bytesBefore;
@@ -261,7 +292,7 @@ async function main() {
       bytes_after: compressed.buffer.length,
       width: compressed.width,
       height: compressed.height,
-      note: typeof archived === "string" && archived.startsWith("move failed") ? archived : "",
+      note: typeof archived === "string" ? archived : "",
     });
     console.log(
       `${label} - ok ${(bytesBefore / 1024).toFixed(0)} KB -> ${(compressed.buffer.length / 1024).toFixed(

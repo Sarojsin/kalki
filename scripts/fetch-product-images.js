@@ -70,8 +70,10 @@ const MIN_BYTES = 10 * 1024;
 // it; 500 px is the smallest edge that still reads as a product photo.
 const MIN_EDGE = 500;
 const MAX_CANDIDATES = 8;
-const DELAY_MS = 2000;
-const RETRY_DELAY_MS = 12000;
+const DELAY_MS = Number(argValue("delay", "2000")) || 2000;
+// Bing answers 200 with an empty payload when it decides we are too eager. One
+// retry is not enough for a 200-product run, so the wait escalates.
+const EMPTY_RETRY_DELAYS_MS = [12000, 25000, 50000];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -325,7 +327,35 @@ const NEGATIVE_TITLE_WORDS = [
 function tokenMatches(token, text) {
   const hasWord = (word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text);
   if (hasWord(token)) return true;
-  return (TOKEN_SYNONYMS[token] || []).some(hasWord);
+  if ((TOKEN_SYNONYMS[token] || []).some(hasWord)) return true;
+
+  // Catalogue names contain typos ("Colgate Strond Teeth", "Susilk", "Maagi"),
+  // and no listing will ever spell them the same way. A short edit distance
+  // recovers the real product instead of rejecting every result.
+  if (token.length < 5) return false;
+  const limit = token.length >= 7 ? 2 : 1;
+  for (const word of text.split(/[^a-z0-9]+/)) {
+    if (word.length < 4 || Math.abs(word.length - token.length) > limit) continue;
+    if (withinEditDistance(token, word, limit)) return true;
+  }
+  return false;
+}
+
+/** Bounded Levenshtein distance; titles are short, so a full matrix is fine. */
+function withinEditDistance(a, b, max) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > max) return false;
+
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
+    }
+    previous = current;
+  }
+  return previous[b.length] <= max;
 }
 
 /**
@@ -504,19 +534,21 @@ async function openFoodFactsUrl(name, mustInclude) {
  * shell, but /images/async returns the result markup directly, with each result
  * embedded as a JSON `m` attribute holding `t` (title) and `murl` (media URL).
  */
-async function bingResults(query, { retry = true } = {}) {
+async function bingResults(query, { attempt = 0 } = {}) {
   const url =
     `https://www.bing.com/images/async?q=${encodeURIComponent(query)}` +
     `&first=0&count=35&mkt=en-US&safeSearch=Off&adlt=off`;
+
+  const wait = EMPTY_RETRY_DELAYS_MS[attempt];
 
   const response = await fetch(url, {
     headers: { "User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9" },
     signal: AbortSignal.timeout(25000),
   });
   if (!response.ok) {
-    if (!retry) return [];
-    await sleep(RETRY_DELAY_MS);
-    return bingResults(query, { retry: false });
+    if (wait === undefined) return [];
+    await sleep(wait);
+    return bingResults(query, { attempt: attempt + 1 });
   }
 
   const html = await response.text();
@@ -533,9 +565,9 @@ async function bingResults(query, { retry = true } = {}) {
   }
 
   // An empty payload is a throttle signal; waiting it out usually recovers.
-  if (results.length === 0 && retry) {
-    await sleep(RETRY_DELAY_MS);
-    return bingResults(query, { retry: false });
+  if (results.length === 0 && wait !== undefined) {
+    await sleep(wait);
+    return bingResults(query, { attempt: attempt + 1 });
   }
 
   return results;
@@ -784,12 +816,17 @@ async function main() {
             .join(" ");
           const suffix = CATEGORY_SUFFIX[category] || "product photo";
           if (english && english !== name.toLowerCase()) queries.push(`${english} ${suffix}`);
+          // Last resort: the meaningful words alone, without the size or pack
+          // words that make a Nepali shelf name unfindable ("(20)", "1/2 L").
+          const bare = nameTokens(name).join(" ");
+          if (bare && !queries.includes(bare)) queries.push(bare);
         }
 
         for (const query of queries) {
           const candidates = (await bingResults(query)).filter((item) =>
             isAcceptableResult(item.title, item.url, name, category)
           );
+          if (!candidates.length) continue;
           const result = await firstWorkingDownload(candidates, usedHashes);
           if (result.failed) continue;
 
