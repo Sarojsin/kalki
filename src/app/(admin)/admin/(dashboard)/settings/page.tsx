@@ -302,7 +302,7 @@ export default function SettingsPage() {
         <button
           onClick={() => save("profile", "/api/admin/store-profile", profile)}
           disabled={saving !== ""}
-          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
         >
           {saving === "profile" ? "Saving…" : "Save store profile"}
         </button>
@@ -403,7 +403,7 @@ export default function SettingsPage() {
             save("delivery", "/api/delivery-settings", delivery)
           }
           disabled={saving !== ""}
-          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
         >
           {saving === "delivery" ? "Saving…" : "Save store hours & delivery"}
         </button>
@@ -628,7 +628,7 @@ export default function SettingsPage() {
             })
           }
           disabled={saving !== ""}
-          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
         >
           {saving === "payment" ? "Saving…" : "Save payment settings"}
         </button>
@@ -722,7 +722,7 @@ export default function SettingsPage() {
             )
           }
           disabled={saving !== ""}
-          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
         >
           {saving === "notifications" ? "Saving…" : "Save notification settings"}
         </button>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fontClasses } from "../../fonts";
 import "../../globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${fontClasses}`}>
       <body className="h-full bg-gray-50 text-gray-900">{children}</body>
     </html>
   );

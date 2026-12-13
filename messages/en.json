@@ -311,6 +311,10 @@
         "q": "I paid by QR. What happens next?",
         "a": "Open your order link, enter the transaction ID and optionally upload a screenshot. The owner verifies the payment and your order status updates."
       },
+      "lpg": {
+        "q": "Do you deliver LPG cylinders and exchange empties?",
+        "a": "Yes. We deliver LPG refills in Kathmandu and exchange your empty cylinder on delivery. Keep the empty cylinder ready when the rider arrives; the refill price is shown on each gas product page."
+      },
       "orderTracking": {
         "q": "Can I track my order?",
         "a": "Yes. After placing an order you receive a private order link showing its status: new, confirmed, out for delivery, delivered or cancelled."

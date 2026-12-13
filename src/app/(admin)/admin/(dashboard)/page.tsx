@@ -166,7 +166,7 @@ export default function OverviewPage() {
                     <p className="text-sm font-semibold text-gray-900">
                       {formatRs(order.total)}
                     </p>
-                    <p className="text-[11px] text-gray-400">
+                    <p className="text-[11px] text-gray-600">
                       {formatKathmanduDateTime(order.createdAt)}
                     </p>
                   </div>

@@ -48,7 +48,7 @@ export default function Footer({
         </div>
 
         <nav aria-label={t("pages")} className="text-sm">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-600">
             {t("pages")}
           </p>
           <ul className="space-y-2 text-gray-600">
@@ -81,7 +81,7 @@ export default function Footer({
         </nav>
 
         <div className="text-sm text-gray-600">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-600">
             {t("contact")}
           </p>
           <ul className="space-y-2">

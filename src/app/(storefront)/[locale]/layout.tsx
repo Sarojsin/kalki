@@ -7,6 +7,7 @@ import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/header/Header";
 import Footer from "@/components/footer/Footer";
 import { SITE_URL } from "@/lib/seo";
+import { fontClasses } from "../../fonts";
 import { telegramHref, whatsappHref } from "@/lib/chatLinks";
 import { getStoreProfile } from "@/lib/settings";
 import "../../globals.css";
@@ -75,7 +76,7 @@ export default async function LocaleLayout({
   }
 
   return (
-    <html lang={locale} className="h-full antialiased">
+    <html lang={locale} className={`h-full antialiased ${fontClasses}`}>
       <body className="min-h-full flex flex-col bg-emerald-50 text-gray-900">
         <NextIntlClientProvider>
           <CartProvider>

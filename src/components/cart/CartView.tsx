@@ -27,7 +27,7 @@ export default function CartView() {
         <p className="mt-1 text-sm text-gray-500">{t("emptyDescription")}</p>
         <Link
           href="/"
-          className="mt-6 inline-block rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700"
+          className="mt-6 inline-block rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
         >
           {t("continueShopping")}
         </Link>
@@ -88,7 +88,7 @@ export default function CartView() {
                 <button
                   type="button"
                   onClick={() => removeItem(item.productId)}
-                  className="mt-2 flex items-center gap-1 text-xs text-gray-400 hover:text-red-600"
+                  className="mt-2 flex items-center gap-1 text-xs text-gray-500 hover:text-red-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   {common("remove")}
@@ -121,7 +121,7 @@ export default function CartView() {
 
         <Link
           href="/checkout"
-          className="mt-4 block rounded-lg bg-emerald-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-700"
+          className="mt-4 block rounded-lg bg-emerald-700 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-800"
         >
           {t("checkoutButton")}
         </Link>

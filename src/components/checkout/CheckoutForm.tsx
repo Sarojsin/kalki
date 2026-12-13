@@ -221,7 +221,7 @@ export default function CheckoutForm() {
         <p className="mt-2 text-sm text-gray-500">{t("emptyCart")}</p>
         <Link
           href="/"
-          className="mt-6 inline-block rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700"
+          className="mt-6 inline-block rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
         >
           {t("continueShopping")}
         </Link>
@@ -460,7 +460,7 @@ export default function CheckoutForm() {
       <button
         type="submit"
         disabled={submitting || storeClosed || outsideArea || !config}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitting ? t("placingOrder") : t("placeOrderButton")}

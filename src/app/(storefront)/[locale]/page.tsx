@@ -7,6 +7,7 @@ import { ArrowRight, Search } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import ProductRail from "@/components/product/ProductRail";
 import JsonLd from "@/components/seo/JsonLd";
+import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 import {
   getActiveCategories,
   getActivePromotions,
@@ -14,7 +15,7 @@ import {
   getLatestProducts,
   getProductsByCategoryPage,
 } from "@/lib/catalog";
-import { localBusinessJsonLd, pageAlternates, websiteJsonLd } from "@/lib/seo";
+import { homeSeo, localBusinessJsonLd, pageAlternates, websiteJsonLd } from "@/lib/seo";
 import {
   DEFAULT_DELIVERY_SETTINGS,
   DEFAULT_STORE_PROFILE,
@@ -34,7 +35,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return { alternates: pageAlternates(locale) };
+  const seo = homeSeo(locale);
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: pageAlternates(locale),
+  };
 }
 
 export default async function HomePage({
@@ -45,13 +51,23 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [t, common, promotions, categories, featured] = await Promise.all([
-    getTranslations("home"),
-    getTranslations("common"),
-    getActivePromotions(),
-    getActiveCategories(),
-    getFeaturedProducts(8),
-  ]);
+  const [t, common, promotions, categories, featured, faqT] =
+    await Promise.all([
+      getTranslations("home"),
+      getTranslations("common"),
+      getActivePromotions(),
+      getActiveCategories(),
+      getFeaturedProducts(8),
+      getTranslations("faq"),
+    ]);
+
+  // The answers stay in the HTML even though the section is collapsed, so they
+  // are readable by search engines and by users without JavaScript.
+  const faqItems = (
+    Object.values(
+      faqT.raw("items") as Record<string, { q: string; a: string }>
+    ) as FaqItem[]
+  ).slice(0, 5);
 
   const products = featured.length > 0 ? featured : await getLatestProducts(8);
 
@@ -232,6 +248,8 @@ export default async function HomePage({
               total={rail.total}
             />
           ))}
+
+        <FaqSection title={faqT("title")} items={faqItems} />
       </div>
     </div>
   );

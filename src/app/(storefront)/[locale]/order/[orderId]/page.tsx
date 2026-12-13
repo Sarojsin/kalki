@@ -131,7 +131,7 @@ export default async function OrderPage({
           <>
             <Link
               href={`/pay/${orderId}?t=${encodeURIComponent(token)}`}
-              className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
             >
               <Clock className="h-4 w-4" />
               {isCod ? t("openPaymentOnline") : t("openPayment")}

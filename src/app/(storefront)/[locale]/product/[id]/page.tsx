@@ -5,13 +5,15 @@ import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import AddToCartButton from "@/components/product/AddToCartButton";
 import JsonLd from "@/components/seo/JsonLd";
-import { getProductById } from "@/lib/catalog";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import { getCategoryById, getProductBySlugOrId } from "@/lib/catalog";
 import { formatRs } from "@/lib/format";
 import {
   breadcrumbJsonLd,
   localePath,
   pageAlternates,
   productJsonLd,
+  productSeo,
 } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -22,17 +24,21 @@ export async function generateMetadata({
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
   const { locale, id } = await params;
-  const product = await getProductById(id);
+  const product = await getProductBySlugOrId(id);
   if (!product) return {};
 
-  const name =
-    locale === "ne" && product.name_ne ? product.name_ne : product.name_en;
+  const seo = productSeo(product, locale);
 
   return {
-    title: name,
-    description: product.description_en || product.description_ne || name,
-    alternates: pageAlternates(locale, `/product/${product._id}`),
-    openGraph: product.imageUrl ? { images: [product.imageUrl] } : undefined,
+    title: seo.title,
+    description: seo.description,
+    alternates: pageAlternates(locale, `/product/${product.slug}`),
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      type: "website",
+      ...(product.imageUrl ? { images: [product.imageUrl] } : {}),
+    },
   };
 }
 
@@ -45,11 +51,16 @@ export default async function ProductPage({
   setRequestLocale(locale);
 
   const [product, t] = await Promise.all([
-    getProductById(id),
+    getProductBySlugOrId(id),
     getTranslations("product"),
   ]);
 
   if (!product) notFound();
+
+  const category = await getCategoryById(product.categoryId);
+  const categoryName =
+    category &&
+    (locale === "ne" && category.name_ne ? category.name_ne : category.name_en);
 
   const name =
     locale === "ne" && product.name_ne ? product.name_ne : product.name_en;
@@ -58,22 +69,30 @@ export default async function ProductPage({
       ? product.description_ne
       : product.description_en;
 
+  const crumbs = [
+    { name: "Kalki Store", href: localePath(locale), path: localePath(locale) },
+    ...(category && categoryName
+      ? [
+          {
+            name: categoryName,
+            href: localePath(locale, `/category/${category.slug}`),
+            path: localePath(locale, `/category/${category.slug}`),
+          },
+        ]
+      : []),
+    {
+      name,
+      href: localePath(locale, `/product/${product.slug}`),
+      path: localePath(locale, `/product/${product.slug}`),
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <JsonLd data={productJsonLd(product, locale)} />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Kalki Store", path: localePath(locale) },
-          { name, path: localePath(locale, `/product/${product._id}`) },
-        ])}
-      />
-      <Link
-        href="/search"
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        {t("backToCategory")}
-      </Link>
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
+
+      <Breadcrumbs items={crumbs} />
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
@@ -81,11 +100,14 @@ export default async function ProductPage({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={product.imageUrl}
-              alt={name}
+              alt={`${name}${product.unit ? ` (${product.unit})` : ""} - Kalki Store`}
+              width={640}
+              height={640}
+              decoding="async"
               className="h-80 w-full object-cover"
             />
           ) : (
-            <div className="flex h-80 items-center justify-center text-sm text-gray-400">
+            <div className="flex h-80 items-center justify-center text-sm text-gray-500">
               {t("noImage")}
             </div>
           )}

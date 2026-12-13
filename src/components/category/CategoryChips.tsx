@@ -32,7 +32,7 @@ export default function CategoryChips({
           <Link
             key={category._id}
             href={`/category/${category.slug}`}
-            className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-emerald-900 transition hover:border-emerald-400 hover:bg-emerald-600 hover:text-white"
+            className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-emerald-900 transition hover:border-emerald-400 hover:bg-emerald-700 hover:text-white"
           >
             {category.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element

@@ -125,7 +125,7 @@ export default function CategoriesPage() {
         </div>
         <button
           onClick={() => setDraft({ ...EMPTY })}
-          className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+          className="flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
         >
           <Plus className="h-4 w-4" /> Add category
         </button>
@@ -370,7 +370,7 @@ export default function CategoriesPage() {
               <button
                 onClick={save}
                 disabled={saving}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save category"}
               </button>

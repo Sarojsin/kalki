@@ -4,6 +4,7 @@ import { getCollection } from "@/lib/db";
 import { requireAdmin, isSameOriginRequest } from "@/lib/auth";
 import { parseJson, jsonError, withErrorHandling } from "@/lib/http";
 import { productInputSchema } from "@/lib/validation";
+import { slugifyProduct, uniqueProductSlug } from "@/lib/productSlug";
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -54,7 +55,17 @@ export const POST = withErrorHandling("products.create", async (request: Request
   const input = parsed.data;
 
   const now = new Date();
+  const products = await getCollection("products");
+
+  // The slug is assigned once and never regenerated: a product URL that changes
+  // when the name is edited would lose every ranking and backlink it earned.
+  const base = slugifyProduct(input.name_en, input.unit);
+  const slug = await uniqueProductSlug(base, async (candidate) =>
+    Boolean(await products.findOne({ slug: candidate }, { projection: { _id: 1 } }))
+  );
+
   const doc = {
+    slug,
     name_en: input.name_en,
     name_ne: input.name_ne ?? "",
     description_en: input.description_en ?? "",
@@ -72,7 +83,6 @@ export const POST = withErrorHandling("products.create", async (request: Request
     updatedAt: now,
   };
 
-  const products = await getCollection("products");
   const result = await products.insertOne(doc);
   return NextResponse.json({ ...doc, _id: result.insertedId }, { status: 201 });
 });

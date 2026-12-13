@@ -9,6 +9,8 @@ import { formatRs } from "@/lib/format";
 
 export interface ProductCardData {
   _id: string;
+  /** Clean URL segment; falls back to the id before the catalogue is backfilled. */
+  slug?: string;
   name_en: string;
   name_ne?: string;
   unit: string;
@@ -22,6 +24,9 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
   const t = useTranslations("common");
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
+  // A catalogue image can 404 (Cloudinary asset deleted, renamed file). Falling
+  // back to the placeholder keeps the card layout intact instead of a broken icon.
+  const [imageFailed, setImageFailed] = useState(false);
 
   const name =
     locale === "ne" && product.name_ne ? product.name_ne : product.name_en;
@@ -45,17 +50,21 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
 
   return (
     <Link
-      href={`/product/${product._id}`}
+      href={`/product/${product.slug || product._id}`}
       className="group flex flex-col overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50 transition-shadow hover:shadow-md"
     >
       <div className="relative h-36 w-full overflow-hidden bg-gray-100 sm:h-44">
-        {product.imageUrl ? (
+        {product.imageUrl && !imageFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={product.imageUrl}
-            alt={name}
+            alt={`${name}${product.unit ? ` (${product.unit})` : ""} - Kalki Store`}
+            width={400}
+            height={400}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
+            decoding="async"
+            onError={() => setImageFailed(true)}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-emerald-50 to-gray-50 px-3 text-center">
@@ -94,7 +103,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
             disabled={!product.inStock}
             aria-label={t("addToCart")}
             className={`flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:bg-gray-300 ${
-              added ? "bg-emerald-700" : "bg-emerald-600 hover:bg-emerald-700"
+              added ? "bg-emerald-700" : "bg-emerald-700 hover:bg-emerald-800"
             }`}
           >
             {added ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

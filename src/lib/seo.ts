@@ -37,6 +37,127 @@ export const SITE_CONTACT = {
 
 export const LOCALES = ["en", "ne"] as const;
 
+/** hreflang values: a language with the Nepal region, plus a default. */
+const HREFLANG: Record<string, string> = { en: "en-NP", ne: "ne-NP" };
+
+/** Google truncates longer titles and descriptions in most results. */
+const TITLE_MAX = 60;
+const DESCRIPTION_MAX = 155;
+
+/** Collapses whitespace and shortens on a word boundary with an ellipsis. */
+export function truncate(text: string, max: number): string {
+  const clean = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > max * 0.5 ? cut.slice(0, at) : cut).trimEnd()}…`;
+}
+
+function rupees(amount: number): string {
+  return new Intl.NumberFormat("en-IN").format(Math.round(amount));
+}
+
+export interface SeoProductInput {
+  name_en: string;
+  name_ne?: string;
+  unit?: string;
+  price: number;
+  description_en?: string;
+  description_ne?: string;
+}
+
+/**
+ * Title and description for a product page.
+ *
+ * The most useful title carries the intent ("buy"), the place ("Kathmandu") and
+ * the price, but it easily exceeds 60 characters, so shorter variants are tried
+ * in order instead of truncating the brand away.
+ */
+export function productSeo(product: SeoProductInput, locale: string) {
+  const isNe = locale === "ne" && product.name_ne;
+  const name = isNe ? product.name_ne! : product.name_en;
+  const unit = product.unit?.trim();
+  const price = rupees(product.price);
+
+  const titles = isNe
+    ? [
+        `काठमाडौंमा ${name}${unit ? ` (${unit})` : ""} - Rs ${price} | Kalki Store`,
+        `काठमाडौंमा ${name} किन्नुहोस् | Kalki Store`,
+        `${name} | Kalki Store`,
+      ]
+    : [
+        `Buy ${name}${unit ? ` (${unit})` : ""} in Kathmandu at Rs ${price} | Kalki Store`,
+        `Buy ${name} in Kathmandu | Kalki Store`,
+        `${name} | Kalki Store`,
+      ];
+
+  const brand = " | Kalki Store";
+  const title =
+    titles.find((candidate) => candidate.length <= TITLE_MAX) ??
+    `${truncate(name, TITLE_MAX - brand.length)}${brand}`;
+
+  const own = isNe ? product.description_ne : product.description_en;
+  const description = truncate(
+    own ||
+      (isNe
+        ? `${name}${unit ? ` (${unit})` : ""} - Rs ${price}। काठमाडौंमा घरैमा डेलिभरी, नगद वा QR भुक्तानी। Kalki Store बाट अर्डर गर्नुहोस्।`
+        : `${name}${unit ? ` (${unit})` : ""} at Rs ${price}. Fast delivery in Kathmandu with cash on delivery or QR payment. Order online from Kalki Store.`),
+    DESCRIPTION_MAX
+  );
+
+  return { title, description };
+}
+
+export interface SeoCategoryInput {
+  name_en: string;
+  name_ne?: string;
+}
+
+/** Title and description for a category listing. */
+export function categorySeo(category: SeoCategoryInput, locale: string) {
+  const isNe = locale === "ne" && category.name_ne;
+  const name = isNe ? category.name_ne! : category.name_en;
+
+  const brand = " | Kalki Store";
+  const core = isNe
+    ? `${name} - काठमाडौंमा छिटो डेलिभरी`
+    : `${name} Online in Kathmandu - Fast Delivery`;
+
+  return {
+    title:
+      core.length + brand.length <= TITLE_MAX
+        ? `${core}${brand}`
+        : `${truncate(core, TITLE_MAX - brand.length)}${brand}`,
+    description: truncate(
+      isNe
+        ? `${name} अनलाइन किन्नुहोस्। काठमाडौंमा छिटो घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।`
+        : `Shop ${name} online in Kathmandu. Fast home delivery, cash on delivery or eSewa QR payment from Kalki Store.`,
+      DESCRIPTION_MAX
+    ),
+  };
+}
+
+/** Title and description for the storefront home page. */
+export function homeSeo(locale: string) {
+  return locale === "ne"
+    ? {
+        title: "काठमाडौंमा किराना डेलिभरी | Kalki Store",
+        description: truncate(
+          "काठमाडौंमा ताजा किराना, ग्यास, चामल र घरायसी सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।",
+          DESCRIPTION_MAX
+        ),
+      }
+    : {
+        title: "Online Grocery Delivery in Kathmandu | Kalki Store",
+        description: truncate(
+          "Fresh groceries, LPG gas, rice and household essentials delivered in Kathmandu. Cash on delivery or QR payment - Kalki Store.",
+          DESCRIPTION_MAX
+        ),
+      };
+}
+
 /** Locale-aware path: "/" for en, "/ne" for ne (localePrefix "as-needed"). */
 export function localePath(locale: string, path = ""): string {
   const suffix = path ? (path.startsWith("/") ? path : `/${path}`) : "";
@@ -44,20 +165,27 @@ export function localePath(locale: string, path = ""): string {
 }
 
 export function absoluteUrl(path: string): string {
+  // Catalogue images can already be absolute (Cloudinary); prefixing those
+  // produced "https://site/https://cdn/..." in the Product JSON-LD.
+  if (/^https?:\/\//i.test(path)) return path;
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/** hreflang map for a path, shared by page metadata and the sitemap. */
+export function languageAlternates(path = ""): Record<string, string> {
+  const en = path || "/";
+  return {
+    [HREFLANG.en!]: en,
+    [HREFLANG.ne!]: `/ne${path}`,
+    "x-default": en,
+  };
 }
 
 /** Canonical + hreflang alternates for a page available in both locales. */
 export function pageAlternates(locale: string, path = "") {
-  const en = path || "/";
-  const ne = `/ne${path}`;
   return {
-    canonical: locale === "ne" ? ne : en,
-    languages: {
-      en,
-      ne,
-      "x-default": en,
-    },
+    canonical: locale === "ne" ? `/ne${path}` : path || "/",
+    languages: languageAlternates(path),
   };
 }
 
@@ -76,6 +204,18 @@ export interface StoreContactOverride {
   phone?: string;
   email?: string;
   address?: string;
+}
+
+/**
+ * Schema.org expects an international phone number. The admin profile stores
+ * the local Nepali form ("9820243416"), which Google can still parse but is
+ * ambiguous outside Nepal, so it is normalised here.
+ */
+function normalizePhone(phone: string): string {
+  const digits = phone.replace(/[^0-9+]/g, "");
+  if (/^9\d{9}$/.test(digits)) return `+977-${digits}`;
+  if (/^9779\d{9}$/.test(digits)) return `+977-${digits.slice(3)}`;
+  return phone;
 }
 
 export function localBusinessJsonLd(
@@ -102,7 +242,7 @@ export function localBusinessJsonLd(
     "@type": "GroceryStore",
     name: SITE_NAME,
     url: SITE_URL,
-    telephone: phone,
+    telephone: normalizePhone(phone),
     email: email,
     priceRange: "Rs",
     currenciesAccepted: "NPR",
@@ -144,11 +284,13 @@ export function websiteJsonLd() {
 
 export interface SeoProduct {
   _id: string;
+  slug?: string;
   name_en: string;
   name_ne?: string;
   description_en?: string;
   description_ne?: string;
   imageUrl?: string;
+  unit?: string;
   price: number;
   inStock: boolean;
 }
@@ -160,6 +302,9 @@ export function productJsonLd(product: SeoProduct, locale: string) {
     (locale === "ne" && product.description_ne
       ? product.description_ne
       : product.description_en) || name;
+  const url = absoluteUrl(
+    localePath(locale, `/product/${product.slug || product._id}`)
+  );
 
   return {
     "@context": "https://schema.org",
@@ -167,17 +312,20 @@ export function productJsonLd(product: SeoProduct, locale: string) {
     name,
     description,
     sku: product._id,
-    image: product.imageUrl ? [product.imageUrl] : undefined,
+    url,
+    // Schema.org wants an absolute image URL; catalogue images are relative.
+    image: product.imageUrl ? [absoluteUrl(product.imageUrl)] : undefined,
     brand: { "@type": "Brand", name: SITE_NAME },
     offers: {
       "@type": "Offer",
-      url: absoluteUrl(localePath(locale, `/product/${product._id}`)),
+      url,
       priceCurrency: "NPR",
       price: product.price,
       availability: product.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: SITE_NAME },
     },
   };
 }

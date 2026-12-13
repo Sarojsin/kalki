@@ -50,6 +50,16 @@ async function run(): Promise<void> {
 
     db.collection("products").createIndex({ categoryId: 1, active: 1 }),
     db.collection("products").createIndex({ featured: 1, active: 1 }),
+    // Sparse: a product imported before the slug backfill is still valid, but
+    // two products can never share one URL. The explicit name must match the
+    // one scripts/backfill-product-slugs.js creates, or MongoDB treats them as
+    // two different indexes and refuses the second.
+    db
+      .collection("products")
+      .createIndex(
+        { slug: 1 },
+        { unique: true, sparse: true, name: "slug_unique" }
+      ),
     db
       .collection("categories")
       .createIndex({ slug: 1 }, { unique: true }),

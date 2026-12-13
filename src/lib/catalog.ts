@@ -4,6 +4,7 @@ import { logger } from "./logger";
 import type { ProductCardData } from "@/components/product/ProductCard";
 
 export interface StorefrontProduct extends ProductCardData {
+  slug: string;
   description_en: string;
   description_ne: string;
   categoryId: string | null;
@@ -50,6 +51,9 @@ function escapeRegex(value: string): string {
 function toProduct(doc: Record<string, unknown>): StorefrontProduct {
   return {
     _id: String(doc._id),
+    // Until a product has been backfilled, the id is still a working URL - the
+    // route resolves both, so links never break mid-migration.
+    slug: String(doc.slug || doc._id),
     name_en: String(doc.name_en ?? ""),
     name_ne: String(doc.name_ne ?? ""),
     unit: String(doc.unit ?? ""),
@@ -154,12 +158,56 @@ export function getProductById(id: string) {
   );
 }
 
+/**
+ * Resolves a product URL segment that may be a clean slug or a legacy ObjectId.
+ *
+ * Old links (already shared with customers, printed on bills) must keep working
+ * forever, so the id form is never removed - the canonical tag just points at
+ * the slug form so search engines consolidate on one URL.
+ */
+export function getProductBySlugOrId(value: string) {
+  return safe(
+    "productBySlugOrId",
+    async () => {
+      const products = await getCollection("products");
+      const doc = await products.findOne(
+        ObjectId.isValid(value)
+          ? { _id: new ObjectId(value), active: true }
+          : { slug: value, active: true }
+      );
+      return doc ? toProduct(doc) : null;
+    },
+    null as StorefrontProduct | null
+  );
+}
+
 export function getCategoryBySlug(slug: string) {
   return safe(
     "category",
     async () => {
       const categories = await getCollection("categories");
       const doc = await categories.findOne({ slug, active: true });
+      if (!doc) return null;
+      return {
+        _id: String(doc._id),
+        name_en: String(doc.name_en ?? ""),
+        name_ne: String(doc.name_ne ?? ""),
+        slug: String(doc.slug ?? ""),
+        imageUrl: String(doc.imageUrl ?? ""),
+      } satisfies StorefrontCategory;
+    },
+    null as StorefrontCategory | null
+  );
+}
+
+/** Category for a product page breadcrumb; null when it was deleted. */
+export function getCategoryById(id: string | null) {
+  return safe(
+    "categoryById",
+    async () => {
+      if (!id || !ObjectId.isValid(id)) return null;
+      const categories = await getCollection("categories");
+      const doc = await categories.findOne({ _id: new ObjectId(id) });
       if (!doc) return null;
       return {
         _id: String(doc._id),

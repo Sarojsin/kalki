@@ -428,7 +428,7 @@ export default function OrderDetailPage() {
                   className={`w-full rounded-lg px-3 py-2 text-sm font-medium disabled:opacity-50 ${
                     action.value === "cancelled"
                       ? "border border-red-200 text-red-700 hover:bg-red-50"
-                      : "bg-emerald-600 text-white hover:bg-emerald-700"
+                      : "bg-emerald-700 text-white hover:bg-emerald-800"
                   }`}
                 >
                   {action.label}
@@ -503,7 +503,7 @@ export default function OrderDetailPage() {
                   <button
                     onClick={() => reviewPayment("verify")}
                     disabled={busy !== ""}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
                   >
                     Verify
                   </button>

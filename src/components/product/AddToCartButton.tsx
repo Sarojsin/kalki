@@ -70,7 +70,7 @@ export default function AddToCartButton({
       <button
         type="button"
         onClick={add}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
       >
         <ShoppingCart className="h-4 w-4" />
         {added ? t("added") : t("addToCart")}

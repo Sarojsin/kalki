@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getActiveCategories, getLatestProducts } from "@/lib/catalog";
-import { LOCALES, localePath, SITE_URL } from "@/lib/seo";
+import { LOCALES, languageAlternates, localePath, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -18,11 +18,14 @@ function entriesFor(
   path: string,
   lastModified: Date
 ): MetadataRoute.Sitemap {
-  const languages: Record<string, string> = {};
-  for (const locale of LOCALES) {
-    languages[locale] = `${SITE_URL}${localePath(locale, path)}`;
-  }
-  languages["x-default"] = `${SITE_URL}${path || "/"}`;
+  // hreflang keys (en-NP / ne-NP) must match the ones the pages emit, or Google
+  // treats the sitemap alternates and the on-page tags as two different sets.
+  const languages = Object.fromEntries(
+    Object.entries(languageAlternates(path)).map(([key, value]) => [
+      key,
+      `${SITE_URL}${value}`,
+    ])
+  );
 
   return LOCALES.map((locale) => ({
     url: `${SITE_URL}${localePath(locale, path)}`,
@@ -46,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entriesFor(`/category/${category.slug}`, now)
     ),
     ...products.flatMap((product) =>
-      entriesFor(`/product/${product._id}`, now)
+      entriesFor(`/product/${product.slug || product._id}`, now)
     ),
   ];
 }

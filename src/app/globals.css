@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -9,8 +8,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-devanagari: "Noto Sans Devanagari", "Mukta", system-ui, sans-serif;
+  --font-sans: var(--font-mukta), var(--font-noto-devanagari), system-ui, sans-serif;
+  --font-devanagari: var(--font-noto-devanagari), var(--font-mukta), system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
 }
 
