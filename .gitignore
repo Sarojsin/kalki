@@ -46,6 +46,10 @@
 # (data/image_publish_report.csv) is committed as provenance.
 /data/image_publish_dry_run.csv
 
+# one-screen contact sheet for spot-checking fetched photos; regenerate it from
+# the database instead of committing a snapshot of it.
+/data/image-review.html
+
 # debug
 npm-debug.log*
 yarn-debug.log*

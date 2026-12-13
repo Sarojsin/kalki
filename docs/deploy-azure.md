@@ -267,7 +267,8 @@ Customer orders cannot be rebuilt, which is what makes the dump matter.
 | `NoRegisteredProviderFound` for `listBuildSourceUploadUrl` | no ACR Tasks in region | build locally, `docker push` |
 | `AuthorizationFailed` on roleAssignments | SP lacks Owner | use registry admin credentials |
 | Order links point at `kalki.store` | `APP_URL` missing | set it in app settings |
-| Images are letter placeholders | `imageUrl` empty | run `apply-product-images.js` |
+| Images are letter placeholders | `imageUrl` empty | run `apply-product-images.js`, or `npm run images:fetch-pending && npm run images:publish` for products that never had a photo |
+| A fetched photo shows the wrong product | the search accepted a title that merely shares words ("Family Tori" -> Tori Spelling) | set `imageUrl` to empty in admin (falls back to a placeholder) or rerun `publish` for it; the log then holds a `NOT_FOUND` row so the fetcher retries. Any photo is auto-published - review `data/image-review.html` and `data/image_publish_report.csv` after a batch |
 | Container runs the seeder / `MONGO_URI is not set (check .env.local)` | image built from the last Dockerfile stage (`seed`) | build with `--target runner`; `seed` now precedes `runner` |
 | `UNKNOWN: unknown error, open` while optimizing images | Windows security filter blocks Node writes | `--out=<dir>` staging + .NET copy |
 | `/api/health` returns `db:down` but pages show products | a container from the previous image is still serving some requests (it booted while Atlas blocked the IP) | restart the app; `src/lib/db.ts` no longer caches a rejected connection |
