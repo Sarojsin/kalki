@@ -47,6 +47,33 @@ const securityHeaders = [
   },
 ];
 
+/**
+ * Canonical hostnames, derived from APP_URL (the same setting metadata and
+ * canonical tags use). `headers()` is baked into the standalone build's route
+ * manifest, so this is read when the image is built: changing APP_URL requires
+ * a rebuild, not just a restart.
+ *
+ * The fallback is the production domain, so a build that forgot APP_URL still
+ * keeps every preview host out of the index rather than leaking one in.
+ */
+const canonicalHosts: string[] = (() => {
+  const raw =
+    process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://kalkistore.com.np";
+  let hostname = "kalkistore.com.np";
+  try {
+    hostname = new URL(raw).hostname.toLowerCase();
+  } catch {
+    // Keep the production fallback if APP_URL is malformed.
+  }
+  const bare = hostname.replace(/^www\./, "");
+  return [bare, `www.${bare}`];
+})();
+
+/** path-to-regexp treats these as literals, but escape the dots anyway. */
+function escapeHost(host: string): string {
+  return host.replace(/\./g, "\\.");
+}
+
 const nextConfig: NextConfig = {
   // Emit a self-contained server bundle for Docker/App Service (see Dockerfile).
   output: "standalone",
@@ -76,24 +103,29 @@ const nextConfig: NextConfig = {
       });
     }
 
-    const azureHost = ".*\\.azurewebsites\\.net";
-
     return [
       {
-        // Staging hostname: keep search engines away so the preview never
-        // competes with kalkistore.com.np as duplicate content.
+        // Staging guard: every hostname that is not the canonical domain
+        // (Azure's *.azurewebsites.net, Railway's *.up.railway.app, a LAN IP)
+        // is a preview. Without this a test deploy or a platform migration is
+        // indexed as duplicate content and competes with kalkistore.com.np.
+        // Keyed on the request host rather than a list of platform names, so a
+        // new host can never be forgotten.
         source: "/:path*",
-        has: [{ type: "host", value: azureHost }],
+        missing: canonicalHosts.map((host) => ({
+          type: "host" as const,
+          value: escapeHost(host),
+        })),
         headers: base.concat({
           key: "X-Robots-Tag",
           value: "noindex, nofollow",
         }),
       },
-      {
+      ...canonicalHosts.map((host) => ({
         source: "/:path*",
-        missing: [{ type: "host", value: azureHost }],
+        has: [{ type: "host" as const, value: escapeHost(host) }],
         headers: base,
-      },
+      })),
     ];
   },
 };
