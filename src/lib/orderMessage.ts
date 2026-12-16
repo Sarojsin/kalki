@@ -483,6 +483,104 @@ function renderWhatsApp(
 }
 
 /* ------------------------------------------------------------------ */
+/* Customer-facing WhatsApp message                                    */
+/* ------------------------------------------------------------------ */
+
+const CUSTOMER_WHATSAPP_LIMIT = 1800;
+
+/**
+ * Coordinates are optional: an order can exist without a pin, and a broken
+ * pair must not produce a maps link pointing at the Gulf of Guinea (0, 0).
+ */
+function hasUsableCoords(
+  location?: { lat: number; lng: number } | null
+): boolean {
+  const lat = location?.lat;
+  const lng = location?.lng;
+  if (typeof lat !== "number" || typeof lng !== "number") return false;
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat !== 0 &&
+    lng !== 0 &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180
+  );
+}
+
+/**
+ * The message a customer sends to the shop from the order confirmation page.
+ *
+ * English on purpose: the shop owner reads it, whichever storefront locale the
+ * customer used. Every value comes from the stored order (never from the
+ * browser) and prices use the same `Rs` formatter as the bill, so the two can
+ * never disagree.
+ */
+export function buildCustomerWhatsAppMessage(order: MessageOrder): string {
+  const render = (maxItems: number): string => {
+    const lines: string[] = ["NEW GROCERY ORDER", ""];
+    lines.push(`Order ID: #${order.orderNumber}`, "");
+
+    lines.push("Customer Details:");
+    lines.push(`Name: ${order.customer.name}`);
+    lines.push(`Phone: ${order.customer.phone}`, "");
+
+    const address = order.customer.address?.trim();
+    if (address) lines.push("Delivery Address:", address, "");
+
+    lines.push("Order Items:");
+    const shown = order.items.slice(0, Math.max(0, maxItems));
+    shown.forEach((item, index) => {
+      const unit = item.unit?.trim();
+      lines.push(
+        `${index + 1}. ${unit ? `${item.name_en} (${unit})` : item.name_en}`
+      );
+      lines.push(`   Quantity: ${item.qty}`);
+      // One unit reads better as the line total; several units need the unit
+      // price so the shop can check the arithmetic.
+      lines.push(
+        `   Price: ${
+          item.qty > 1
+            ? `${formatRs(item.price)} each`
+            : formatRs(item.lineTotal)
+        }`
+      );
+    });
+
+    const hidden = order.items.length - shown.length;
+    if (hidden > 0) {
+      lines.push(`… +${hidden} more item${hidden === 1 ? "" : "s"}`);
+    }
+
+    lines.push("");
+    lines.push("------------------------");
+    lines.push(`Subtotal: ${formatRs(order.itemsTotal)}`);
+    lines.push(`Delivery Charge: ${formatRs(order.deliveryFee)}`);
+    lines.push(`Total Amount: ${formatRs(order.total)}`);
+    lines.push("");
+    lines.push(`Payment Method: ${paymentSummary(order).method}`);
+
+    if (hasUsableCoords(order.location)) {
+      lines.push("", `Map: ${mapsUrl(order.location)}`);
+    }
+
+    lines.push("", "Please confirm this order.");
+    return lines.join("\n");
+  };
+
+  const full = render(order.items.length);
+  if (full.length <= CUSTOMER_WHATSAPP_LIMIT) return full;
+
+  // Long orders: drop items from the end before the totals, so the shop always
+  // sees the amount to collect even when the catalogue list is summarised.
+  for (let max = order.items.length - 1; max >= 0; max--) {
+    const candidate = render(max);
+    if (candidate.length <= CUSTOMER_WHATSAPP_LIMIT) return candidate;
+  }
+  return render(0);
+}
+
+/* ------------------------------------------------------------------ */
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
 

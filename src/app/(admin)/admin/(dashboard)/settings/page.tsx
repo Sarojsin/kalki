@@ -295,8 +295,10 @@ export default function SettingsPage() {
 
         <p className="mt-3 text-xs text-gray-500">
           The WhatsApp and Telegram links appear on the checkout page, contact
-          page and footer so customers can chat with the shop directly. Leave a
-          field empty to hide that link.
+          page and footer so customers can chat with the shop directly. The
+          WhatsApp number is also the destination for the &quot;send order on
+          WhatsApp&quot; button on each order confirmation page, so keep it up
+          to date. Leave a field empty to hide that link.
         </p>
 
         <button

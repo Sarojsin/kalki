@@ -5,9 +5,12 @@ import { Link } from "@/i18n/navigation";
 import { CheckCircle2, Clock, MapPin, ReceiptText, XCircle } from "lucide-react";
 import RememberToken from "@/components/order/RememberToken";
 import RecoverOrder from "@/components/order/RecoverOrder";
+import SendOrderToWhatsApp from "@/components/order/SendOrderToWhatsApp";
 import { findOrderByToken } from "@/lib/orderAccess";
 import { readOrderToken } from "@/lib/orderToken";
-import { getPaymentSettings } from "@/lib/settings";
+import { getPaymentSettings, getStoreProfile } from "@/lib/settings";
+import { buildCustomerWhatsAppMessage } from "@/lib/orderMessage";
+import { whatsappOrderHref } from "@/lib/chatLinks";
 import { formatKathmanduDateTime, formatRs } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -52,11 +55,20 @@ export default async function OrderPage({
   const order = await findOrderByToken(orderId, token);
   if (!order) notFound();
 
-  const [t, common, payment] = await Promise.all([
+  const [t, common, payment, profile] = await Promise.all([
     getTranslations("order"),
     getTranslations("common"),
     getPaymentSettings(),
+    getStoreProfile(),
   ]);
+
+  // Built from the stored order, so the shop receives the same items and totals
+  // the customer is looking at. Capped and encoded in the helpers; a missing or
+  // unrecognised shop number yields no link and the order stays untouched.
+  const whatsappUrl = whatsappOrderHref(
+    profile.whatsapp,
+    buildCustomerWhatsAppMessage({ ...order, _id: String(order._id) })
+  );
 
   const statusLabel = t((STATUS_KEY[order.status] ?? "statusNew") as never);
   // Already keyed on paymentStatus, so a cash order that was paid online reads
@@ -144,6 +156,14 @@ export default async function OrderPage({
           </>
         )}
       </div>
+
+      <SendOrderToWhatsApp
+        href={whatsappUrl}
+        label={t("sendWhatsApp")}
+        hint={t("whatsappHint")}
+        pressSend={t("whatsappPressSend")}
+        unavailable={t("whatsappUnavailable")}
+      />
 
       <div className="mt-4 rounded-xl border border-gray-200 bg-white p-5">
         <h2 className="mb-3 text-base font-bold text-gray-900">{t("items")}</h2>
