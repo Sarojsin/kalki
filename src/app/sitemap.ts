@@ -2,7 +2,11 @@ import type { MetadataRoute } from "next";
 import { getActiveCategories, getLatestProducts } from "@/lib/catalog";
 import { LOCALES, languageAlternates, localePath, SITE_URL } from "@/lib/seo";
 
-export const revalidate = 3600;
+// Rendered per request on purpose. Prerendering at build time would run the
+// catalogue queries inside the Docker builder, where there is no database, and
+// bake a sitemap containing only the static pages until the next revalidation.
+// An empty sitemap is worse than a slow one, and crawlers ask for it rarely.
+export const dynamic = "force-dynamic";
 
 const STATIC_PATHS = [
   "",
