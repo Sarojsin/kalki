@@ -5,6 +5,7 @@ import {
   MapContainer,
   TileLayer,
   Marker,
+  useMap,
   useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
@@ -39,6 +40,29 @@ function MapClickHandler({
   return null;
 }
 
+/**
+ * Leaflet only reads `center` when the map is created, so a pin dropped by the
+ * browser's geolocation would sit off-screen while the view stayed over the
+ * shop. This pans to it. Only geolocation moves the view - a map click must
+ * leave the viewport exactly where the customer put it.
+ */
+function Recenter({
+  target,
+}: {
+  target: { lat: number; lng: number; seq: number } | null;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!target) return;
+    map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 16), {
+      duration: 0.8,
+    });
+  }, [target, map]);
+
+  return null;
+}
+
 interface LocationPickerProps {
   onLocationChange: (location: { lat: number; lng: number } | null) => void;
   initialLat: number;
@@ -53,6 +77,12 @@ export default function LocationPicker({
   const t = useTranslations("checkout");
   const [position, setPosition] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
+  const [target, setTarget] = useState<{
+    lat: number;
+    lng: number;
+    seq: number;
+  } | null>(null);
+  const [locateFailed, setLocateFailed] = useState(false);
 
   // Tell the parent about the current pin. The parent owns delivery pricing.
   useEffect(() => {
@@ -64,15 +94,25 @@ export default function LocationPicker({
   }, [position, onLocationChange]);
 
   function useMyLocation() {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      setLocateFailed(true);
+      return;
+    }
     setLocating(true);
+    setLocateFailed(false);
     navigator.geolocation.getCurrentPosition(
       (result) => {
-        setPosition([result.coords.latitude, result.coords.longitude]);
+        const lat = result.coords.latitude;
+        const lng = result.coords.longitude;
+        setPosition([lat, lng]);
+        setTarget({ lat, lng, seq: Date.now() });
         setLocating(false);
       },
-      () => setLocating(false),
-      { enableHighAccuracy: true, timeout: 8000 }
+      () => {
+        setLocating(false);
+        setLocateFailed(true);
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 }
     );
   }
 
@@ -103,9 +143,16 @@ export default function LocationPicker({
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
           <MapClickHandler onClick={(lat, lng) => setPosition([lat, lng])} />
+          <Recenter target={target} />
           {position && <Marker position={position} />}
         </MapContainer>
       </div>
+
+      {locateFailed && (
+        <p className="text-xs text-red-600" role="alert">
+          {t("locationError")}
+        </p>
+      )}
 
       {position && (
         <p className="text-xs text-gray-500">

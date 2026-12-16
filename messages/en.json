@@ -110,7 +110,8 @@
     "continueShopping": "Continue shopping",
     "locating": "Locating…",
     "useMyLocation": "Use my location",
-    "pinSet": "Pin: {lat}, {lng}"
+    "pinSet": "Pin: {lat}, {lng}",
+    "locationError": "Could not read your location. Allow location access, or tap the map to drop the pin."
   },
   "product": {
     "addToCart": "Add to cart",
