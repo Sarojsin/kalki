@@ -46,7 +46,30 @@ export function defaultNotificationSettings(): NotificationSettingsInput {
   return {
     ownerAlertEmail: process.env.OWNER_ALERT_EMAIL || "",
     telegramEnabled: true,
+    ownerTelegramChatId: "",
+    telegramBotToken: "",
+    deliveryTelegramEnabled: true,
+    deliveryTelegramChatId: "",
     emailEnabled: true,
+  };
+}
+
+/**
+ * Resolves the Telegram bot token and chat IDs, falling back to the legacy
+ * environment variables so existing deployments keep notifying the owner
+ * until the new Settings fields are saved.
+ */
+export function resolveTelegramConfig(settings: NotificationSettingsInput) {
+  return {
+    botToken:
+      settings.telegramBotToken.trim() ||
+      process.env.TELEGRAM_BOT_TOKEN ||
+      "",
+    ownerChatId:
+      settings.ownerTelegramChatId.trim() ||
+      process.env.TELEGRAM_CHAT_ID ||
+      "",
+    deliveryChatId: settings.deliveryTelegramChatId.trim(),
   };
 }
 

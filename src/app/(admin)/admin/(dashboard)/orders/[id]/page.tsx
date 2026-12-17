@@ -56,6 +56,15 @@ interface AdminOrder {
   createdAt: string;
 }
 
+function notificationChannelLabel(channel: string) {
+  if (channel === "telegram") return "Telegram · owner";
+  if (channel.startsWith("telegram:")) {
+    return `Telegram · ${channel.slice("telegram:".length)}`;
+  }
+  if (channel === "email") return "Email";
+  return channel;
+}
+
 const NEXT_ACTIONS: Record<string, { value: string; label: string }[]> = {
   new: [
     { value: "confirmed", label: "Confirm order" },
@@ -387,7 +396,7 @@ export default function OrderDetailPage() {
                     className="flex items-center justify-between gap-2"
                   >
                     <span className="text-gray-600">
-                      {entry.channel} · {entry.event}
+                      {notificationChannelLabel(entry.channel)} · {entry.event}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 font-medium ${

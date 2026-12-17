@@ -15,11 +15,23 @@ import {
   getNotificationSettings,
   getPaymentSettings,
   getStoreProfile,
+  resolveTelegramConfig,
 } from "./settings";
 import { buildInvoicePdf } from "./invoicePdf";
 
+export type NotificationChannel =
+  | "telegram"
+  | "telegram:owner"
+  | "telegram:delivery"
+  | "email";
+
+export type NotificationDeliveryChannel =
+  | "telegram:owner"
+  | "telegram:delivery"
+  | "email";
+
 export interface NotificationEntry {
-  channel: "telegram" | "email";
+  channel: NotificationChannel;
   event: OrderEvent;
   status: "sent" | "partial" | "failed" | "skipped";
   attempts: number;
@@ -38,7 +50,7 @@ export interface NotifyOptions {
 }
 
 export interface NotifyResult {
-  delivered: ("telegram" | "email")[];
+  delivered: NotificationDeliveryChannel[];
   bothFailed: boolean;
 }
 
@@ -48,6 +60,11 @@ function toObjectId(id: unknown): ObjectId | null {
     return new ObjectId(id);
   }
   return null;
+}
+
+/** Legacy single-recipient entries were always the owner's Telegram chat. */
+function channelKey(channel: NotificationEntry["channel"]) {
+  return channel === "telegram" ? "telegram:owner" : channel;
 }
 
 function entry(
@@ -99,17 +116,38 @@ export async function notifyOrder(
       getNotificationSettings(),
       getStoreProfile().catch(() => DEFAULT_STORE_PROFILE),
     ]);
+    const telegramConfig = resolveTelegramConfig(settings);
+
     const alreadySent = new Set(
       (order.notifications ?? [])
         .filter(
           (n) =>
             !options.force && (n.status === "sent" || n.status === "partial")
         )
-        .map((n) => `${n.channel}:${n.event}`)
+        .map((n) => `${channelKey(n.channel)}:${n.event}`)
     );
 
-    const sendTelegramChannel =
-      !alreadySent.has(`telegram:${event}`) && settings.telegramEnabled;
+    const recipients = [
+      {
+        channel: "telegram:owner" as const,
+        chatId: telegramConfig.ownerChatId,
+        enabled: settings.telegramEnabled,
+        includeInvoice: true,
+      },
+      {
+        channel: "telegram:delivery" as const,
+        chatId: telegramConfig.deliveryChatId,
+        enabled: settings.deliveryTelegramEnabled,
+        includeInvoice: false,
+      },
+    ].map((recipient) => ({
+      ...recipient,
+      shouldSend:
+        recipient.enabled &&
+        !alreadySent.has(`${recipient.channel}:${event}`),
+    }));
+
+    const sendTelegramChannel = recipients.some((r) => r.shouldSend);
     const sendEmailChannel =
       !alreadySent.has(`email:${event}`) && settings.emailEnabled;
 
@@ -123,18 +161,25 @@ export async function notifyOrder(
       { appUrl: process.env.APP_URL, storeProfile }
     );
 
-    const telegramSend = (async (): Promise<ChannelResult | null> => {
-      if (!sendTelegramChannel) return null;
+    const sendTelegramTo = async (
+      recipient: (typeof recipients)[number]
+    ): Promise<ChannelResult | null> => {
+      if (!recipient.shouldSend) return null;
 
+      const target = {
+        token: telegramConfig.botToken,
+        chatId: recipient.chatId,
+      };
       const textResult = await sendTelegram(
         message.telegramChunks,
-        notificationsEnabled
+        notificationsEnabled,
+        target
       );
-      if (event !== "created") return textResult;
+      if (event !== "created" || !recipient.includeInvoice) return textResult;
 
-      // New orders also get the PDF invoice as a Telegram document. The QR is
-      // resolved from current settings so the attached bill is printable at the
-      // door even when the customer chose cash on delivery.
+      // New orders also get the PDF invoice as a Telegram document for the
+      // owner. The QR is resolved from current settings so the attached bill
+      // is printable at the door even when the customer chose cash on delivery.
       try {
         const payment = await getPaymentSettings().catch(
           () => DEFAULT_PAYMENT_SETTINGS
@@ -157,7 +202,8 @@ export async function notifyOrder(
         const documentResult = await sendTelegramDocument(
           { filename: `invoice-${order.orderNumber}.pdf`, data: pdf },
           `🧾 Invoice ${order.orderNumber}`,
-          notificationsEnabled
+          notificationsEnabled,
+          target
         );
         return combine(textResult, documentResult);
       } catch (error) {
@@ -167,10 +213,10 @@ export async function notifyOrder(
         });
         return textResult;
       }
-    })();
+    };
 
-    const [telegramResult, emailResult] = await Promise.all([
-      telegramSend,
+    const [telegramResults, emailResult] = await Promise.all([
+      Promise.all(recipients.map(sendTelegramTo)),
       sendEmailChannel
         ? sendEmail(
             {
@@ -185,17 +231,31 @@ export async function notifyOrder(
     ]);
 
     const entries: NotificationEntry[] = [];
-    if (telegramResult) entries.push(entry("telegram", event, telegramResult));
+    for (let i = 0; i < recipients.length; i++) {
+      const result = telegramResults[i];
+      if (result) entries.push(entry(recipients[i].channel, event, result));
+    }
     if (emailResult) entries.push(entry("email", event, emailResult));
 
+    const attemptedTelegram = telegramResults.filter(
+      (result): result is ChannelResult => result !== null
+    );
     const bothFailed =
-      telegramResult?.status === "failed" && emailResult?.status === "failed";
+      attemptedTelegram.length > 0 &&
+      attemptedTelegram.every((result) => result.status === "failed") &&
+      emailResult?.status === "failed";
 
-    const delivered: ("telegram" | "email")[] = [];
-    if (telegramResult && telegramResult.status !== "failed") {
-      delivered.push("telegram");
+    const delivered: NotificationDeliveryChannel[] = [];
+    for (let i = 0; i < recipients.length; i++) {
+      const result = telegramResults[i];
+      if (result && (result.status === "sent" || result.status === "partial")) {
+        delivered.push(recipients[i].channel);
+      }
     }
-    if (emailResult && emailResult.status !== "failed") {
+    if (
+      emailResult &&
+      (emailResult.status === "sent" || emailResult.status === "partial")
+    ) {
       delivered.push("email");
     }
 
@@ -214,7 +274,8 @@ export async function notifyOrder(
     logger.info("notify.recorded", {
       orderId: String(order._id),
       event,
-      telegram: telegramResult?.status ?? "not-requested",
+      telegramOwner: telegramResults[0]?.status ?? "not-requested",
+      telegramDelivery: telegramResults[1]?.status ?? "not-requested",
       email: emailResult?.status ?? "not-requested",
       bothFailed,
     });

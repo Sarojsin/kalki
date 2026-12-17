@@ -45,6 +45,11 @@ interface PaymentSettings {
 interface NotificationSettings {
   ownerAlertEmail: string;
   telegramEnabled: boolean;
+  ownerTelegramChatId: string;
+  telegramBotToken: string;
+  telegramBotTokenConfigured: boolean;
+  deliveryTelegramEnabled: boolean;
+  deliveryTelegramChatId: string;
   emailEnabled: boolean;
 }
 
@@ -116,7 +121,7 @@ export default function SettingsPage() {
     name: string,
     url: string,
     body: unknown
-  ) {
+  ): Promise<boolean> {
     setSaving(name);
     setMessage("");
     try {
@@ -129,14 +134,18 @@ export default function SettingsPage() {
       setMessage(
         response.ok ? "Saved." : data.error || "Could not save the settings"
       );
+      return response.ok;
     } catch {
       setMessage("Could not save the settings");
+      return false;
     } finally {
       setSaving("");
     }
   }
 
-  async function test(channel: "telegram" | "email") {
+  async function test(
+    channel: "telegram_owner" | "telegram_delivery" | "email"
+  ) {
     setTestResult((current) => ({ ...current, [channel]: "Testing…" }));
     try {
       const response = await fetch("/api/admin/notification-settings/test", {
@@ -638,9 +647,13 @@ export default function SettingsPage() {
 
       {/* Notifications */}
       <section className="rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900">
-          <BellRing className="h-4 w-4 text-emerald-600" /> Owner notifications
+        <h2 className="mb-1 flex items-center gap-2 text-base font-bold text-gray-900">
+          <BellRing className="h-4 w-4 text-emerald-600" /> Order notifications
         </h2>
+        <p className="mb-4 text-xs text-gray-500">
+          Every order event is sent to both Telegram chats. The PDF invoice is
+          attached for the owner only.
+        </p>
 
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-gray-700">
@@ -659,21 +672,149 @@ export default function SettingsPage() {
           />
         </label>
 
-        <div className="mt-3 flex flex-wrap gap-4 text-sm">
-          <label className="flex items-center gap-2">
+        <div className="mt-4 rounded-lg border border-gray-200 p-4">
+          <h3 className="text-sm font-semibold text-gray-900">
+            Telegram bot
+            {notifications.telegramBotTokenConfigured && (
+              <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                Configured
+              </span>
+            )}
+          </h3>
+          <p className="mt-0.5 text-xs text-gray-500">
+            One bot sends to both chats. Each person must open the bot in
+            Telegram and press Start first.
+          </p>
+          <label className="mt-3 block">
+            <span className="mb-1 block text-xs font-medium text-gray-700">
+              Bot token
+            </span>
             <input
-              type="checkbox"
-              checked={notifications.telegramEnabled}
+              type="password"
+              autoComplete="off"
+              value={notifications.telegramBotToken}
+              placeholder={
+                notifications.telegramBotTokenConfigured
+                  ? "Saved — leave blank to keep the current token"
+                  : "123456789:AA..."
+              }
               onChange={(event) =>
                 setNotifications({
                   ...notifications,
-                  telegramEnabled: event.target.checked,
+                  telegramBotToken: event.target.value,
                 })
               }
-              className="accent-emerald-600"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
             />
-            <span className="text-gray-700">Telegram</span>
+            <span className="mt-1 block text-xs text-gray-500">
+              Get it from @BotFather. The saved token is never shown again.
+            </span>
           </label>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h3 className="text-sm font-semibold text-gray-900">
+              Owner Telegram
+            </h3>
+            <label className="mt-3 block">
+              <span className="mb-1 block text-xs font-medium text-gray-700">
+                Chat ID
+              </span>
+              <input
+                type="text"
+                value={notifications.ownerTelegramChatId}
+                placeholder="e.g. 123456789"
+                onChange={(event) =>
+                  setNotifications({
+                    ...notifications,
+                    ownerTelegramChatId: event.target.value,
+                  })
+                }
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={notifications.telegramEnabled}
+                onChange={(event) =>
+                  setNotifications({
+                    ...notifications,
+                    telegramEnabled: event.target.checked,
+                  })
+                }
+                className="accent-emerald-600"
+              />
+              <span className="text-gray-700">Enabled</span>
+            </label>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => test("telegram_owner")}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Send test
+              </button>
+              {testResult.telegram_owner && (
+                <span className="text-xs text-gray-500">
+                  {testResult.telegram_owner}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h3 className="text-sm font-semibold text-gray-900">
+              Delivery Telegram
+            </h3>
+            <label className="mt-3 block">
+              <span className="mb-1 block text-xs font-medium text-gray-700">
+                Chat ID
+              </span>
+              <input
+                type="text"
+                value={notifications.deliveryTelegramChatId}
+                placeholder="e.g. 987654321"
+                onChange={(event) =>
+                  setNotifications({
+                    ...notifications,
+                    deliveryTelegramChatId: event.target.value,
+                  })
+                }
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={notifications.deliveryTelegramEnabled}
+                onChange={(event) =>
+                  setNotifications({
+                    ...notifications,
+                    deliveryTelegramEnabled: event.target.checked,
+                  })
+                }
+                className="accent-emerald-600"
+              />
+              <span className="text-gray-700">Enabled</span>
+            </label>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => test("telegram_delivery")}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Send test
+              </button>
+              {testResult.telegram_delivery && (
+                <span className="text-xs text-gray-500">
+                  {testResult.telegram_delivery}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -688,26 +829,12 @@ export default function SettingsPage() {
             />
             <span className="text-gray-700">Email</span>
           </label>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => test("telegram")}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Send test to Telegram
-          </button>
           <button
             onClick={() => test("email")}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
           >
             Send test email
           </button>
-          {testResult.telegram && (
-            <span className="text-xs text-gray-500">
-              Telegram: {testResult.telegram}
-            </span>
-          )}
           {testResult.email && (
             <span className="text-xs text-gray-500">
               Email: {testResult.email}
@@ -716,13 +843,26 @@ export default function SettingsPage() {
         </div>
 
         <button
-          onClick={() =>
-            save(
+          onClick={async () => {
+            const tokenEntered = notifications.telegramBotToken.trim() !== "";
+            const ok = await save(
               "notifications",
               "/api/admin/notification-settings",
               notifications
-            )
-          }
+            );
+            if (ok) {
+              setNotifications((current) =>
+                current
+                  ? {
+                      ...current,
+                      telegramBotToken: "",
+                      telegramBotTokenConfigured:
+                        current.telegramBotTokenConfigured || tokenEntered,
+                    }
+                  : current
+              );
+            }
+          }}
           disabled={saving !== ""}
           className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
         >

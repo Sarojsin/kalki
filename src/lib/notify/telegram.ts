@@ -5,6 +5,20 @@ const TIMEOUT_MS = 5000;
 const DOCUMENT_TIMEOUT_MS = 15000;
 const RETRY_DELAY_MS = 500;
 
+export interface TelegramTarget {
+  token: string;
+  chatId: string;
+}
+
+function resolveTarget(target?: TelegramTarget): TelegramTarget | null {
+  if (target) {
+    return target.token && target.chatId ? target : null;
+  }
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  return token && chatId ? { token, chatId } : null;
+}
+
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -57,20 +71,24 @@ async function sendChunkWithRetry(
  */
 export async function sendTelegram(
   chunks: string[],
-  enabled: boolean
+  enabled: boolean,
+  target?: TelegramTarget
 ): Promise<ChannelResult> {
   if (!enabled) return skipped("telegram disabled");
 
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return skipped("telegram not configured");
+  const resolved = resolveTarget(target);
+  if (!resolved) return skipped("telegram not configured");
 
   let delivered = 0;
   let attempts = 0;
   let lastError: string | null = null;
 
   for (const chunk of chunks) {
-    const result = await sendChunkWithRetry(token, chatId, chunk);
+    const result = await sendChunkWithRetry(
+      resolved.token,
+      resolved.chatId,
+      chunk
+    );
     attempts = Math.max(attempts, result.attempts);
     if (result.ok) delivered += 1;
     else lastError = result.error;
@@ -93,20 +111,20 @@ export async function sendTelegram(
 export async function sendTelegramDocument(
   file: { filename: string; data: Uint8Array },
   caption: string,
-  enabled: boolean
+  enabled: boolean,
+  target?: TelegramTarget
 ): Promise<ChannelResult> {
   if (!enabled) return skipped("telegram disabled");
 
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return skipped("telegram not configured");
+  const resolved = resolveTarget(target);
+  if (!resolved) return skipped("telegram not configured");
 
   let lastError: string | null = null;
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const form = new FormData();
-      form.append("chat_id", chatId);
+      form.append("chat_id", resolved.chatId);
       if (caption) {
         form.append("caption", caption);
         form.append("parse_mode", "HTML");
@@ -121,7 +139,7 @@ export async function sendTelegramDocument(
       );
 
       const response = await fetch(
-        `https://api.telegram.org/bot${token}/sendDocument`,
+        `https://api.telegram.org/bot${resolved.token}/sendDocument`,
         {
           method: "POST",
           body: form,
