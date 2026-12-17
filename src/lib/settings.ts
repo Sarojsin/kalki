@@ -46,6 +46,8 @@ export function defaultNotificationSettings(): NotificationSettingsInput {
   return {
     ownerAlertEmail: process.env.OWNER_ALERT_EMAIL || "",
     telegramEnabled: true,
+    developerTelegramEnabled: true,
+    developerTelegramChatId: "",
     ownerTelegramChatId: "",
     telegramBotToken: "",
     deliveryTelegramEnabled: true,
@@ -55,9 +57,11 @@ export function defaultNotificationSettings(): NotificationSettingsInput {
 }
 
 /**
- * Resolves the Telegram bot token and chat IDs, falling back to the legacy
- * environment variables so existing deployments keep notifying the owner
- * until the new Settings fields are saved.
+ * Resolves the Telegram bot token and chat IDs.
+ *
+ * Saved Settings win. The legacy `TELEGRAM_BOT_TOKEN` and
+ * `TELEGRAM_CHAT_ID` env vars are fallbacks for the bot token and the
+ * developer chat (the env chat ID was originally the developer's chat).
  */
 export function resolveTelegramConfig(settings: NotificationSettingsInput) {
   return {
@@ -65,12 +69,21 @@ export function resolveTelegramConfig(settings: NotificationSettingsInput) {
       settings.telegramBotToken.trim() ||
       process.env.TELEGRAM_BOT_TOKEN ||
       "",
-    ownerChatId:
-      settings.ownerTelegramChatId.trim() ||
+    developerChatId:
+      settings.developerTelegramChatId.trim() ||
       process.env.TELEGRAM_CHAT_ID ||
       "",
+    ownerChatId: settings.ownerTelegramChatId.trim(),
     deliveryChatId: settings.deliveryTelegramChatId.trim(),
   };
+}
+
+export function telegramTokenSource(
+  settings: NotificationSettingsInput
+): "settings" | "env" | "none" {
+  if (settings.telegramBotToken.trim()) return "settings";
+  if (process.env.TELEGRAM_BOT_TOKEN) return "env";
+  return "none";
 }
 
 async function readSettings<T>(id: SettingsId, fallback: T): Promise<T> {

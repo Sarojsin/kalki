@@ -21,11 +21,13 @@ import { buildInvoicePdf } from "./invoicePdf";
 
 export type NotificationChannel =
   | "telegram"
+  | "telegram:developer"
   | "telegram:owner"
   | "telegram:delivery"
   | "email";
 
 export type NotificationDeliveryChannel =
+  | "telegram:developer"
   | "telegram:owner"
   | "telegram:delivery"
   | "email";
@@ -62,9 +64,12 @@ function toObjectId(id: unknown): ObjectId | null {
   return null;
 }
 
-/** Legacy single-recipient entries were always the owner's Telegram chat. */
+/**
+ * Legacy single-recipient entries went to the env chat ID, which is the
+ * developer chat (the owner chat is configured only in Settings).
+ */
 function channelKey(channel: NotificationEntry["channel"]) {
-  return channel === "telegram" ? "telegram:owner" : channel;
+  return channel === "telegram" ? "telegram:developer" : channel;
 }
 
 function entry(
@@ -129,6 +134,12 @@ export async function notifyOrder(
 
     const recipients = [
       {
+        channel: "telegram:developer" as const,
+        chatId: telegramConfig.developerChatId,
+        enabled: settings.developerTelegramEnabled,
+        includeInvoice: true,
+      },
+      {
         channel: "telegram:owner" as const,
         chatId: telegramConfig.ownerChatId,
         enabled: settings.telegramEnabled,
@@ -178,8 +189,9 @@ export async function notifyOrder(
       if (event !== "created" || !recipient.includeInvoice) return textResult;
 
       // New orders also get the PDF invoice as a Telegram document for the
-      // owner. The QR is resolved from current settings so the attached bill
-      // is printable at the door even when the customer chose cash on delivery.
+      // developer and owner. The QR is resolved from current settings so the
+      // attached bill is printable at the door even when the customer chose
+      // cash on delivery.
       try {
         const payment = await getPaymentSettings().catch(
           () => DEFAULT_PAYMENT_SETTINGS
@@ -274,8 +286,9 @@ export async function notifyOrder(
     logger.info("notify.recorded", {
       orderId: String(order._id),
       event,
-      telegramOwner: telegramResults[0]?.status ?? "not-requested",
-      telegramDelivery: telegramResults[1]?.status ?? "not-requested",
+      telegramDeveloper: telegramResults[0]?.status ?? "not-requested",
+      telegramOwner: telegramResults[1]?.status ?? "not-requested",
+      telegramDelivery: telegramResults[2]?.status ?? "not-requested",
       email: emailResult?.status ?? "not-requested",
       bothFailed,
     });

@@ -6,6 +6,7 @@ import {
   getNotificationSettings,
   resolveTelegramConfig,
   saveNotificationSettings,
+  telegramTokenSource,
 } from "@/lib/settings";
 
 export const GET = withErrorHandling("settings.notifications.get", async () => {
@@ -15,12 +16,15 @@ export const GET = withErrorHandling("settings.notifications.get", async () => {
   const telegram = resolveTelegramConfig(settings);
 
   // Never return the bot token itself. The UI only needs to know whether one
-  // is configured so it can show the "leave blank to keep" hint.
+  // is configured and whether it comes from Settings or the server env.
   return NextResponse.json({
     ...settings,
+    developerTelegramChatId: telegram.developerChatId,
     ownerTelegramChatId: telegram.ownerChatId,
+    deliveryTelegramChatId: telegram.deliveryChatId,
     telegramBotToken: "",
     telegramBotTokenConfigured: Boolean(telegram.botToken),
+    telegramBotTokenSource: telegramTokenSource(settings),
   });
 });
 
@@ -49,6 +53,7 @@ export const PUT = withErrorHandling(
     return NextResponse.json({
       success: true,
       telegramBotTokenConfigured: Boolean(telegram.botToken),
+      telegramBotTokenSource: telegramTokenSource(next),
     });
   }
 );

@@ -9,6 +9,7 @@ import { sendEmail } from "@/lib/notify/email";
 const bodySchema = z.object({
   channel: z.enum([
     "telegram",
+    "telegram_developer",
     "telegram_owner",
     "telegram_delivery",
     "email",
@@ -43,14 +44,25 @@ export const POST = withErrorHandling(
     }
 
     const telegram = resolveTelegramConfig(settings);
-    const isDelivery = parsed.data.channel === "telegram_delivery";
-    const enabled = isDelivery
-      ? settings.deliveryTelegramEnabled
-      : settings.telegramEnabled;
-    const chatId = isDelivery
-      ? telegram.deliveryChatId
-      : telegram.ownerChatId;
-    const label = isDelivery ? "Delivery" : "Owner";
+    const role =
+      parsed.data.channel === "telegram_delivery"
+        ? "delivery"
+        : parsed.data.channel === "telegram_owner"
+          ? "owner"
+          : "developer";
+    const enabled =
+      role === "delivery"
+        ? settings.deliveryTelegramEnabled
+        : role === "owner"
+          ? settings.telegramEnabled
+          : settings.developerTelegramEnabled;
+    const chatId =
+      role === "delivery"
+        ? telegram.deliveryChatId
+        : role === "owner"
+          ? telegram.ownerChatId
+          : telegram.developerChatId;
+    const label = role[0].toUpperCase() + role.slice(1);
 
     const result = await sendTelegram(
       [

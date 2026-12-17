@@ -45,9 +45,12 @@ interface PaymentSettings {
 interface NotificationSettings {
   ownerAlertEmail: string;
   telegramEnabled: boolean;
+  developerTelegramEnabled: boolean;
+  developerTelegramChatId: string;
   ownerTelegramChatId: string;
   telegramBotToken: string;
   telegramBotTokenConfigured: boolean;
+  telegramBotTokenSource: "settings" | "env" | "none";
   deliveryTelegramEnabled: boolean;
   deliveryTelegramChatId: string;
   emailEnabled: boolean;
@@ -144,7 +147,11 @@ export default function SettingsPage() {
   }
 
   async function test(
-    channel: "telegram_owner" | "telegram_delivery" | "email"
+    channel:
+      | "telegram_developer"
+      | "telegram_owner"
+      | "telegram_delivery"
+      | "email"
   ) {
     setTestResult((current) => ({ ...current, [channel]: "Testing…" }));
     try {
@@ -651,17 +658,18 @@ export default function SettingsPage() {
           <BellRing className="h-4 w-4 text-emerald-600" /> Order notifications
         </h2>
         <p className="mb-4 text-xs text-gray-500">
-          Every order event is sent to both Telegram chats. The PDF invoice is
-          attached for the owner only.
+          Every order event is sent to all enabled Telegram chats. The PDF
+          invoice is attached for Developer and Owner only.
         </p>
 
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-gray-700">
-            Alert email (Resend)
+            Alert email (Resend, optional)
           </span>
           <input
             type="email"
             value={notifications.ownerAlertEmail}
+            placeholder="owner@example.com"
             onChange={(event) =>
               setNotifications({
                 ...notifications,
@@ -670,19 +678,32 @@ export default function SettingsPage() {
             }
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
+          <span className="mt-1 block text-xs text-gray-500">
+            Leave empty to disable email alerts.
+          </span>
         </label>
 
         <div className="mt-4 rounded-lg border border-gray-200 p-4">
           <h3 className="text-sm font-semibold text-gray-900">
             Telegram bot
-            {notifications.telegramBotTokenConfigured && (
+            {notifications.telegramBotTokenSource === "settings" && (
               <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-                Configured
+                Saved in Settings
+              </span>
+            )}
+            {notifications.telegramBotTokenSource === "env" && (
+              <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                Using .env token
+              </span>
+            )}
+            {notifications.telegramBotTokenSource === "none" && (
+              <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                Not configured
               </span>
             )}
           </h3>
           <p className="mt-0.5 text-xs text-gray-500">
-            One bot sends to both chats. Each person must open the bot in
+            One bot sends to all three chats. Each person must open the bot in
             Telegram and press Start first.
           </p>
           <label className="mt-3 block">
@@ -694,9 +715,9 @@ export default function SettingsPage() {
               autoComplete="off"
               value={notifications.telegramBotToken}
               placeholder={
-                notifications.telegramBotTokenConfigured
-                  ? "Saved — leave blank to keep the current token"
-                  : "123456789:AA..."
+                notifications.telegramBotTokenSource === "none"
+                  ? "123456789:AA..."
+                  : "Leave blank to keep the current token"
               }
               onChange={(event) =>
                 setNotifications({
@@ -707,12 +728,66 @@ export default function SettingsPage() {
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
             />
             <span className="mt-1 block text-xs text-gray-500">
-              Get it from @BotFather. The saved token is never shown again.
+              {notifications.telegramBotTokenSource === "env"
+                ? "Using the bot token from the server (.env). Leave blank to keep it, or paste a new token to override it here."
+                : notifications.telegramBotTokenSource === "settings"
+                  ? "Using the token saved here. Leave blank to keep it."
+                  : "Create a bot with @BotFather and paste its token here."}
             </span>
           </label>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="rounded-lg border border-gray-200 p-4">
+            <h3 className="text-sm font-semibold text-gray-900">
+              Developer Telegram
+            </h3>
+            <label className="mt-3 block">
+              <span className="mb-1 block text-xs font-medium text-gray-700">
+                Chat ID
+              </span>
+              <input
+                type="text"
+                value={notifications.developerTelegramChatId}
+                placeholder="e.g. 5916007068"
+                onChange={(event) =>
+                  setNotifications({
+                    ...notifications,
+                    developerTelegramChatId: event.target.value,
+                  })
+                }
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={notifications.developerTelegramEnabled}
+                onChange={(event) =>
+                  setNotifications({
+                    ...notifications,
+                    developerTelegramEnabled: event.target.checked,
+                  })
+                }
+                className="accent-emerald-600"
+              />
+              <span className="text-gray-700">Enabled</span>
+            </label>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => test("telegram_developer")}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Send test
+              </button>
+              {testResult.telegram_developer && (
+                <span className="text-xs text-gray-500">
+                  {testResult.telegram_developer}
+                </span>
+              )}
+            </div>
+          </div>
+
           <div className="rounded-lg border border-gray-200 p-4">
             <h3 className="text-sm font-semibold text-gray-900">
               Owner Telegram
@@ -724,7 +799,7 @@ export default function SettingsPage() {
               <input
                 type="text"
                 value={notifications.ownerTelegramChatId}
-                placeholder="e.g. 123456789"
+                placeholder="Owner's chat ID"
                 onChange={(event) =>
                   setNotifications({
                     ...notifications,
@@ -774,7 +849,7 @@ export default function SettingsPage() {
               <input
                 type="text"
                 value={notifications.deliveryTelegramChatId}
-                placeholder="e.g. 987654321"
+                placeholder="Delivery person's chat ID"
                 onChange={(event) =>
                   setNotifications({
                     ...notifications,
@@ -858,6 +933,9 @@ export default function SettingsPage() {
                       telegramBotToken: "",
                       telegramBotTokenConfigured:
                         current.telegramBotTokenConfigured || tokenEntered,
+                      telegramBotTokenSource: tokenEntered
+                        ? "settings"
+                        : current.telegramBotTokenSource,
                     }
                   : current
               );

@@ -57,7 +57,7 @@ interface AdminOrder {
 }
 
 function notificationChannelLabel(channel: string) {
-  if (channel === "telegram") return "Telegram · owner";
+  if (channel === "telegram") return "Telegram · developer";
   if (channel.startsWith("telegram:")) {
     return `Telegram · ${channel.slice("telegram:".length)}`;
   }

@@ -156,8 +156,13 @@ export const paymentSettingsSchema = z.object({
 });
 
 export const notificationSettingsSchema = z.object({
-  ownerAlertEmail: z.email().max(120),
+  ownerAlertEmail: z
+    .union([z.email().max(120), z.literal("")])
+    .optional()
+    .default(""),
   telegramEnabled: z.boolean(),
+  developerTelegramEnabled: z.boolean().optional().default(true),
+  developerTelegramChatId: z.string().trim().max(64).optional().default(""),
   ownerTelegramChatId: z.string().trim().max(64).optional().default(""),
   telegramBotToken: z.string().trim().max(200).optional().default(""),
   deliveryTelegramEnabled: z.boolean().optional().default(true),
