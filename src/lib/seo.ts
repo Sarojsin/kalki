@@ -5,7 +5,7 @@ export const SITE_NAME = "Kalki Store";
 
 /** Public base URL. APP_URL is required in production. */
 export const SITE_URL = (
-  process.env.APP_URL || "https://kalkistore.com.np"
+  process.env.APP_URL || "https://kalkistore.live"
 ).replace(/\/+$/, "");
 
 const OWNER_WHATSAPP = (process.env.OWNER_WHATSAPP || "").replace(/[^0-9]/g, "");
@@ -28,7 +28,7 @@ function formatNepaliPhone(digits: string): string {
 export const SITE_CONTACT = {
   phone: formatNepaliPhone(OWNER_WHATSAPP) || "+977-98XXXXXXXX",
   whatsapp: formatNepaliPhone(OWNER_WHATSAPP) || "+977-98XXXXXXXX",
-  email: process.env.OWNER_EMAIL || "hello@kalkistore.com.np",
+  email: process.env.OWNER_EMAIL || "hello@kalkistore.live",
   addressLine: "Kathmandu, Nepal",
   city: "Kathmandu",
   region: "Bagmati",

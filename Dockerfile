@@ -9,9 +9,15 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# APP_URL is baked into next.config.ts (canonical-host allowlist and redirects),
+# so it must be present during `next build`, not only as a runtime setting.
+ARG APP_URL
+ARG NEXT_PUBLIC_APP_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV STORE_LAT=27.6707981
 ENV STORE_LNG=85.2486751
+ENV APP_URL=$APP_URL
+ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 RUN npm run build
 
 # One-off data seeding (docker-compose `seed` service / manual runs).

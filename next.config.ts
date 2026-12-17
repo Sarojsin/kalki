@@ -58,8 +58,8 @@ const securityHeaders = [
  */
 const canonicalHosts: string[] = (() => {
   const raw =
-    process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://kalkistore.com.np";
-  let hostname = "kalkistore.com.np";
+    process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://kalkistore.live";
+  let hostname = "kalkistore.live";
   try {
     hostname = new URL(raw).hostname.toLowerCase();
   } catch {
@@ -94,6 +94,22 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    const [apex, www] = canonicalHosts;
+    if (!apex || !www) return [];
+
+    // Keep one canonical URL: www goes straight to the apex over HTTPS.
+    // Redirects run before headers/proxy, so admin and shop links share one
+    // origin and the 308 is cached by browsers and search engines.
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: escapeHost(www) }],
+        destination: `https://${apex}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     const base = [...securityHeaders];
     if (isProduction) {
@@ -108,7 +124,7 @@ const nextConfig: NextConfig = {
         // Staging guard: every hostname that is not the canonical domain
         // (Azure's *.azurewebsites.net, Railway's *.up.railway.app, a LAN IP)
         // is a preview. Without this a test deploy or a platform migration is
-        // indexed as duplicate content and competes with kalkistore.com.np.
+        // indexed as duplicate content and competes with kalkistore.live.
         // Keyed on the request host rather than a list of platform names, so a
         // new host can never be forgotten.
         source: "/:path*",

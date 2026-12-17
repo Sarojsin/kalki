@@ -102,7 +102,7 @@ export function saveNotificationSettings(value: NotificationSettingsInput) {
 export const DEFAULT_STORE_PROFILE: StoreProfileInput = {
   shopName: "Kalki Store",
   phone: process.env.STORE_PHONE || "",
-  email: process.env.OWNER_EMAIL || "hello@kalkistore.com.np",
+  email: process.env.OWNER_EMAIL || "hello@kalkistore.live",
   address: process.env.STORE_ADDRESS || "Kathmandu, Nepal",
   panVat: process.env.STORE_PAN_VAT || "",
   whatsapp: process.env.OWNER_WHATSAPP || process.env.NEXT_PUBLIC_OWNER_WHATSAPP || "",

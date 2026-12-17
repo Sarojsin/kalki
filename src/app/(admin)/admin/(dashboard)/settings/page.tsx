@@ -228,7 +228,7 @@ export default function SettingsPage() {
               onChange={(event) =>
                 setProfile({ ...profile, email: event.target.value })
               }
-              placeholder="hello@kalkistore.com.np"
+              placeholder="hello@kalkistore.live"
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
             />
             <span className="mt-1 block text-xs text-gray-500">
