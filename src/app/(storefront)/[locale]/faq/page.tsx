@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import JsonLd from "@/components/seo/JsonLd";
-import { faqJsonLd, pageAlternates } from "@/lib/seo";
+import { faqJsonLd, openGraphFor, pageAlternates, twitterFor } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
@@ -22,10 +22,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "faq" });
+  const title = t("title");
+  const description = t("metaDescription");
   return {
-    title: t("title"),
-    description: t("metaDescription"),
+    title,
+    description,
     alternates: pageAlternates(locale, "/faq"),
+    openGraph: openGraphFor({ title, description, locale, path: "/faq" }),
+    twitter: twitterFor({ title, description }),
   };
 }
 

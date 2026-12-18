@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { pageAlternates } from "@/lib/seo";
+import { openGraphFor, pageAlternates, twitterFor } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
@@ -11,10 +11,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "policies" });
+  const title = t("title");
+  const description = t("metaDescription");
   return {
-    title: t("title"),
-    description: t("metaDescription"),
+    title,
+    description,
     alternates: pageAlternates(locale, "/policies"),
+    openGraph: openGraphFor({ title, description, locale, path: "/policies" }),
+    twitter: twitterFor({ title, description }),
   };
 }
 

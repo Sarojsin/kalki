@@ -3,7 +3,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone, Send } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
 import { getStoreCoords } from "@/lib/config";
-import { localBusinessJsonLd, pageAlternates, SITE_CONTACT } from "@/lib/seo";
+import {
+  localBusinessJsonLd,
+  openGraphFor,
+  pageAlternates,
+  SITE_CONTACT,
+  twitterFor,
+} from "@/lib/seo";
 import { telegramHref, whatsappHref } from "@/lib/chatLinks";
 import {
   DEFAULT_DELIVERY_SETTINGS,
@@ -24,10 +30,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
+  const title = t("title");
+  const description = t("metaDescription");
   return {
-    title: t("title"),
-    description: t("metaDescription"),
+    title,
+    description,
     alternates: pageAlternates(locale, "/contact"),
+    openGraph: openGraphFor({ title, description, locale, path: "/contact" }),
+    twitter: twitterFor({ title, description }),
   };
 }
 

@@ -12,7 +12,9 @@ import {
   breadcrumbJsonLd,
   categorySeo,
   localePath,
+  openGraphFor,
   pageAlternates,
+  twitterFor,
 } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +34,16 @@ export async function generateMetadata({
     title: seo.title,
     description: seo.description,
     alternates: pageAlternates(locale, `/category/${category.slug}`),
-    openGraph: {
-      title: seo.title,
-      description: seo.description,
-      type: "website",
-    },
+    openGraph: openGraphFor({
+      ...seo,
+      locale,
+      path: `/category/${category.slug}`,
+      image: category.imageUrl || undefined,
+    }),
+    twitter: twitterFor({
+      ...seo,
+      image: category.imageUrl || undefined,
+    }),
   };
 }
 

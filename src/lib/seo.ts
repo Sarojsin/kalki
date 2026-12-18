@@ -171,6 +171,64 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** Static 1200x630 preview card used when a link is shared. */
+export const DEFAULT_OG_IMAGE = "/images/brand/og-image.jpg";
+
+const OG_IMAGE = {
+  url: absoluteUrl(DEFAULT_OG_IMAGE),
+  width: 1200,
+  height: 630,
+  alt: "Kalki Store — Fresh Grocery Delivery in Kathmandu",
+};
+
+export interface SocialMetaInput {
+  title: string;
+  description: string;
+  locale: string;
+  /** Path without the locale prefix, e.g. "/about". */
+  path?: string;
+  /** Absolute or site-relative image; falls back to the brand card. */
+  image?: string;
+}
+
+/**
+ * Open Graph tags for a page. Messaging apps (WhatsApp, Messenger, Viber) only
+ * render a rich preview when og:image and og:url are absolute, so every page
+ * repeats these fields instead of relying on the layout defaults.
+ */
+export function openGraphFor({
+  title,
+  description,
+  locale,
+  path = "",
+  image,
+}: SocialMetaInput) {
+  return {
+    title,
+    description,
+    url: absoluteUrl(localePath(locale, path)),
+    siteName: SITE_NAME,
+    locale: locale === "ne" ? "ne_NP" : "en_NP",
+    alternateLocale: locale === "ne" ? ["en_NP"] : ["ne_NP"],
+    type: "website" as const,
+    images: image ? [{ url: absoluteUrl(image), alt: title }] : [OG_IMAGE],
+  };
+}
+
+/** Twitter/X reads its own tags; without them the card collapses to plain text. */
+export function twitterFor({
+  title,
+  description,
+  image,
+}: Pick<SocialMetaInput, "title" | "description" | "image">) {
+  return {
+    card: "summary_large_image" as const,
+    title,
+    description,
+    images: [image ? absoluteUrl(image) : OG_IMAGE.url],
+  };
+}
+
 /** hreflang map for a path, shared by page metadata and the sitemap. */
 export function languageAlternates(path = ""): Record<string, string> {
   const en = path || "/";

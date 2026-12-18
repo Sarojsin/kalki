@@ -6,7 +6,7 @@ import { routing } from "@/i18n/routing";
 import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/header/Header";
 import Footer from "@/components/footer/Footer";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, openGraphFor, twitterFor } from "@/lib/seo";
 import { fontClasses } from "../../fonts";
 import { telegramHref, whatsappHref } from "@/lib/chatLinks";
 import { getStoreProfile } from "@/lib/settings";
@@ -35,12 +35,8 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      locale: isNe ? "ne_NP" : "en_NP",
-      type: "website",
-    },
+    openGraph: openGraphFor({ title, description, locale }),
+    twitter: twitterFor({ title, description }),
   };
 }
 

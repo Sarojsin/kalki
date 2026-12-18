@@ -11,9 +11,11 @@ import { formatRs } from "@/lib/format";
 import {
   breadcrumbJsonLd,
   localePath,
+  openGraphFor,
   pageAlternates,
   productJsonLd,
   productSeo,
+  twitterFor,
 } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -33,12 +35,16 @@ export async function generateMetadata({
     title: seo.title,
     description: seo.description,
     alternates: pageAlternates(locale, `/product/${product.slug}`),
-    openGraph: {
-      title: seo.title,
-      description: seo.description,
-      type: "website",
-      ...(product.imageUrl ? { images: [product.imageUrl] } : {}),
-    },
+    openGraph: openGraphFor({
+      ...seo,
+      locale,
+      path: `/product/${product.slug}`,
+      image: product.imageUrl || undefined,
+    }),
+    twitter: twitterFor({
+      ...seo,
+      image: product.imageUrl || undefined,
+    }),
   };
 }
 

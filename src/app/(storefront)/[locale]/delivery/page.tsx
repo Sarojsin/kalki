@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CreditCard, MapPinned, PackageCheck, QrCode, ShoppingCart, Truck } from "lucide-react";
 import { formatRs } from "@/lib/format";
-import { pageAlternates } from "@/lib/seo";
+import { openGraphFor, pageAlternates, twitterFor } from "@/lib/seo";
 import {
   DEFAULT_DELIVERY_SETTINGS,
   getDeliverySettings,
@@ -18,10 +18,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "delivery" });
+  const title = t("title");
+  const description = t("metaDescription");
   return {
-    title: t("title"),
-    description: t("metaDescription"),
+    title,
+    description,
     alternates: pageAlternates(locale, "/delivery"),
+    openGraph: openGraphFor({ title, description, locale, path: "/delivery" }),
+    twitter: twitterFor({ title, description }),
   };
 }
 

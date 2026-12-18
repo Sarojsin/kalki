@@ -15,7 +15,7 @@ import {
   getLatestProducts,
   getProductsByCategoryPage,
 } from "@/lib/catalog";
-import { homeSeo, localBusinessJsonLd, pageAlternates, websiteJsonLd } from "@/lib/seo";
+import { homeSeo, localBusinessJsonLd, openGraphFor, pageAlternates, twitterFor, websiteJsonLd } from "@/lib/seo";
 import {
   DEFAULT_DELIVERY_SETTINGS,
   DEFAULT_STORE_PROFILE,
@@ -40,6 +40,8 @@ export async function generateMetadata({
     title: seo.title,
     description: seo.description,
     alternates: pageAlternates(locale),
+    openGraph: openGraphFor({ ...seo, locale }),
+    twitter: twitterFor(seo),
   };
 }
 
