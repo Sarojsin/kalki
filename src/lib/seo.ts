@@ -171,14 +171,15 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-/** Static 1200x630 preview card used when a link is shared. */
-export const DEFAULT_OG_IMAGE = "/images/brand/og-image.jpg";
+/** Static 1200x630 baseline JPEG preview card used when a link is shared. */
+export const DEFAULT_OG_IMAGE = "/images/brand/og-preview.jpg";
 
 const OG_IMAGE = {
   url: absoluteUrl(DEFAULT_OG_IMAGE),
+  type: "image/jpeg",
   width: 1200,
   height: 630,
-  alt: "Kalki Store — Fresh Grocery Delivery in Kathmandu",
+  alt: "Kalki Store logo — Fresh Grocery Delivery in Kathmandu",
 };
 
 export interface SocialMetaInput {
