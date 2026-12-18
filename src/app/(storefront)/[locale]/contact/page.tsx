@@ -65,7 +65,8 @@ export default async function ContactPage({
   }
 
   const geo = getStoreCoords();
-  const mapUrl = `https://maps.google.com/?q=${geo.lat},${geo.lng}`;
+  const mapUrl =
+    profile.googleMapsUrl || `https://maps.google.com/?q=${geo.lat},${geo.lng}`;
   const whatsappUrl = whatsappHref(profile.whatsapp || SITE_CONTACT.whatsapp);
   const telegramUrl = telegramHref(profile.telegram);
 
@@ -81,6 +82,9 @@ export default async function ContactPage({
           phone: contactPhone,
           email: contactEmail,
           address: contactAddress,
+          mapsUrl: profile.googleMapsUrl,
+          facebookUrl: profile.facebookUrl,
+          instagramUrl: profile.instagramUrl,
         })}
       />
       <h1 className="text-3xl font-bold text-gray-900">{t("title")}</h1>

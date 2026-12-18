@@ -31,12 +31,23 @@ export async function generateMetadata({
     ? "काठमाडौंमा ताजा किराना घरैमा डेलिभरी। नगद वा QR अनलाइन भुक्तानी।"
     : "Fresh groceries delivered to your door in Kathmandu. COD + QR online payment.";
 
+  // Search Console / Bing ownership verification. Both are optional: when the
+  // env vars are unset the meta tags are simply omitted.
+  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const bingVerification = process.env.BING_SITE_VERIFICATION?.trim();
+
   return {
     metadataBase: new URL(SITE_URL),
     title,
     description,
     openGraph: openGraphFor({ title, description, locale }),
     twitter: twitterFor({ title, description }),
+    verification: {
+      ...(googleVerification ? { google: googleVerification } : {}),
+      ...(bingVerification
+        ? { other: { "msvalidate.01": bingVerification } }
+        : {}),
+    },
   };
 }
 
@@ -60,6 +71,9 @@ export default async function LocaleLayout({
   let phone: string | null = null;
   let email: string | null = null;
   let address: string | null = null;
+  let mapsUrl: string | null = null;
+  let facebookUrl: string | null = null;
+  let instagramUrl: string | null = null;
   try {
     const profile = await getStoreProfile();
     whatsapp = whatsappHref(profile.whatsapp);
@@ -67,6 +81,9 @@ export default async function LocaleLayout({
     phone = profile.phone || null;
     email = profile.email || null;
     address = profile.address || null;
+    mapsUrl = profile.googleMapsUrl || null;
+    facebookUrl = profile.facebookUrl || null;
+    instagramUrl = profile.instagramUrl || null;
   } catch {
     // Footer contact details are optional; skip them if settings cannot be read.
   }
@@ -84,6 +101,9 @@ export default async function LocaleLayout({
               phone={phone}
               email={email}
               address={address}
+              mapsUrl={mapsUrl}
+              facebookUrl={facebookUrl}
+              instagramUrl={instagramUrl}
             />
           </CartProvider>
         </NextIntlClientProvider>

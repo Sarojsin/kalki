@@ -1,10 +1,19 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import {
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  Phone,
+  Send,
+} from "lucide-react";
 import { SITE_CONTACT, SITE_NAME } from "@/lib/seo";
+import { LOCAL_AREAS } from "@/lib/localAreas";
 
 export default function Footer({
   whatsapp,
@@ -12,15 +21,22 @@ export default function Footer({
   phone,
   email,
   address,
+  mapsUrl,
+  facebookUrl,
+  instagramUrl,
 }: {
   whatsapp?: string | null;
   telegram?: string | null;
   phone?: string | null;
   email?: string | null;
   address?: string | null;
+  mapsUrl?: string | null;
+  facebookUrl?: string | null;
+  instagramUrl?: string | null;
 }) {
   const t = useTranslations("footer");
   const chat = useTranslations("chat");
+  const locale = useLocale();
   const year = new Date().getFullYear();
 
   // Admin-editable store profile wins; the constants are only a fallback.
@@ -30,7 +46,7 @@ export default function Footer({
 
   return (
     <footer className="mt-12 border-t border-gray-200 bg-gray-50">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
             <Image
@@ -45,6 +61,37 @@ export default function Footer({
             </span>
           </div>
           <p className="mt-3 max-w-xs text-sm text-gray-500">{t("tagline")}</p>
+          {(facebookUrl || instagramUrl) && (
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-600">
+                {t("followUs")}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                {facebookUrl && (
+                  <a
+                    href={facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-gray-600 hover:text-emerald-700"
+                  >
+                    Facebook
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-gray-600 hover:text-emerald-700"
+                  >
+                    Instagram
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <nav aria-label={t("pages")} className="text-sm">
@@ -80,6 +127,24 @@ export default function Footer({
           </ul>
         </nav>
 
+        <nav aria-label={t("areas")} className="text-sm">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-600">
+            {t("areas")}
+          </p>
+          <ul className="space-y-2 text-gray-600">
+            {LOCAL_AREAS.map((area) => (
+              <li key={area.slug}>
+                <Link
+                  href={`/grocery-delivery/${area.slug}`}
+                  className="hover:text-emerald-700"
+                >
+                  {locale === "ne" ? area.name_ne : area.name_en}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <div className="text-sm text-gray-600">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-600">
             {t("contact")}
@@ -87,7 +152,23 @@ export default function Footer({
           <ul className="space-y-2">
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              {contactAddress}
+              <span>
+                {contactAddress}
+                {mapsUrl && (
+                  <>
+                    {" "}
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800"
+                    >
+                      <Navigation className="h-3.5 w-3.5" />
+                      {t("directions")}
+                    </a>
+                  </>
+                )}
+              </span>
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-emerald-600" />

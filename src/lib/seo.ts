@@ -29,9 +29,11 @@ export const SITE_CONTACT = {
   phone: formatNepaliPhone(OWNER_WHATSAPP) || "+977-98XXXXXXXX",
   whatsapp: formatNepaliPhone(OWNER_WHATSAPP) || "+977-98XXXXXXXX",
   email: process.env.OWNER_EMAIL || "hello@kalkistore.live",
-  addressLine: "Kathmandu, Nepal",
+  addressLine:
+    "Matatirtha-Macchegaun Rd, Machhegaun, Chandragiri, Kathmandu 44600",
   city: "Kathmandu",
   region: "Bagmati",
+  postalCode: "44600",
   country: "NP",
 };
 
@@ -143,16 +145,16 @@ export function categorySeo(category: SeoCategoryInput, locale: string) {
 export function homeSeo(locale: string) {
   return locale === "ne"
     ? {
-        title: "काठमाडौंमा किराना डेलिभरी | Kalki Store",
+        title: "मच्छेगाउँ र कीर्तिपुरमा किराना डेलिभरी | Kalki Store",
         description: truncate(
-          "काठमाडौंमा ताजा किराना, ग्यास, चामल र घरायसी सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।",
+          "मच्छेगाउँ, कीर्तिपुर, छोभर र नजिकैको काठमाडौंमा ताजा किराना, ग्यास, चामल र दैनिक सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।",
           DESCRIPTION_MAX
         ),
       }
     : {
-        title: "Online Grocery Delivery in Kathmandu | Kalki Store",
+        title: "Grocery Delivery in Machhegaun & Kirtipur | Kalki Store",
         description: truncate(
-          "Fresh groceries, LPG gas, rice and household essentials delivered in Kathmandu. Cash on delivery or QR payment - Kalki Store.",
+          "Fresh groceries, LPG gas, rice and daily essentials delivered in Machhegaun, Kirtipur, Chobhar and nearby Kathmandu. Cash or QR payment.",
           DESCRIPTION_MAX
         ),
       };
@@ -263,7 +265,13 @@ export interface StoreContactOverride {
   phone?: string;
   email?: string;
   address?: string;
+  mapsUrl?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
 }
+
+/** Neighbourhoods the shop delivers to, used by LocalBusiness structured data. */
+const AREA_SERVED = ["Machhegaun", "Kirtipur", "Chobhar", "Chandragiri"];
 
 /**
  * Schema.org expects an international phone number. The admin profile stores
@@ -296,22 +304,35 @@ export function localBusinessJsonLd(
         }))
     : undefined;
 
+  const sameAs = [contact?.facebookUrl, contact?.instagramUrl].filter(
+    (value): value is string => Boolean(value)
+  );
+
   return {
     "@context": "https://schema.org",
     "@type": "GroceryStore",
+    "@id": `${SITE_URL}/#store`,
     name: SITE_NAME,
     url: SITE_URL,
+    logo: absoluteUrl("/images/brand/logo.jpeg"),
+    image: absoluteUrl("/images/brand/banner.jpeg"),
     telephone: normalizePhone(phone),
     email: email,
     priceRange: "Rs",
     currenciesAccepted: "NPR",
     paymentAccepted: "Cash, QR code",
-    areaServed: { "@type": "City", name: "Kathmandu" },
+    areaServed: [
+      { "@type": "City", name: "Kathmandu" },
+      ...AREA_SERVED.map((name) => ({ "@type": "Place", name })),
+    ],
+    hasMap: contact?.mapsUrl || undefined,
+    sameAs: sameAs.length > 0 ? sameAs : undefined,
     address: {
       "@type": "PostalAddress",
       streetAddress: streetAddress,
       addressLocality: SITE_CONTACT.city,
       addressRegion: SITE_CONTACT.region,
+      postalCode: SITE_CONTACT.postalCode,
       addressCountry: SITE_CONTACT.country,
     },
     geo: {

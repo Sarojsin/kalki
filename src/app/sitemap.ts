@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getActiveCategories, getLatestProducts } from "@/lib/catalog";
 import { LOCALES, languageAlternates, localePath, SITE_URL } from "@/lib/seo";
+import { LOCAL_AREAS } from "@/lib/localAreas";
 
 // Rendered per request on purpose. Prerendering at build time would run the
 // catalogue queries inside the Docker builder, where there is no database, and
@@ -49,6 +50,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   return [
     ...STATIC_PATHS.flatMap((path) => entriesFor(path, now)),
+    ...LOCAL_AREAS.flatMap((area) =>
+      entriesFor(`/grocery-delivery/${area.slug}`, now)
+    ),
     ...categories.flatMap((category) =>
       entriesFor(`/category/${category.slug}`, now)
     ),

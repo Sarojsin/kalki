@@ -85,7 +85,9 @@ describe("categorySeo", () => {
 
 describe("homeSeo", () => {
   it("leads with the local intent", () => {
-    expect(homeSeo("en").title).toContain("Online Grocery Delivery in Kathmandu");
+    expect(homeSeo("en").title).toContain("Machhegaun");
+    expect(homeSeo("en").title.length).toBeLessThanOrEqual(60);
+    expect(homeSeo("ne").title).toContain("मच्छेगाउँ");
   });
 });
 

@@ -59,7 +59,7 @@
   },
   "home": {
     "heroTitle": "Fresh groceries delivered to your door",
-    "heroSubtitle": "Quality products at fair prices, delivered across Kathmandu.",
+    "heroSubtitle": "Quality products at fair prices, delivered across Machhegaun, Kirtipur, Chobhar and Kathmandu.",
     "shopNow": "Shop now",
     "featuredProducts": "Featured products",
     "promotions": "Offers",
@@ -203,14 +203,17 @@
     "submit": "Search"
   },
   "footer": {
-    "tagline": "Your neighborhood departmental store in Kathmandu, delivering daily essentials to your door.",
+    "tagline": "Your neighbourhood departmental store in Machhegaun, delivering daily essentials across Kathmandu.",
     "pages": "Pages",
     "about": "About us",
     "delivery": "Delivery",
     "faq": "FAQ",
     "contact": "Contact",
     "policies": "Policies",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "areas": "Delivery areas",
+    "directions": "Get directions",
+    "followUs": "Follow us"
   },
   "about": {
     "title": "About us",
@@ -375,5 +378,22 @@
     "generic": "Something went wrong. Please try again.",
     "network": "Network error. Check your connection.",
     "unauthorized": "You are not signed in."
+  },
+  "local": {
+    "areasTitle": "Delivery areas",
+    "areasIntro": "We deliver from our shop at Machhegaun Peepalbot to homes across these neighbourhoods:",
+    "areasLink": "Grocery delivery in {area}",
+    "feesTitle": "Delivery fees",
+    "feesNote": "The fee depends on the distance from our Machhegaun shop to your delivery pin. You see the exact amount at checkout before placing the order.",
+    "freeDelivery": "Free delivery within {radius} km, and on orders above {amount}.",
+    "landmarksTitle": "Places we cover around {area}",
+    "faqTitle": "Delivery questions for {area}",
+    "shopTitle": "Visit or contact the shop",
+    "orderOnline": "Order online",
+    "seeDeliveryInfo": "Delivery information",
+    "directions": "Get directions",
+    "otherAreas": "Other delivery areas",
+    "home": "Home",
+    "breadcrumb": "Grocery delivery"
   }
 }

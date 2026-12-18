@@ -8,6 +8,7 @@ import ProductCard from "@/components/product/ProductCard";
 import ProductRail from "@/components/product/ProductRail";
 import JsonLd from "@/components/seo/JsonLd";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
+import { LOCAL_AREAS } from "@/lib/localAreas";
 import {
   getActiveCategories,
   getActivePromotions,
@@ -53,7 +54,7 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [t, common, promotions, categories, featured, faqT] =
+  const [t, common, promotions, categories, featured, faqT, localT] =
     await Promise.all([
       getTranslations("home"),
       getTranslations("common"),
@@ -61,6 +62,7 @@ export default async function HomePage({
       getActiveCategories(),
       getFeaturedProducts(8),
       getTranslations("faq"),
+      getTranslations("local"),
     ]);
 
   // The answers stay in the HTML even though the section is collapsed, so they
@@ -103,6 +105,9 @@ export default async function HomePage({
           phone: profile.phone,
           email: profile.email,
           address: profile.address,
+          mapsUrl: profile.googleMapsUrl,
+          facebookUrl: profile.facebookUrl,
+          instagramUrl: profile.instagramUrl,
         })}
       />
 
@@ -250,6 +255,27 @@ export default async function HomePage({
               total={rail.total}
             />
           ))}
+
+        {/* Local delivery areas */}
+        <section>
+          <h2 className="mb-2 text-lg font-bold text-gray-900">
+            {localT("areasTitle")}
+          </h2>
+          <p className="mb-4 text-sm text-gray-600">{localT("areasIntro")}</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {LOCAL_AREAS.map((area) => (
+              <Link
+                key={area.slug}
+                href={`/grocery-delivery/${area.slug}`}
+                className="rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+              >
+                {localT("areasLink", {
+                  area: locale === "ne" ? area.name_ne : area.name_en,
+                })}
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <FaqSection title={faqT("title")} items={faqItems} />
       </div>

@@ -12,6 +12,9 @@ const profile: StoreProfileInput = {
   panVat: "123456789",
   whatsapp: "9800000000",
   telegram: "@kalki_store",
+  googleMapsUrl: "",
+  facebookUrl: "",
+  instagramUrl: "",
 };
 
 function makeOrder(overrides: Partial<MessageOrder> = {}): MessageOrder {

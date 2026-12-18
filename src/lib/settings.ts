@@ -143,6 +143,9 @@ export const DEFAULT_STORE_PROFILE: StoreProfileInput = {
   panVat: process.env.STORE_PAN_VAT || "",
   whatsapp: process.env.OWNER_WHATSAPP || process.env.NEXT_PUBLIC_OWNER_WHATSAPP || "",
   telegram: process.env.OWNER_TELEGRAM || "",
+  googleMapsUrl: process.env.STORE_GOOGLE_MAPS_URL || "",
+  facebookUrl: process.env.STORE_FACEBOOK_URL || "",
+  instagramUrl: process.env.STORE_INSTAGRAM_URL || "",
 };
 
 export function getStoreProfile() {
