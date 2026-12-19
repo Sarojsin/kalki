@@ -21,6 +21,7 @@ import {
   DEFAULT_DELIVERY_SETTINGS,
   DEFAULT_STORE_PROFILE,
   getDeliverySettings,
+  getStoreCoords,
   getStoreProfile,
 } from "@/lib/settings";
 import type {
@@ -109,7 +110,7 @@ export default async function LocalAreaPage({
           mapsUrl: profile.googleMapsUrl,
           facebookUrl: profile.facebookUrl,
           instagramUrl: profile.instagramUrl,
-        })}
+        }, await getStoreCoords())}
       />
       <JsonLd
         data={breadcrumbJsonLd([

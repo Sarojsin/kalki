@@ -1,4 +1,5 @@
 import { getCollection } from "./db";
+import { getEnvStoreCoords, resolveStoreCoords } from "./config";
 import type {
   DeliverySettingsInput,
   NotificationSettingsInput,
@@ -33,6 +34,10 @@ export const DEFAULT_DELIVERY_SETTINGS: DeliverySettingsInput = {
     { upToKm: 8, fee: 100 },
   ],
   freeDeliveryAbove: 1500,
+  // Null = use the deployment's STORE_LAT / STORE_LNG until the owner saves
+  // coordinates in Settings.
+  storeLat: null,
+  storeLng: null,
   manuallyClosed: false,
   storeHours: defaultStoreHours(),
 };
@@ -110,6 +115,23 @@ export function getDeliverySettings() {
     "delivery",
     DEFAULT_DELIVERY_SETTINGS
   );
+}
+
+/**
+ * The shop's coordinates - the centre of the delivery radius.
+ *
+ * This is THE function every distance calculation goes through, so the
+ * checker, cart, checkout, order validation and SEO can never disagree:
+ * Settings wins, then the deployment env vars, then a fallback (see
+ * `resolveStoreCoords`).
+ */
+export async function getStoreCoords(): Promise<{ lat: number; lng: number }> {
+  try {
+    const delivery = await getDeliverySettings();
+    return resolveStoreCoords(delivery.storeLat, delivery.storeLng);
+  } catch {
+    return getEnvStoreCoords();
+  }
 }
 
 /**

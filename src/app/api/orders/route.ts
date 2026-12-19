@@ -1,8 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { getCollection } from "@/lib/db";
 import { calculateDelivery } from "@/lib/distance";
-import { getStoreCoords } from "@/lib/config";
-import { getDeliverySettings, getPaymentSettings } from "@/lib/settings";
+import { getDeliverySettings, getPaymentSettings, getStoreCoords } from "@/lib/settings";
 import { isStoreOpen } from "@/lib/storeHours";
 import { nextOrderNumber } from "@/lib/orderNumber";
 import { generateOrderToken } from "@/lib/orderToken";
@@ -79,7 +78,7 @@ export const POST = withErrorHandling("orders.create", async (request: Request) 
     return jsonError(400, priced.error, priced.code);
   }
 
-  const { lat: storeLat, lng: storeLng } = getStoreCoords();
+  const { lat: storeLat, lng: storeLng } = await getStoreCoords();
   const delivery = calculateDelivery(
     input.location.lat,
     input.location.lng,

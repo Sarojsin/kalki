@@ -1,4 +1,4 @@
-import { getStoreCoords } from "./config";
+import { getEnvStoreCoords, type StoreCoords } from "./config";
 import type { StoreHours } from "./storeHours";
 
 export const SITE_NAME = "Kalki Store";
@@ -315,9 +315,9 @@ function normalizePhone(phone: string): string {
 
 export function localBusinessJsonLd(
   storeHours?: StoreHours,
-  contact?: StoreContactOverride
+  contact?: StoreContactOverride,
+  geo: StoreCoords = getEnvStoreCoords()
 ) {
-  const geo = getStoreCoords();
   const phone = contact?.phone || SITE_CONTACT.phone;
   const email = contact?.email || SITE_CONTACT.email;
   const streetAddress = contact?.address || SITE_CONTACT.addressLine;

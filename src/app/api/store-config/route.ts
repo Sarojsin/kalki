@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getStoreCoords } from "@/lib/config";
-import { getDeliverySettings, getPaymentSettings } from "@/lib/settings";
+import { getDeliverySettings, getPaymentSettings, getStoreCoords } from "@/lib/settings";
 import { isStoreOpen } from "@/lib/storeHours";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +14,9 @@ export async function GET() {
   const storeOpen = isStoreOpen(delivery);
 
   return NextResponse.json({
-    store: getStoreCoords(),
+    // The same resolver the server uses to validate orders, so the client and
+    // the server always measure from the same centre.
+    store: await getStoreCoords(),
     delivery: {
       maxRadiusKm: delivery.maxRadiusKm,
       tiers: [...delivery.tiers].sort((a, b) => a.upToKm - b.upToKm),

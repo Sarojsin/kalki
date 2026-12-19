@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isLpgProduct } from "@/lib/lpg";
 import { FAQ_KEYS } from "@/lib/faqKeys";
+import { resolveStoreCoords } from "@/lib/config";
+import { deliverySettingsSchema } from "@/lib/validation";
 import en from "../messages/en.json";
 import ne from "../messages/ne.json";
 
@@ -27,6 +29,62 @@ describe("isLpgProduct", () => {
 
   it("matches the Nepali word for gas", () => {
     expect(isLpgProduct({ name_ne: "नेपाली ग्यास" })).toBe(true);
+  });
+});
+
+describe("store coordinates", () => {
+  const env = { lat: 27.6707981, lng: 85.2486751 };
+
+  it("prefers coordinates saved in Settings over the deployment default", () => {
+    expect(resolveStoreCoords(27.7, 85.3, env)).toEqual({ lat: 27.7, lng: 85.3 });
+  });
+
+  it("falls back to the deployment default when nothing is saved", () => {
+    expect(resolveStoreCoords(null, null, env)).toEqual(env);
+    expect(resolveStoreCoords(undefined, undefined, env)).toEqual(env);
+  });
+
+  it("never accepts half a pair or an impossible coordinate", () => {
+    expect(resolveStoreCoords(27.7, null, env)).toEqual(env);
+    expect(resolveStoreCoords(null, 85.3, env)).toEqual(env);
+    expect(resolveStoreCoords(91, 85.3, env)).toEqual(env);
+    expect(resolveStoreCoords(27.7, 181, env)).toEqual(env);
+    expect(resolveStoreCoords(NaN, 85.3, env)).toEqual(env);
+  });
+
+  it("keeps the origin (0, 0) as a valid saved location", () => {
+    // 0,0 is unusual but valid; unlike the env fallback it must not be
+    // mistaken for "unset".
+    expect(resolveStoreCoords(0, 0, env)).toEqual({ lat: 0, lng: 0 });
+  });
+
+  it("rejects a half-saved pair when the owner submits settings", () => {
+    const base = {
+      maxRadiusKm: 8,
+      tiers: [{ upToKm: 8, fee: 100 }],
+      freeDeliveryAbove: null,
+      storeHours: {
+        timezone: "Asia/Kathmandu" as const,
+        days: Object.fromEntries(
+          ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((day) => [
+            day,
+            { open: "07:00", close: "21:00", closed: false },
+          ])
+        ),
+      },
+    };
+    expect(
+      deliverySettingsSchema.safeParse({ ...base, storeLat: 27.7, storeLng: 85.3 })
+        .success
+    ).toBe(true);
+    expect(
+      deliverySettingsSchema.safeParse({ ...base, storeLat: 27.7, storeLng: null })
+        .success
+    ).toBe(false);
+    expect(
+      deliverySettingsSchema.safeParse({ ...base, storeLat: null, storeLng: null })
+        .success
+    ).toBe(true);
   });
 });
 

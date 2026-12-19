@@ -24,6 +24,8 @@ interface DeliverySettings {
   maxRadiusKm: number;
   tiers: { upToKm: number; fee: number }[];
   freeDeliveryAbove: number | null;
+  storeLat: number | null;
+  storeLng: number | null;
   manuallyClosed: boolean;
   storeHours: { timezone: string; days: Record<Day, DayHours> };
 }
@@ -105,14 +107,26 @@ export default function SettingsPage() {
       paymentResponse,
       notificationsResponse,
       profileResponse,
+      configResponse,
     ] = await Promise.all([
       fetch("/api/delivery-settings"),
       fetch("/api/payment-settings"),
       fetch("/api/admin/notification-settings"),
       fetch("/api/admin/store-profile"),
+      fetch("/api/store-config"),
     ]);
 
-    if (deliveryResponse.ok) setDelivery(await deliveryResponse.json());
+    if (deliveryResponse.ok) {
+      const loaded = await deliveryResponse.json();
+      // No saved coordinates yet: show the ones actually in use (the server
+      // default), so the field never looks empty while a location is live.
+      if (loaded.storeLat == null && configResponse.ok) {
+        const config = await configResponse.json();
+        loaded.storeLat = config.store.lat;
+        loaded.storeLng = config.store.lng;
+      }
+      setDelivery(loaded);
+    }
     if (paymentResponse.ok) setPayment(await paymentResponse.json());
     if (notificationsResponse.ok)
       setNotifications(await notificationsResponse.json());
@@ -481,6 +495,74 @@ export default function SettingsPage() {
         <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900">
           <MapPin className="h-4 w-4 text-emerald-600" /> Delivery pricing
         </h2>
+
+        {/* Store location: the single centre every distance is measured from. */}
+        <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-gray-700">
+              Store location (centre of the delivery radius)
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setDelivery({ ...delivery, storeLat: null, storeLng: null })
+              }
+              className="text-xs font-medium text-gray-500 underline underline-offset-2 hover:text-red-600"
+            >
+              Clear to server default
+            </button>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-gray-500">
+            This is the point used for every distance and fee calculation - the
+            checker, the cart, checkout and order validation. Saved values here
+            override the server default (STORE_LAT / STORE_LNG); clear both
+            fields to go back to it.
+          </p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-gray-700">
+                Latitude
+              </span>
+              <input
+                type="number"
+                step="any"
+                value={delivery.storeLat ?? ""}
+                onChange={(event) =>
+                  setDelivery({
+                    ...delivery,
+                    storeLat: event.target.value
+                      ? Number(event.target.value)
+                      : null,
+                  })
+                }
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-gray-700">
+                Longitude
+              </span>
+              <input
+                type="number"
+                step="any"
+                value={delivery.storeLng ?? ""}
+                onChange={(event) =>
+                  setDelivery({
+                    ...delivery,
+                    storeLng: event.target.value
+                      ? Number(event.target.value)
+                      : null,
+                  })
+                }
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              />
+            </label>
+          </div>
+          <p className="mt-1 text-xs text-gray-500">
+            Tip: right-click your shop on Google Maps and copy the two numbers
+            (latitude first).
+          </p>
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">

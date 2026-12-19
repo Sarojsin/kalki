@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone, Send } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
-import { getStoreCoords } from "@/lib/config";
+import { getStoreCoords } from "@/lib/settings";
 import {
   localBusinessJsonLd,
   openGraphFor,
@@ -64,7 +64,7 @@ export default async function ContactPage({
     // Fall back to defaults when the database is unreachable.
   }
 
-  const geo = getStoreCoords();
+  const geo = await getStoreCoords();
   const mapUrl =
     profile.googleMapsUrl || `https://maps.google.com/?q=${geo.lat},${geo.lng}`;
   const whatsappUrl = whatsappHref(profile.whatsapp || SITE_CONTACT.whatsapp);
@@ -85,7 +85,7 @@ export default async function ContactPage({
           mapsUrl: profile.googleMapsUrl,
           facebookUrl: profile.facebookUrl,
           instagramUrl: profile.instagramUrl,
-        })}
+        }, geo)}
       />
       <h1 className="text-3xl font-bold text-gray-900">{t("title")}</h1>
       <p className="mt-2 text-sm text-gray-600">{t("intro")}</p>

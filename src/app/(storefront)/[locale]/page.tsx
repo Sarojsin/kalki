@@ -24,6 +24,7 @@ import {
   DEFAULT_STORE_PROFILE,
   getDeliverySettings,
   getRadiusKm,
+  getStoreCoords,
   getStoreProfile,
 } from "@/lib/settings";
 import type {
@@ -115,7 +116,7 @@ export default async function HomePage({
           mapsUrl: profile.googleMapsUrl,
           facebookUrl: profile.facebookUrl,
           instagramUrl: profile.instagramUrl,
-        })}
+        }, await getStoreCoords())}
       />
 
       {/* Hero */}

@@ -112,6 +112,10 @@ export const deliverySettingsSchema = z
     maxRadiusKm: z.number().min(0.5).max(100),
     tiers: z.array(deliveryTierSchema).min(1).max(12),
     freeDeliveryAbove: z.number().int().min(0).max(1_000_000).nullable(),
+    // Centre of the delivery radius. Null means "use the deployment's
+    // STORE_LAT/STORE_LNG", so an existing database keeps working.
+    storeLat: z.number().min(-90).max(90).nullable().optional().default(null),
+    storeLng: z.number().min(-180).max(180).nullable().optional().default(null),
     manuallyClosed: z.boolean().optional().default(false),
     storeHours: z.object({
       timezone: z.literal("Asia/Kathmandu"),
@@ -135,6 +139,17 @@ export const deliverySettingsSchema = z
     {
       message: "The last delivery tier must cover the maximum radius",
       path: ["tiers"],
+    }
+  )
+  .refine(
+    // Half a coordinate pair would be silently ignored by the resolver, so
+    // reject it instead: set both fields or clear both.
+    (value) =>
+      (value.storeLat === null || value.storeLat === undefined) ===
+      (value.storeLng === null || value.storeLng === undefined),
+    {
+      message: "Set both latitude and longitude, or clear both",
+      path: ["storeLat"],
     }
   );
 
