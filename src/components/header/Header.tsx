@@ -38,7 +38,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white pt-[var(--safe-top)]">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
+      <div className="mx-auto flex max-w-[1188px] items-center justify-between gap-3 px-4 py-2 sm:px-8 md:px-12">
         <Link href="/" className="flex min-h-11 min-w-0 shrink items-center gap-2">
           <Image
             src="/images/brand/logo.jpeg"
@@ -55,13 +55,13 @@ export default function Header() {
         <nav className="hidden items-center gap-1 md:flex">
           <Link
             href="/"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
           >
             {t("home")}
           </Link>
           <Link
             href="/search"
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
           >
             <Search className="h-4 w-4" />
             {t("shop")}

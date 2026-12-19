@@ -23,8 +23,8 @@ export default function LanguageSwitcher() {
       onClick={switchLanguage}
       aria-label={t("languageToggle")}
       title={t("languageToggle")}
-      // 44px tall on touch; the visual pill stays compact on wide screens.
-      className="flex h-11 items-center gap-1.5 rounded-full bg-gray-100 px-3 text-xs font-medium text-gray-700 hover:bg-gray-200 sm:h-9"
+      // 44px tall at every breakpoint: the minimum comfortable tap target.
+      className="flex h-11 items-center gap-1.5 rounded-full bg-gray-100 px-3 text-xs font-medium text-gray-700 hover:bg-gray-200"
     >
       <Globe className="h-4 w-4 shrink-0" />
       <span className="whitespace-nowrap">{locale === "en" ? "नेपाली" : "English"}</span>

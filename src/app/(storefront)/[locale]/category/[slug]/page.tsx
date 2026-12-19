@@ -68,7 +68,7 @@ export default async function CategoryPage({
     locale === "ne" && category.name_ne ? category.name_ne : category.name_en;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-[1188px] px-4 py-8 sm:px-8 md:px-12">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Kalki Store", path: localePath(locale) },

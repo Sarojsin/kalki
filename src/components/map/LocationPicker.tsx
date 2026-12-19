@@ -214,7 +214,7 @@ export default function LocationPicker({
         <button
           type="button"
           onClick={() => setInteractive(false)}
-          className="min-h-10 text-xs font-medium text-emerald-700 hover:text-emerald-800"
+          className="min-h-11 text-xs font-medium text-emerald-700 hover:text-emerald-800"
         >
           {t("lockMap")}
         </button>

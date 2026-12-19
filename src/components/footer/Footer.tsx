@@ -46,7 +46,7 @@ export default function Footer({
 
   return (
     <footer className="mt-12 border-t border-gray-200 bg-gray-50">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-[1188px] gap-8 px-4 py-10 sm:px-8 md:grid-cols-2 md:px-12 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
             <Image

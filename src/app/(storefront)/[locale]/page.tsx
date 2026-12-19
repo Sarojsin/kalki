@@ -114,46 +114,58 @@ export default async function HomePage({
       />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-emerald-700 text-white">
-        {/* The artwork carries its own slogan and product tiles, which clash
-            with our headline once `object-cover` magnifies it on a narrow
-            phone. Phones get a clean brand gradient instead; only wider
-            screens show the banner. A CSS background (rather than <img>) means
-            phones never download the file at all - `display:none` on an <img>
-            still fetches it when it is marked priority. */}
+      <section className="relative overflow-hidden bg-emerald-900 text-white">
+        {/* Wide screens: the banner sits behind the copy as a dimmed backdrop.
+            Phones get the same artwork as a clean full-width strip above the
+            copy (below) so the slogan and logo are never covered or cropped. */}
         <div
           aria-hidden="true"
           className="absolute inset-0 hidden bg-[url('/images/brand/banner.webp')] bg-cover bg-center sm:block"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-900 sm:bg-emerald-950/60" />
-        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-          <h1 className="max-w-2xl text-3xl font-bold leading-tight sm:text-4xl">
-            {t("heroTitle")}
-          </h1>
-          <p className="mt-3 max-w-xl text-sm text-emerald-50 sm:text-base">
-            {t("heroSubtitle")}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/search"
-              className="flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
-            >
-              <Search className="h-4 w-4" />
-              {t("shopNow")}
-            </Link>
-            {categories.length > 0 && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 hidden bg-emerald-950/50 sm:block"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/brand/banner.webp"
+          alt=""
+          width={1200}
+          height={514}
+          className="block h-auto w-full sm:hidden"
+        />
+        <div className="relative mx-auto w-full max-w-[1188px] bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-900 px-4 py-3 sm:flex sm:min-h-[290px] sm:items-center sm:bg-none sm:px-8 sm:py-0 md:px-12">
+          <div className="w-full">
+            <h1 className="max-w-2xl text-2xl font-bold leading-tight sm:text-4xl">
+              {t("heroTitle")}
+            </h1>
+            <p className="mt-2 max-w-xl text-base leading-snug text-emerald-50 sm:mt-3 sm:text-lg sm:leading-normal">
+              {t("heroSubtitle")}
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:flex sm:flex-wrap">
               <Link
-                href="#categories"
-                className="flex min-h-11 items-center gap-2 rounded-lg border border-white/40 px-5 text-sm font-semibold text-white hover:bg-white/10"
+                href="/search"
+                className={`flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 sm:flex-none sm:px-5 ${
+                  categories.length === 0 ? "col-span-2" : ""
+                }`}
               >
-                {t("browseCategories")}
+                <Search className="h-4 w-4 shrink-0" />
+                {t("shopNow")}
               </Link>
-            )}
+              {categories.length > 0 && (
+                <Link
+                  href="#categories"
+                  className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/40 px-3 text-sm font-semibold text-white hover:bg-white/10 sm:flex-none sm:px-5"
+                >
+                  {t("browseCategories")}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-[1188px] space-y-10 px-4 py-8 sm:px-8 md:px-12">
         {/* Promotions */}
         {promotions.length > 0 && (
           <section>
@@ -223,7 +235,7 @@ export default async function HomePage({
             </h2>
             <Link
               href="/search"
-              className="-my-2 inline-flex min-h-10 items-center gap-1 py-2 text-sm font-medium text-emerald-700 hover:text-emerald-800"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-700 hover:text-emerald-800"
             >
               {common("viewAll")}
               <ArrowRight className="h-4 w-4" />

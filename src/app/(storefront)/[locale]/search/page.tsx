@@ -51,7 +51,7 @@ export default async function SearchPage({
       : [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-[1188px] px-4 py-8 sm:px-8 md:px-12">
       <h1 className="mb-4 text-2xl font-bold text-gray-900">{t("title")}</h1>
 
       <div className="mb-6 max-w-2xl">
