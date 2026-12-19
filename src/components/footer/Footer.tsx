@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -72,7 +72,7 @@ export default function Footer({
                     href={facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1 text-gray-600 hover:text-emerald-700"
+                    className="inline-flex min-h-11 items-center gap-1 text-gray-600 hover:text-emerald-700"
                   >
                     Facebook
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -83,7 +83,7 @@ export default function Footer({
                     href={instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1 text-gray-600 hover:text-emerald-700"
+                    className="inline-flex min-h-11 items-center gap-1 text-gray-600 hover:text-emerald-700"
                   >
                     Instagram
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -100,12 +100,12 @@ export default function Footer({
           </p>
           <ul className="space-y-1 text-gray-600">
             <li>
-              <Link href="/about" className="inline-flex min-h-10 items-center hover:text-emerald-700">
+              <Link href="/about" className="inline-flex min-h-11 items-center hover:text-emerald-700">
                 {t("about")}
               </Link>
             </li>
             <li>
-              <Link href="/delivery" className="inline-flex min-h-10 items-center hover:text-emerald-700">
+              <Link href="/delivery" className="inline-flex min-h-11 items-center hover:text-emerald-700">
                 {t("delivery")}
               </Link>
             </li>
@@ -115,18 +115,18 @@ export default function Footer({
                   left after the rest of the footer was fixed. */}
               <Link
                 href="/faq"
-                className="inline-flex min-h-10 min-w-10 items-center hover:text-emerald-700"
+                className="inline-flex min-h-11 min-w-11 items-center hover:text-emerald-700"
               >
                 {t("faq")}
               </Link>
             </li>
             <li>
-              <Link href="/contact" className="inline-flex min-h-10 items-center hover:text-emerald-700">
+              <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-emerald-700">
                 {t("contact")}
               </Link>
             </li>
             <li>
-              <Link href="/policies" className="inline-flex min-h-10 items-center hover:text-emerald-700">
+              <Link href="/policies" className="inline-flex min-h-11 items-center hover:text-emerald-700">
                 {t("policies")}
               </Link>
             </li>
@@ -142,7 +142,7 @@ export default function Footer({
               <li key={area.slug}>
                 <Link
                   href={`/grocery-delivery/${area.slug}`}
-                  className="inline-flex min-h-10 items-center hover:text-emerald-700"
+                  className="inline-flex min-h-11 items-center hover:text-emerald-700"
                 >
                   {locale === "ne" ? area.name_ne : area.name_en}
                 </Link>
@@ -167,7 +167,7 @@ export default function Footer({
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800"
+                      className="inline-flex min-h-11 items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800"
                     >
                       <Navigation className="h-3.5 w-3.5" />
                       {t("directions")}
@@ -184,7 +184,7 @@ export default function Footer({
               <Mail className="h-4 w-4 shrink-0 text-emerald-600" />
               <a
                 href={`mailto:${contactEmail}`}
-                className="inline-flex min-h-10 items-center break-all hover:text-emerald-700"
+                className="inline-flex min-h-11 items-center break-all hover:text-emerald-700"
               >
                 {contactEmail}
               </a>
@@ -196,7 +196,7 @@ export default function Footer({
                   href={whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center hover:text-emerald-700"
+                  className="inline-flex min-h-11 items-center hover:text-emerald-700"
                 >
                   {chat("whatsapp")}
                 </a>
@@ -209,7 +209,7 @@ export default function Footer({
                   href={telegram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center hover:text-sky-700"
+                  className="inline-flex min-h-11 items-center hover:text-sky-700"
                 >
                   {chat("telegram")}
                 </a>
@@ -220,7 +220,7 @@ export default function Footer({
       </div>
 
       <div className="border-t border-gray-200 py-4 text-center text-xs text-gray-500">
-        © {year} {SITE_NAME}. {t("rights")}
+        Â© {year} {SITE_NAME}. {t("rights")}
       </div>
     </footer>
   );
