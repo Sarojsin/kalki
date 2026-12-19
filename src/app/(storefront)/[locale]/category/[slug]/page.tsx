@@ -17,6 +17,7 @@ import {
   pageAlternates,
   twitterFor,
 } from "@/lib/seo";
+import { getRadiusKm } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export async function generateMetadata({
   const category = await getCategoryBySlug(slug);
   if (!category) return {};
 
-  const seo = categorySeo(category, locale);
+  const seo = categorySeo(category, locale, await getRadiusKm());
 
   return {
     title: seo.title,
@@ -88,7 +89,7 @@ export default async function CategoryPage({
       </div>
 
       {products.length > 0 ? (
-        <ProductCollection products={products} />
+        <ProductCollection products={products} categorySlug={category.slug} />
       ) : (
         <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
           {t("empty")}

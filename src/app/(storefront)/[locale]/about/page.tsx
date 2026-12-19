@@ -6,6 +6,7 @@ import { openGraphFor, pageAlternates, twitterFor } from "@/lib/seo";
 import {
   DEFAULT_DELIVERY_SETTINGS,
   getDeliverySettings,
+  getRadiusKm,
 } from "@/lib/settings";
 import type { DeliverySettingsInput } from "@/lib/validation";
 
@@ -19,7 +20,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
   const title = t("title");
-  const description = t("metaDescription");
+  const description = t("metaDescription", { radius: await getRadiusKm() });
   return {
     title,
     description,
@@ -146,7 +147,7 @@ export default async function AboutPage({
 
       <p className="mt-6 flex items-center gap-2 text-sm text-gray-500">
         <MapPin className="h-4 w-4 text-emerald-600" />
-        {t("location")}
+        {t("location", { radius: radiusKm })}
       </p>
     </div>
   );

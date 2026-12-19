@@ -10,7 +10,7 @@ import Footer from "@/components/footer/Footer";
 import { SITE_URL, openGraphFor, twitterFor } from "@/lib/seo";
 import { fontClasses, latinFontClasses } from "../../fonts";
 import { telegramHref, whatsappHref } from "@/lib/chatLinks";
-import { getStoreProfile } from "@/lib/settings";
+import { getStoreProfile, getDeliverySettings } from "@/lib/settings";
 import "../../globals.css";
 
 export function generateStaticParams() {
@@ -37,12 +37,20 @@ export async function generateMetadata({
   const { locale } = await params;
   const isNe = locale === "ne";
 
+  let radiusKm = 8;
+  try {
+    const deliverySettings = await getDeliverySettings();
+    radiusKm = deliverySettings.maxRadiusKm;
+  } catch {
+    // Keep the default radius when settings cannot be read.
+  }
+
   const title = isNe
     ? "कल्की स्टोर — ताजा किराना डेलिभरी"
     : "Kalki Store — Fresh Grocery Delivery";
   const description = isNe
-    ? "काठमाडौंमा ताजा किराना घरैमा डेलिभरी। नगद वा QR अनलाइन भुक्तानी।"
-    : "Fresh groceries delivered to your door in Kathmandu. COD + QR online payment.";
+    ? `मच्छेगाउँबाट ${radiusKm} किमीभित्र ताजा किराना घरैमा डेलिभरी। नगद वा QR अनलाइन भुक्तानी।`
+    : `Fresh groceries delivered to your door within ${radiusKm} km of Machhegaun. COD + QR online payment.`;
 
   // Search Console / Bing ownership verification. Both are optional: when the
   // env vars are unset the meta tags are simply omitted.
@@ -78,6 +86,14 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
+
+  let radiusKm = 8;
+  try {
+    const deliverySettings = await getDeliverySettings();
+    radiusKm = deliverySettings.maxRadiusKm;
+  } catch {
+    // Keep the default radius if settings cannot be read.
+  }
 
   let whatsapp: string | null = null;
   let telegram: string | null = null;
@@ -121,6 +137,7 @@ export default async function LocaleLayout({
                 mapsUrl={mapsUrl}
                 facebookUrl={facebookUrl}
                 instagramUrl={instagramUrl}
+                radiusKm={radiusKm}
               />
             </CatalogViewProvider>
           </CartProvider>

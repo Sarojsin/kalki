@@ -112,6 +112,19 @@ export function getDeliverySettings() {
   );
 }
 
+/**
+ * The live delivery radius, safe to call from metadata and pages: a database
+ * hiccup returns the default instead of failing the render.
+ */
+export async function getRadiusKm(): Promise<number> {
+  try {
+    const delivery = await getDeliverySettings();
+    return delivery.maxRadiusKm;
+  } catch {
+    return DEFAULT_DELIVERY_SETTINGS.maxRadiusKm;
+  }
+}
+
 export function saveDeliverySettings(value: DeliverySettingsInput) {
   return writeSettings("delivery", value);
 }

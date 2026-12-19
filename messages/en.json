@@ -80,7 +80,7 @@
   },
   "home": {
     "heroTitle": "Fresh groceries delivered to your door",
-    "heroSubtitle": "Quality products at fair prices, delivered across Machhegaun, Kirtipur, Chobhar and Kathmandu.",
+    "heroSubtitle": "Quality products at fair prices, delivered within {radius} km of our Machhegaun shop.",
     "shopNow": "Shop now",
     "featuredProducts": "Featured products",
     "promotions": "Offers",
@@ -97,7 +97,8 @@
     "freeDeliveryProgress": "Add {amount} more for free delivery",
     "freeDeliveryReached": "You qualify for free delivery",
     "clearCart": "Clear cart",
-    "itemsCount": "{count, plural, =1 {1 item} other {# items}}"
+    "itemsCount": "{count, plural, =1 {1 item} other {# items}}",
+    "lpgNote": "LPG refill: keep your empty cylinder ready - the rider collects it on delivery."
   },
   "checkout": {
     "title": "Checkout",
@@ -145,7 +146,9 @@
     "backToCategory": "Back to category",
     "notFound": "Product not found",
     "noImage": "No image",
-    "added": "Added to cart"
+    "added": "Added to cart",
+    "lpgBadge": "Exchange",
+    "lpgNote": "LPG refill: give the rider your empty cylinder when the new one arrives. The price is for the refill, not a new cylinder."
   },
   "category": {
     "title": "Category",
@@ -226,7 +229,7 @@
     "submit": "Search"
   },
   "footer": {
-    "tagline": "Your neighbourhood departmental store in Machhegaun, delivering daily essentials across Kathmandu.",
+    "tagline": "Your neighbourhood departmental store in Machhegaun, delivering daily essentials within {radius} km.",
     "pages": "Pages",
     "about": "About us",
     "delivery": "Delivery",
@@ -240,7 +243,7 @@
   },
   "about": {
     "title": "About us",
-    "metaDescription": "Kalki Store is your trusted neighborhood departmental store in Kathmandu, delivering groceries, household essentials, personal care and daily necessities to your door.",
+    "metaDescription": "Kalki Store is your trusted neighborhood departmental store in Machhegaun, Kathmandu, delivering groceries, household essentials, personal care and daily necessities within {radius} km.",
     "tagline": "Your everyday needs, delivered to your doorstep!",
     "welcome": "Welcome to Kalki Store, your trusted neighborhood destination for everyday essentials. We are dedicated to making shopping easier, faster, and more convenient by bringing a wide range of quality products together under one roof.",
     "welcome2": "Whether you are stocking up for the week or picking up a quick daily necessity, we carry everything you need for your home and family.",
@@ -291,7 +294,7 @@
         "body": "Your trust and comfort come first."
       }
     },
-    "location": "Based in Kathmandu, Nepal."
+    "location": "Based in Machhegaun, Kathmandu, Nepal - delivering within {radius} km."
   },
   "chat": {
     "heading": "Need something special?",
@@ -327,7 +330,7 @@
     "items": {
       "deliveryArea": {
         "q": "Where do you deliver?",
-        "a": "We deliver across Kathmandu within our service area (about 8 km from the store). Drop your pin on the map at checkout and the delivery fee is calculated instantly."
+        "a": "We deliver within {radius} km of our shop in Machhegaun. Drop a pin on the map, or tap “Use my location”, and the delivery fee is calculated instantly."
       },
       "deliveryFee": {
         "q": "How is the delivery fee calculated?",
@@ -343,7 +346,7 @@
       },
       "lpg": {
         "q": "Do you deliver LPG cylinders and exchange empties?",
-        "a": "Yes. We deliver LPG refills in Kathmandu and exchange your empty cylinder on delivery. Keep the empty cylinder ready when the rider arrives; the refill price is shown on each gas product page."
+        "a": "Yes. We deliver LPG refills within our {radius} km delivery area and exchange your empty cylinder when the refill arrives. Keep the empty cylinder ready for the rider; the refill price is shown on each gas product page."
       },
       "orderTracking": {
         "q": "Can I track my order?",
@@ -362,7 +365,7 @@
   "delivery": {
     "title": "Delivery information",
     "metaDescription": "How home delivery works at Kalki Store: service area, free delivery, distance-based fees and payment options.",
-    "intro": "Transparent delivery across Kathmandu, with fees based on distance from the store.",
+    "intro": "Transparent delivery within {radius} km of our Machhegaun shop, with fees based on distance.",
     "freeDeliveryTitle": "Free delivery",
     "freeDelivery": "Free delivery within {radius} km of the store, and on orders above {amount}.",
     "freeDeliveryRadiusOnly": "Free delivery within {radius} km of the store.",
@@ -404,7 +407,7 @@
   },
   "local": {
     "areasTitle": "Delivery areas",
-    "areasIntro": "We deliver from our shop at Machhegaun Peepalbot to homes across these neighbourhoods:",
+    "areasIntro": "We deliver from our shop at Machhegaun Peepalbot to homes in these neighbourhoods, all within {radius} km:",
     "areasLink": "Grocery delivery in {area}",
     "feesTitle": "Delivery fees",
     "feesNote": "The fee depends on the distance from our Machhegaun shop to your delivery pin. You see the exact amount at checkout before placing the order.",
@@ -418,5 +421,23 @@
     "otherAreas": "Other delivery areas",
     "home": "Home",
     "breadcrumb": "Grocery delivery"
+  },
+  "deliveryCheck": {
+    "title": "Do we deliver to you?",
+    "subtitle": "We deliver within {radius} km of our shop in Machhegaun. Check your address before you shop.",
+    "subtitleGeneric": "Check whether your address is inside our delivery area.",
+    "useLocation": "Use my location",
+    "locating": "Locating…",
+    "chooseOnMap": "Choose on map",
+    "hideMap": "Hide map",
+    "yes": "Yes, we deliver to you",
+    "no": "Sorry, outside our delivery area",
+    "detailFree": "You are {km} km from the shop and your order qualifies for free delivery.",
+    "detailFee": "You are {km} km from the shop. Delivery fee: {fee}.",
+    "detailFeeFreeAbove": "You are {km} km from the shop. Delivery fee: {fee}, free above {amount}.",
+    "detailOutside": "You are {km} km away. We deliver up to {radius} km from the shop.",
+    "locationError": "We could not read your location. Please choose your spot on the map.",
+    "savedHint": "Saved for checkout.",
+    "clear": "Change area"
   }
 }

@@ -16,7 +16,7 @@ export function GET() {
 - Household essentials
 - Personal care products
 - Beverages and daily necessities
-- Home delivery across Kathmandu, distance-based delivery fee with free delivery above a threshold amount
+- Home delivery within a distance-based service radius around our Machhegaun shop, with a distance-based delivery fee and free delivery above a threshold amount
 
 ## Payment
 - Cash on delivery

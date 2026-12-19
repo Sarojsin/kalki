@@ -7,6 +7,8 @@ import { Check, Package, Plus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatRs } from "@/lib/format";
 import { imageSrc, THUMB_WIDTH } from "@/lib/images";
+import { isLpgProduct } from "@/lib/lpg";
+import { LpgBadge } from "./LpgNote";
 
 export interface ProductCardData {
   _id: string;
@@ -18,6 +20,8 @@ export interface ProductCardData {
   price: number;
   imageUrl?: string;
   inStock: boolean;
+  /** Category URL segment. Only used to flag LPG refills outside the gas shelf. */
+  categorySlug?: string;
 }
 
 /**
@@ -39,6 +43,7 @@ export default function ProductCard({
 }) {
   const locale = useLocale();
   const t = useTranslations("common");
+  const productT = useTranslations("product");
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
   // A catalogue image can 404 (Cloudinary asset deleted, renamed file). Falling
@@ -57,6 +62,7 @@ export default function ProductCard({
   const name =
     locale === "ne" && product.name_ne ? product.name_ne : product.name_en;
   const isRow = layout === "row";
+  const isLpg = isLpgProduct(product);
 
   // Pack shots have wildly different shapes: a 25 kg rice sack is square, a
   // 2 L bottle is 3x taller than wide, a gas cylinder is wider than it is tall.
@@ -125,6 +131,16 @@ export default function ProductCard({
           <span className="absolute left-1 top-1 rounded-full bg-gray-900/80 px-1.5 py-0.5 text-[9px] font-semibold text-white sm:left-2 sm:top-2 sm:px-2 sm:text-[11px]">
             {t("outOfStock")}
           </span>
+        )}
+        {/* LPG is sold as a cylinder swap, so even the card has to say so.
+            In a phone Quick-list row the image is only 56px wide, so the mark
+            waits for the full-width image at `sm`. */}
+        {isLpg && (
+          <LpgBadge
+            label={productT("lpgBadge")}
+            title={productT("lpgNote")}
+            className={isRow ? "max-sm:hidden" : ""}
+          />
         )}
       </div>
 

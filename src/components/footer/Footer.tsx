@@ -24,6 +24,7 @@ export default function Footer({
   mapsUrl,
   facebookUrl,
   instagramUrl,
+  radiusKm,
 }: {
   whatsapp?: string | null;
   telegram?: string | null;
@@ -33,6 +34,8 @@ export default function Footer({
   mapsUrl?: string | null;
   facebookUrl?: string | null;
   instagramUrl?: string | null;
+  /** Live delivery radius from settings; the layout reads it once. */
+  radiusKm: number;
 }) {
   const t = useTranslations("footer");
   const chat = useTranslations("chat");
@@ -60,7 +63,9 @@ export default function Footer({
               {SITE_NAME}
             </span>
           </div>
-          <p className="mt-3 max-w-xs text-sm text-gray-500">{t("tagline")}</p>
+          <p className="mt-3 max-w-xs text-sm text-gray-500">
+            {t("tagline", { radius: radiusKm })}
+          </p>
           {(facebookUrl || instagramUrl) && (
             <div className="mt-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-600">

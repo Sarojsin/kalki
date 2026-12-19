@@ -50,7 +50,9 @@ export default async function DeliveryPage({
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold text-gray-900">{t("title")}</h1>
-      <p className="mt-2 text-sm text-gray-600">{t("intro")}</p>
+      <p className="mt-2 text-sm text-gray-600">
+        {t("intro", { radius: delivery.maxRadiusKm })}
+      </p>
 
       <section className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold text-emerald-900">

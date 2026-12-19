@@ -8,6 +8,7 @@ import { AlertCircle, Loader2, MapPin, Store } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { calculateDelivery, type DeliverySettings } from "@/lib/distance";
 import { formatRs } from "@/lib/format";
+import { savePin, useSavedPin } from "@/lib/savedPin";
 
 const LocationPicker = dynamic(
   () => import("@/components/map/LocationPicker"),
@@ -55,12 +56,16 @@ export default function CheckoutForm() {
   const common = useTranslations("common");
   const { items, itemsTotal, hydrated, clear } = useCart();
   const router = useRouter();
+  // The pin confirmed on the home page or in the cart arrives here already set,
+  // so a returning customer does not have to drop it again.
+  const savedPin = useSavedPin();
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [configError, setConfigError] = useState(false);
-  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
-    null
-  );
+  const [locationOverride, setLocationOverride] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -100,8 +105,16 @@ export default function CheckoutForm() {
     };
   }, []);
 
+  // The saved pin is the starting point; once the customer moves the pin,
+  // `location` takes over. Deriving it avoids an effect that syncs state.
+  const location = locationOverride ?? savedPin;
+
   const handleLocation = useCallback(
-    (next: { lat: number; lng: number } | null) => setLocation(next),
+    (next: { lat: number; lng: number } | null) => {
+      setLocationOverride(next);
+      // Checkout is the moment the address is confirmed, so keep it for next time.
+      if (next) savePin(next.lat, next.lng);
+    },
     []
   );
 
@@ -255,6 +268,7 @@ export default function CheckoutForm() {
           <LocationPicker
             initialLat={config.store.lat}
             initialLng={config.store.lng}
+            initialPosition={savedPin}
             onLocationChange={handleLocation}
           />
         ) : (

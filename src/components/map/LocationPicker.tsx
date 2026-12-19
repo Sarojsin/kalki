@@ -94,21 +94,35 @@ interface LocationPickerProps {
   onLocationChange: (location: { lat: number; lng: number } | null) => void;
   initialLat: number;
   initialLng: number;
+  /** A pin the customer already saved (home-page checker, earlier checkout). */
+  initialPosition?: { lat: number; lng: number } | null;
+  /** Height class for the map. Defaults to the checkout sizing. */
+  mapClassName?: string;
 }
 
 export default function LocationPicker({
   onLocationChange,
   initialLat,
   initialLng,
+  initialPosition = null,
+  mapClassName = "h-64 w-full sm:h-[300px]",
 }: LocationPickerProps) {
   const t = useTranslations("checkout");
-  const [position, setPosition] = useState<[number, number] | null>(null);
+  // The saved pin is shown straight away, and the map opens looking at it
+  // rather than at the shop, so a returning customer recognises their spot.
+  const [position, setPosition] = useState<[number, number] | null>(
+    initialPosition ? [initialPosition.lat, initialPosition.lng] : null
+  );
   const [locating, setLocating] = useState(false);
   const [target, setTarget] = useState<{
     lat: number;
     lng: number;
     seq: number;
-  } | null>(null);
+  } | null>(
+    initialPosition
+      ? { lat: initialPosition.lat, lng: initialPosition.lng, seq: 0 }
+      : null
+  );
   const [locateFailed, setLocateFailed] = useState(false);
   // The map only takes over drag/zoom = gestures once the customer opts in,
   // so page scrolling over it still scrolls the form.
@@ -175,7 +189,7 @@ export default function LocationPicker({
           zoom={13}
           // Height comes from the class, not inline style, so the responsive
           // h-64 / sm:h-[300px] sizing actually applies.
-          className="h-64 w-full sm:h-[300px]"
+          className={mapClassName}
           dragging={false}
           scrollWheelZoom={false}
           doubleClickZoom={false}

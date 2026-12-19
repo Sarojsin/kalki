@@ -6,6 +6,10 @@ import { Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatRs } from "@/lib/format";
 import { imageSrc, THUMB_WIDTH } from "@/lib/images";
+import { isLpgProduct } from "@/lib/lpg";
+import { useDeliveryQuote } from "@/hooks/useDeliveryQuote";
+import DeliveryCheck from "@/components/delivery/DeliveryCheck";
+import { LpgInlineNote } from "@/components/product/LpgNote";
 
 export default function CartView() {
   const t = useTranslations("cart");
@@ -13,6 +17,12 @@ export default function CartView() {
   const locale = useLocale();
   const { items, itemsTotal, itemCount, updateQty, removeItem, clear, hydrated } =
     useCart();
+  // One note under the list is enough; repeating it on every gas row would
+  // double the height of a cart that has two cylinders in it.
+  const hasLpg = items.some((item) => isLpgProduct(item));
+  // A saved pin lets the summary show the real fee before checkout - the same
+  // calculation the checker and the checkout use.
+  const { quote } = useDeliveryQuote(itemsTotal);
 
   if (!hydrated) {
     return (
@@ -117,13 +127,26 @@ export default function CartView() {
         </button>
       </div>
 
+      {hasLpg && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+          <LpgInlineNote text={t("lpgNote")} />
+        </div>
+      )}
+
+      <DeliveryCheck variant="inline" />
+
       <div className="rounded-xl border border-gray-200 bg-white p-5">
         <div className="flex items-center justify-between text-base font-bold text-gray-900">
           <span>{common("itemsTotal")}</span>
           <span>{formatRs(itemsTotal)}</span>
         </div>
         <p className="mt-1 text-xs text-gray-500">
-          {common("deliveryFee")}: {common("calculatedAtCheckout")}
+          {common("deliveryFee")}:{" "}
+          {quote?.withinRadius
+            ? quote.freeDelivery
+              ? common("free")
+              : formatRs(quote.deliveryFee)
+            : common("calculatedAtCheckout")}
         </p>
 
         <Link

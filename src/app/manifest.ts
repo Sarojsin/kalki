@@ -6,13 +6,17 @@ import type { MetadataRoute } from "next";
  * A grocery shop is a repeat purchase: an icon on the home screen is a direct
  * re-order path that skips the browser and the search engine. Icons are the
  * same artwork as the site favicon so the install prompt matches the brand.
+ *
+ * The description deliberately avoids a distance: this file is generated at
+ * build time, and a radius quoted here would go stale the moment the owner
+ * changes the delivery settings.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kalki Store — Fresh Grocery Delivery",
     short_name: "Kalki Store",
     description:
-      "Fresh groceries, household and personal care delivered to your door in Machhegaun, Kirtipur, Chobhar and Kathmandu.",
+      "Fresh groceries, household and personal care delivered from our shop in Machhegaun, Kathmandu.",
     start_url: "/",
     scope: "/",
     display: "standalone",

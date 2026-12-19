@@ -2,18 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqJsonLd, openGraphFor, pageAlternates, twitterFor } from "@/lib/seo";
+import { FAQ_KEYS } from "@/lib/faqKeys";
+import { DEFAULT_DELIVERY_SETTINGS, getDeliverySettings } from "@/lib/settings";
+import type { DeliverySettingsInput } from "@/lib/validation";
 
-export const dynamic = "force-static";
-
-const FAQ_KEYS = [
-  "deliveryArea",
-  "deliveryFee",
-  "payment",
-  "qrPayment",
-  "orderTracking",
-  "storeHours",
-  "cancelOrder",
-] as const;
+// The answers quote the live delivery radius, so a radius change must not wait
+// for a rebuild.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -42,9 +37,16 @@ export default async function FaqPage({
   setRequestLocale(locale);
   const t = await getTranslations("faq");
 
+  let delivery: DeliverySettingsInput = DEFAULT_DELIVERY_SETTINGS;
+  try {
+    delivery = await getDeliverySettings();
+  } catch {
+    // Fall back to defaults when the database is unreachable.
+  }
+
   const items = FAQ_KEYS.map((key) => ({
     q: t(`items.${key}.q`),
-    a: t(`items.${key}.a`),
+    a: t(`items.${key}.a`, { radius: delivery.maxRadiusKm }),
   }));
 
   return (

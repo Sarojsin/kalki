@@ -106,6 +106,7 @@ export default function CategoryShelf({
       <ProductCollection
         products={products}
         mobileVisibleCount={mobileVisible}
+        categorySlug={slug}
       />
 
       {(hiddenOnPhone || moreOnServer) && (

@@ -4,11 +4,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import AddToCartButton from "@/components/product/AddToCartButton";
+import DeliveryCheck from "@/components/delivery/DeliveryCheck";
+import { LpgInlineNote } from "@/components/product/LpgNote";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { getCategoryById, getProductBySlugOrId } from "@/lib/catalog";
 import { formatRs } from "@/lib/format";
 import { imageSrc, DETAIL_WIDTH } from "@/lib/images";
+import { isLpgProduct } from "@/lib/lpg";
+import { getRadiusKm } from "@/lib/settings";
 import {
   breadcrumbJsonLd,
   localePath,
@@ -30,7 +34,7 @@ export async function generateMetadata({
   const product = await getProductBySlugOrId(id);
   if (!product) return {};
 
-  const seo = productSeo(product, locale);
+  const seo = productSeo(product, locale, await getRadiusKm());
 
   return {
     title: seo.title,
@@ -68,6 +72,14 @@ export default async function ProductPage({
   const categoryName =
     category &&
     (locale === "ne" && category.name_ne ? category.name_ne : category.name_en);
+
+  // The category slug is authoritative for gas; the name is the fallback when a
+  // product is not linked to a category yet.
+  const isLpg = isLpgProduct({
+    name_en: product.name_en,
+    name_ne: product.name_ne,
+    categorySlug: category?.slug,
+  });
 
   const name =
     locale === "ne" && product.name_ne ? product.name_ne : product.name_en;
@@ -164,9 +176,20 @@ export default async function ProductPage({
             </div>
           )}
 
+          {isLpg && (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+              <LpgInlineNote text={t("lpgNote")} />
+            </div>
+          )}
+
           <div className="pt-2">
             <AddToCartButton product={product} />
           </div>
+
+          {/* The same checker as the home page, right where the decision is
+              made. It reuses the saved pin, so the answer is already there for
+              a returning customer. */}
+          <DeliveryCheck variant="inline" />
         </div>
       </div>
     </div>

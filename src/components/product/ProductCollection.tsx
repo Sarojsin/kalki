@@ -18,9 +18,12 @@ import { useCatalogView } from "@/context/CatalogViewContext";
 export default function ProductCollection({
   products,
   mobileVisibleCount,
+  categorySlug,
 }: {
   products: ProductCardData[];
   mobileVisibleCount?: number;
+  /** Category the collection belongs to; flags LPG refills even if renamed. */
+  categorySlug?: string;
 }) {
   const { view } = useCatalogView();
   const isList = view === "list";
@@ -47,7 +50,9 @@ export default function ProductCollection({
         return (
           <ProductCard
             key={product._id}
-            product={product}
+            product={
+              categorySlug ? { ...product, categorySlug } : product
+            }
             layout={isList ? "row" : "card"}
             className={overPhoneLimit ? "max-sm:hidden" : undefined}
           />

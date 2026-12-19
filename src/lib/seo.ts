@@ -68,6 +68,8 @@ export interface SeoProductInput {
   price: number;
   description_en?: string;
   description_ne?: string;
+  /** Live delivery radius, injected into fallback copy that quotes it. */
+  radiusKm?: number;
 }
 
 /**
@@ -77,7 +79,11 @@ export interface SeoProductInput {
  * the price, but it easily exceeds 60 characters, so shorter variants are tried
  * in order instead of truncating the brand away.
  */
-export function productSeo(product: SeoProductInput, locale: string) {
+export function productSeo(
+  product: SeoProductInput,
+  locale: string,
+  radiusKm?: number
+) {
   const isNe = locale === "ne" && product.name_ne;
   const name = isNe ? product.name_ne! : product.name_en;
   const unit = product.unit?.trim();
@@ -101,11 +107,18 @@ export function productSeo(product: SeoProductInput, locale: string) {
     `${truncate(name, TITLE_MAX - brand.length)}${brand}`;
 
   const own = isNe ? product.description_ne : product.description_en;
+  const radius = radiusKm ?? product.radiusKm;
+  const deliveryEn = radius
+    ? `Home delivery within ${radius} km of Machhegaun.`
+    : "Home delivery from our Machhegaun shop.";
+  const deliveryNe = radius
+    ? `मच्छेगाउँबाट ${radius} किमीभित्र घरैमा डेलिभरी।`
+    : "मच्छेगाउँबाट घरैमा डेलिभरी।";
   const description = truncate(
     own ||
       (isNe
-        ? `${name}${unit ? ` (${unit})` : ""} - Rs ${price}। काठमाडौंमा घरैमा डेलिभरी, नगद वा QR भुक्तानी। Kalki Store बाट अर्डर गर्नुहोस्।`
-        : `${name}${unit ? ` (${unit})` : ""} at Rs ${price}. Fast delivery in Kathmandu with cash on delivery or QR payment. Order online from Kalki Store.`),
+        ? `${name}${unit ? ` (${unit})` : ""} - Rs ${price}। ${deliveryNe} नगद वा QR भुक्तानी। Kalki Store बाट अर्डर गर्नुहोस्।`
+        : `${name}${unit ? ` (${unit})` : ""} at Rs ${price}. ${deliveryEn} Cash on delivery or QR payment. Order online from Kalki Store.`),
     DESCRIPTION_MAX
   );
 
@@ -118,7 +131,11 @@ export interface SeoCategoryInput {
 }
 
 /** Title and description for a category listing. */
-export function categorySeo(category: SeoCategoryInput, locale: string) {
+export function categorySeo(
+  category: SeoCategoryInput,
+  locale: string,
+  radiusKm?: number
+) {
   const isNe = locale === "ne" && category.name_ne;
   const name = isNe ? category.name_ne! : category.name_en;
 
@@ -127,6 +144,13 @@ export function categorySeo(category: SeoCategoryInput, locale: string) {
     ? `${name} - काठमाडौंमा छिटो डेलिभरी`
     : `${name} Online in Kathmandu - Fast Delivery`;
 
+  const deliveryEn = radiusKm
+    ? `Home delivery within ${radiusKm} km of our Machhegaun shop, cash on delivery or eSewa QR payment.`
+    : "Home delivery from our Machhegaun shop, cash on delivery or eSewa QR payment.";
+  const deliveryNe = radiusKm
+    ? `मच्छेगाउँ पसलबाट ${radiusKm} किमीभित्र घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।`
+    : "मच्छेगाउँ पसलबाट घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।";
+
   return {
     title:
       core.length + brand.length <= TITLE_MAX
@@ -134,27 +158,31 @@ export function categorySeo(category: SeoCategoryInput, locale: string) {
         : `${truncate(core, TITLE_MAX - brand.length)}${brand}`,
     description: truncate(
       isNe
-        ? `${name} अनलाइन किन्नुहोस्। काठमाडौंमा छिटो घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।`
-        : `Shop ${name} online in Kathmandu. Fast home delivery, cash on delivery or eSewa QR payment from Kalki Store.`,
+        ? `${name} अनलाइन किन्नुहोस्। ${deliveryNe}`
+        : `Shop ${name} online in Kathmandu. ${deliveryEn}`,
       DESCRIPTION_MAX
     ),
   };
 }
 
 /** Title and description for the storefront home page. */
-export function homeSeo(locale: string) {
+export function homeSeo(locale: string, radiusKm?: number) {
   return locale === "ne"
     ? {
         title: "मच्छेगाउँ र कीर्तिपुरमा किराना डेलिभरी | Kalki Store",
         description: truncate(
-          "मच्छेगाउँ, कीर्तिपुर, छोभर र नजिकैको काठमाडौंमा ताजा किराना, ग्यास, चामल र दैनिक सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।",
+          radiusKm
+            ? `मच्छेगाउँ, कीर्तिपुर र आसपासका क्षेत्रमा — मच्छेगाउँ पसलबाट ${radiusKm} किमीभित्र ताजा किराना, ग्यास, चामल र दैनिक सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।`
+            : "मच्छेगाउँ, कीर्तिपुर र आसपासका क्षेत्रमा ताजा किराना, ग्यास, चामल र दैनिक सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।",
           DESCRIPTION_MAX
         ),
       }
     : {
         title: "Grocery Delivery in Machhegaun & Kirtipur | Kalki Store",
         description: truncate(
-          "Fresh groceries, LPG gas, rice and daily essentials delivered in Machhegaun, Kirtipur, Chobhar and nearby Kathmandu. Cash or QR payment.",
+          radiusKm
+            ? `Fresh groceries, LPG gas, rice and daily essentials delivered in Machhegaun and Kirtipur within ${radiusKm} km of our shop. Cash or QR payment.`
+            : "Fresh groceries, LPG gas, rice and daily essentials delivered in Machhegaun and Kirtipur. Cash or QR payment.",
           DESCRIPTION_MAX
         ),
       };

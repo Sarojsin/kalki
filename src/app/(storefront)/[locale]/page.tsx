@@ -8,7 +8,9 @@ import CategoryShelf from "@/components/product/CategoryShelf";
 import CatalogViewToggle from "@/components/product/CatalogViewToggle";
 import JsonLd from "@/components/seo/JsonLd";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
+import DeliveryCheck from "@/components/delivery/DeliveryCheck";
 import { LOCAL_AREAS } from "@/lib/localAreas";
+import { FAQ_KEYS } from "@/lib/faqKeys";
 import { imageSrc } from "@/lib/images";
 import {
   getActiveCategories,
@@ -22,6 +24,7 @@ import {
   DEFAULT_DELIVERY_SETTINGS,
   DEFAULT_STORE_PROFILE,
   getDeliverySettings,
+  getRadiusKm,
   getStoreProfile,
 } from "@/lib/settings";
 import type {
@@ -37,7 +40,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const seo = homeSeo(locale);
+  const seo = homeSeo(locale, await getRadiusKm());
   return {
     title: seo.title,
     description: seo.description,
@@ -55,6 +58,16 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
+  // Delivery settings are read first: the hero claim, the FAQ answers and the
+  // checker all quote the live radius instead of a hard-coded "Kathmandu wide".
+  let delivery: DeliverySettingsInput = DEFAULT_DELIVERY_SETTINGS;
+  try {
+    delivery = await getDeliverySettings();
+  } catch {
+    // Keep defaults when the database is unreachable.
+  }
+  const radiusKm = delivery.maxRadiusKm;
+
   const [t, common, promotions, categories, featured, faqT, localT] =
     await Promise.all([
       getTranslations("home"),
@@ -68,11 +81,10 @@ export default async function HomePage({
 
   // The answers stay in the HTML even though the section is collapsed, so they
   // are readable by search engines and by users without JavaScript.
-  const faqItems = (
-    Object.values(
-      faqT.raw("items") as Record<string, { q: string; a: string }>
-    ) as FaqItem[]
-  ).slice(0, 5);
+  const faqItems: FaqItem[] = FAQ_KEYS.slice(0, 5).map((key) => ({
+    q: faqT(`items.${key}.q`),
+    a: faqT(`items.${key}.a`, { radius: radiusKm }),
+  }));
 
   const products = featured.length > 0 ? featured : await getLatestProducts(8);
 
@@ -85,13 +97,6 @@ export default async function HomePage({
       return { category, products: window.products, total: window.total };
     })
   );
-
-  let delivery: DeliverySettingsInput = DEFAULT_DELIVERY_SETTINGS;
-  try {
-    delivery = await getDeliverySettings();
-  } catch {
-    // Keep defaults when the database is unreachable.
-  }
 
   let profile: StoreProfileInput = DEFAULT_STORE_PROFILE;
   try {
@@ -141,7 +146,7 @@ export default async function HomePage({
               {t("heroTitle")}
             </h1>
             <p className="mt-2 max-w-xl text-base leading-snug text-emerald-50 sm:mt-3 sm:text-lg sm:leading-normal">
-              {t("heroSubtitle")}
+              {t("heroSubtitle", { radius: radiusKm })}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:flex sm:flex-wrap">
               <Link
@@ -167,6 +172,13 @@ export default async function HomePage({
       </section>
 
       <div className="mx-auto max-w-[1188px] space-y-10 px-4 py-8 sm:px-8 md:px-12">
+        {/* "Do we deliver to you?" sits right under the hero: it is the first
+            question a new visitor has, and answering it saves them browsing
+            products that cannot reach their house. */}
+        <section>
+          <DeliveryCheck variant="card" />
+        </section>
+
         {/* Promotions */}
         {promotions.length > 0 && (
           <section>
@@ -278,7 +290,9 @@ export default async function HomePage({
           <h2 className="mb-2 text-lg font-bold text-gray-900">
             {localT("areasTitle")}
           </h2>
-          <p className="mb-4 text-sm text-gray-600">{localT("areasIntro")}</p>
+          <p className="mb-4 text-sm text-gray-600">
+            {localT("areasIntro", { radius: radiusKm })}
+          </p>
           <div className="grid gap-3 sm:grid-cols-3">
             {LOCAL_AREAS.map((area) => (
               <Link
