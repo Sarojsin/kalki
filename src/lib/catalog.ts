@@ -164,17 +164,34 @@ export function getProductById(id: string) {
  * Old links (already shared with customers, printed on bills) must keep working
  * forever, so the id form is never removed - the canonical tag just points at
  * the slug form so search engines consolidate on one URL.
+ *
+ * Duplicate listings that were merged keep their old slug/id in `aliases`,
+ * `previousSlug` or `mergedInto`, so a retired URL resolves to the product that
+ * absorbed it instead of a 404.
  */
 export function getProductBySlugOrId(value: string) {
   return safe(
     "productBySlugOrId",
     async () => {
       const products = await getCollection("products");
-      const doc = await products.findOne(
+      let doc = await products.findOne(
         ObjectId.isValid(value)
           ? { _id: new ObjectId(value), active: true }
           : { slug: value, active: true }
       );
+      if (!doc) {
+        const legacy = ObjectId.isValid(value)
+          ? await products.findOne({ _id: new ObjectId(value) })
+          : await products.findOne({
+              $or: [{ aliases: value }, { previousSlug: value }],
+            });
+        if (legacy?.mergedInto) {
+          doc = await products.findOne({ _id: legacy.mergedInto, active: true });
+        } else if (legacy?.active) {
+          // A renamed product keeps its old slug in `aliases`.
+          doc = legacy;
+        }
+      }
       return doc ? toProduct(doc) : null;
     },
     null as StorefrontProduct | null
