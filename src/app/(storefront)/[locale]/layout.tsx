@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -7,7 +7,7 @@ import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/header/Header";
 import Footer from "@/components/footer/Footer";
 import { SITE_URL, openGraphFor, twitterFor } from "@/lib/seo";
-import { fontClasses } from "../../fonts";
+import { fontClasses, latinFontClasses } from "../../fonts";
 import { telegramHref, whatsappHref } from "@/lib/chatLinks";
 import { getStoreProfile } from "@/lib/settings";
 import "../../globals.css";
@@ -15,6 +15,18 @@ import "../../globals.css";
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+export const viewport: Viewport = {
+  // `cover` lets the page paint under the notch and rounded corners; the layout
+  // keeps content clear of them with the safe-area insets in globals.css.
+  viewportFit: "cover",
+  // Phone browser chrome takes the header colour, so the sticky header does not
+  // sit under a differently coloured bar.
+  themeColor: "#ffffff",
+  // Every surface is designed light; this stops Android's forced dark mode from
+  // recolouring form controls and scrollbars.
+  colorScheme: "light",
+};
 
 export async function generateMetadata({
   params,
@@ -89,7 +101,10 @@ export default async function LocaleLayout({
   }
 
   return (
-    <html lang={locale} className={`h-full antialiased ${fontClasses}`}>
+    <html
+      lang={locale}
+      className={`h-full antialiased ${locale === "ne" ? fontClasses : latinFontClasses}`}
+    >
       <body className="min-h-full flex flex-col bg-emerald-50 text-gray-900">
         <NextIntlClientProvider>
           <CartProvider>

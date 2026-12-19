@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, Upload } from "lucide-react";
 import { compressImage } from "@/lib/imageCompress";
 import { formatRs } from "@/lib/format";
+import { imageSrc } from "@/lib/images";
 
 export interface PaymentQr {
   label_en: string;
@@ -139,9 +140,9 @@ export default function PaymentForm({
               {qr.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={qr.imageUrl}
+                  src={imageSrc(qr.imageUrl, 256)}
                   alt={qr.label_en}
-                  className="h-20 w-20 rounded-lg border border-gray-200 bg-white object-contain"
+                  className="h-16 w-16 rounded-lg border border-gray-200 bg-white object-contain sm:h-20 sm:w-20"
                 />
               )}
               <div className="min-w-0 flex-1">
@@ -213,7 +214,7 @@ export default function PaymentForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitting

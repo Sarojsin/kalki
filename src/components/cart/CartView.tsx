@@ -1,14 +1,16 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatRs } from "@/lib/format";
+import { imageSrc, THUMB_WIDTH } from "@/lib/images";
 
 export default function CartView() {
   const t = useTranslations("cart");
   const common = useTranslations("common");
+  const locale = useLocale();
   const { items, itemsTotal, itemCount, updateQty, removeItem, clear, hydrated } =
     useCart();
 
@@ -39,63 +41,67 @@ export default function CartView() {
     <div className="space-y-5">
       <div className="rounded-xl border border-gray-200 bg-white">
         <ul className="divide-y divide-gray-100">
-          {items.map((item) => (
-            <li key={item.productId} className="flex gap-4 p-4">
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-100">
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name_en}
-                    className="h-full w-full object-cover"
-                  />
-                ) : null}
-              </div>
+          {items.map((item) => {
+            const name =
+              locale === "ne" && item.name_ne ? item.name_ne : item.name_en;
 
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-gray-900">
-                  {item.name_en}
-                </p>
-                <p className="text-xs text-gray-500">{item.unit}</p>
-                <p className="mt-1 text-sm font-semibold text-gray-900">
-                  {formatRs(item.price)}
-                </p>
-              </div>
+            return (
+              <li key={item.productId} className="p-3 sm:p-4">
+                {/* Row: thumb + details, with the stepper underneath on a phone.
+                    Shrunk to 26px beside the name it cut the name to two words. */}
+                <div className="flex gap-3 sm:gap-4">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white sm:h-20 sm:w-20">
+                    {item.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={imageSrc(item.imageUrl, THUMB_WIDTH)}
+                        alt={item.name_en}
+                        className="h-full w-full object-contain p-1"
+                        loading="lazy"
+                      />
+                    ) : null}
+                  </div>
 
-              <div className="flex flex-col items-end justify-between">
-                <div className="flex items-center rounded-lg border border-gray-300">
-                  <button
-                    type="button"
-                    onClick={() => updateQty(item.productId, item.qty - 1)}
-                    className="p-1.5 text-gray-600 hover:bg-gray-100"
-                    aria-label="Decrease"
-                  >
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="min-w-8 text-center text-sm font-medium">
-                    {item.qty}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => updateQty(item.productId, item.qty + 1)}
-                    className="p-1.5 text-gray-600 hover:bg-gray-100"
-                    aria-label="Increase"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-sm font-medium leading-snug text-gray-900">
+                      {name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-500">{item.unit}</p>
+                    <p className="mt-1 text-sm font-semibold text-gray-900">
+                      {formatRs(item.price)}
+                    </p>
+
+                    {/* On wide screens the controls sit at the row's right edge. */}
+                    <div className="mt-2 hidden items-center justify-end gap-2 sm:flex">
+                      <Stepper
+                        qty={item.qty}
+                        onChange={(qty) => updateQty(item.productId, qty)}
+                        decreaseLabel={common("decrease")}
+                        increaseLabel={common("increase")}
+                      />
+                      <RemoveButton
+                        onClick={() => removeItem(item.productId)}
+                        label={common("remove")}
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => removeItem(item.productId)}
-                  className="mt-2 flex items-center gap-1 text-xs text-gray-500 hover:text-red-600"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  {common("remove")}
-                </button>
-              </div>
-            </li>
-          ))}
+                <div className="mt-3 flex items-center justify-between gap-2 sm:hidden">
+                  <Stepper
+                    qty={item.qty}
+                    onChange={(qty) => updateQty(item.productId, qty)}
+                    decreaseLabel={common("decrease")}
+                    increaseLabel={common("increase")}
+                  />
+                  <RemoveButton
+                    onClick={() => removeItem(item.productId)}
+                    label={common("remove")}
+                  />
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
@@ -104,7 +110,8 @@ export default function CartView() {
         <button
           type="button"
           onClick={clear}
-          className="text-xs font-medium text-gray-500 hover:text-red-600"
+          // Vertical padding grows the tap area to 40px without moving the text.
+          className="-my-2 inline-flex min-h-10 items-center py-2 text-xs font-medium text-gray-500 hover:text-red-600"
         >
           {t("clearCart")}
         </button>
@@ -121,11 +128,58 @@ export default function CartView() {
 
         <Link
           href="/checkout"
-          className="mt-4 block rounded-lg bg-emerald-700 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-800"
+          className="mt-4 flex min-h-12 items-center justify-center rounded-lg bg-emerald-700 px-4 text-center text-sm font-semibold text-white hover:bg-emerald-800"
         >
           {t("checkoutButton")}
         </Link>
       </div>
     </div>
+  );
+}
+
+function Stepper({
+  qty,
+  onChange,
+  decreaseLabel,
+  increaseLabel,
+}: {
+  qty: number;
+  onChange: (qty: number) => void;
+  decreaseLabel: string;
+  increaseLabel: string;
+}) {
+  return (
+    <div className="flex items-center rounded-lg border border-gray-300">
+      <button
+        type="button"
+        onClick={() => onChange(qty - 1)}
+        className="flex h-10 w-10 items-center justify-center text-gray-600 hover:bg-gray-100"
+        aria-label={decreaseLabel}
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+      <span className="min-w-8 text-center text-sm font-medium tabular-nums">{qty}</span>
+      <button
+        type="button"
+        onClick={() => onChange(qty + 1)}
+        className="flex h-10 w-10 items-center justify-center text-gray-600 hover:bg-gray-100"
+        aria-label={increaseLabel}
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function RemoveButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-10 items-center gap-1 text-xs text-gray-500 hover:text-red-600"
+    >
+      <Trash2 className="h-4 w-4" />
+      {label}
+    </button>
   );
 }

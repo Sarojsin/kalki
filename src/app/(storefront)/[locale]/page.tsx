@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import CategoryChips from "@/components/category/CategoryChips";
 import { ArrowRight, Search } from "lucide-react";
@@ -9,6 +8,7 @@ import ProductRail from "@/components/product/ProductRail";
 import JsonLd from "@/components/seo/JsonLd";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 import { LOCAL_AREAS } from "@/lib/localAreas";
+import { imageSrc } from "@/lib/images";
 import {
   getActiveCategories,
   getActivePromotions,
@@ -75,10 +75,12 @@ export default async function HomePage({
 
   const products = featured.length > 0 ? featured : await getLatestProducts(8);
 
-  // First window of every category for the home-page rails.
+  // First window of every category for the home-page rails. Five matches the
+  // rail's page size, so a phone does not download ten products per shelf that
+  // nobody has scrolled to yet; `next` fetches the following five.
   const categoryRails = await Promise.all(
     categories.map(async (category) => {
-      const window = await getProductsByCategoryPage(category._id, { limit: 10 });
+      const window = await getProductsByCategoryPage(category._id, { limit: 5 });
       return { category, products: window.products, total: window.total };
     })
   );
@@ -113,14 +115,17 @@ export default async function HomePage({
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-emerald-700 text-white">
-        <Image
-          src="/images/brand/banner.jpeg"
-          alt=""
-          fill
-          priority
-          className="object-cover"
+        {/* The artwork carries its own slogan and product tiles, which clash
+            with our headline once `object-cover` magnifies it on a narrow
+            phone. Phones get a clean brand gradient instead; only wider
+            screens show the banner. A CSS background (rather than <img>) means
+            phones never download the file at all - `display:none` on an <img>
+            still fetches it when it is marked priority. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 hidden bg-[url('/images/brand/banner.webp')] bg-cover bg-center sm:block"
         />
-        <div className="absolute inset-0 bg-emerald-950/60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-900 sm:bg-emerald-950/60" />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <h1 className="max-w-2xl text-3xl font-bold leading-tight sm:text-4xl">
             {t("heroTitle")}
@@ -131,7 +136,7 @@ export default async function HomePage({
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/search"
-              className="flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
             >
               <Search className="h-4 w-4" />
               {t("shopNow")}
@@ -139,7 +144,7 @@ export default async function HomePage({
             {categories.length > 0 && (
               <Link
                 href="#categories"
-                className="flex items-center gap-2 rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+                className="flex min-h-11 items-center gap-2 rounded-lg border border-white/40 px-5 text-sm font-semibold text-white hover:bg-white/10"
               >
                 {t("browseCategories")}
               </Link>
@@ -180,7 +185,7 @@ export default async function HomePage({
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={promotion.mediaUrl}
+                        src={imageSrc(promotion.mediaUrl, 640)}
                         alt={caption}
                         className="h-44 w-full object-cover"
                         loading="lazy"
@@ -218,7 +223,7 @@ export default async function HomePage({
             </h2>
             <Link
               href="/search"
-              className="flex items-center gap-1 text-sm font-medium text-emerald-700 hover:text-emerald-800"
+              className="-my-2 inline-flex min-h-10 items-center gap-1 py-2 text-sm font-medium text-emerald-700 hover:text-emerald-800"
             >
               {common("viewAll")}
               <ArrowRight className="h-4 w-4" />

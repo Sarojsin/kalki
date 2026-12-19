@@ -25,6 +25,8 @@
     "confirm": "Confirm",
     "quantity": "Quantity",
     "remove": "Remove",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
     "phone": "Phone",
     "address": "Address",
     "note": "Note",
@@ -110,6 +112,8 @@
     "continueShopping": "Continue shopping",
     "locating": "Locating…",
     "useMyLocation": "Use my location",
+    "useMap": "Use map",
+    "lockMap": "Done with map",
     "pinSet": "Pin: {lat}, {lng}",
     "locationError": "Could not read your location. Allow location access, or tap the map to drop the pin."
   },

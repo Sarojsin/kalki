@@ -97,7 +97,7 @@ export default function ProductRail({
           </span>
           <Link
             href={`/category/${slug}`}
-            className="text-sm font-medium text-emerald-700 hover:text-emerald-800"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 hover:text-emerald-800 sm:min-h-0"
           >
             {t("viewAll")}
           </Link>
@@ -106,7 +106,7 @@ export default function ProductRail({
             onClick={prev}
             disabled={!canPrev}
             aria-label={t("previous")}
-            className="rounded-full border border-gray-300 bg-white p-1.5 text-gray-600 hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -115,7 +115,7 @@ export default function ProductRail({
             onClick={next}
             disabled={!canNext || loading}
             aria-label={t("next")}
-            className="rounded-full border border-gray-300 bg-white p-1.5 text-gray-600 hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

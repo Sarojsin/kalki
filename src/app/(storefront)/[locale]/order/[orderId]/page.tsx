@@ -171,13 +171,13 @@ export default async function OrderPage({
           {order.items.map((item) => (
             <li
               key={item.productId}
-              className="flex items-center justify-between py-2 text-sm"
+              className="flex items-center justify-between gap-3 py-2 text-sm"
             >
-              <span className="text-gray-700">
+              <span className="min-w-0 break-words text-gray-700">
                 {locale === "ne" && item.name_ne ? item.name_ne : item.name_en}
                 <span className="text-gray-400"> × {item.qty}</span>
               </span>
-              <span className="font-medium text-gray-900">
+              <span className="shrink-0 font-medium text-gray-900">
                 {formatRs(item.lineTotal)}
               </span>
             </li>

@@ -409,12 +409,12 @@ export default function CheckoutForm() {
           {items.map((item) => (
             <li
               key={item.productId}
-              className="flex items-center justify-between py-2 text-sm"
+              className="flex items-center justify-between gap-3 py-2 text-sm"
             >
-              <span className="text-gray-700">
+              <span className="min-w-0 break-words text-gray-700">
                 {item.name_en} × {item.qty}
               </span>
-              <span className="font-medium text-gray-900">
+              <span className="shrink-0 font-medium text-gray-900">
                 {formatRs(item.lineTotal)}
               </span>
             </li>
@@ -460,7 +460,7 @@ export default function CheckoutForm() {
       <button
         type="submit"
         disabled={submitting || storeClosed || outsideArea || !config}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitting ? t("placingOrder") : t("placeOrderButton")}

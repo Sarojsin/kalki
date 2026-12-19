@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Check, Plus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatRs } from "@/lib/format";
+import { imageSrc, THUMB_WIDTH } from "@/lib/images";
 
 export interface ProductCardData {
   _id: string;
@@ -31,6 +32,12 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
   const name =
     locale === "ne" && product.name_ne ? product.name_ne : product.name_en;
 
+  // Pack shots have wildly different shapes: a 25 kg rice sack is square, a
+  // 2 L bottle is 3x taller than wide, a gas cylinder is wider than it is tall.
+  // `object-contain` in a square box shows the whole pack; `cover` used to cut
+  // the top and bottom off tall bottles on a phone.
+  const src = imageSrc(product.imageUrl, THUMB_WIDTH);
+
   function handleAdd(event: React.MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
@@ -53,15 +60,15 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
       href={`/product/${product.slug || product._id}`}
       className="group flex flex-col overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50 transition-shadow hover:shadow-md"
     >
-      <div className="relative h-36 w-full overflow-hidden bg-gray-100 sm:h-44">
-        {product.imageUrl && !imageFailed ? (
+      <div className="relative aspect-square w-full overflow-hidden bg-white">
+        {src && !imageFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={product.imageUrl}
+            src={src}
             alt={`${name}${product.unit ? ` (${product.unit})` : ""} - Kalki Store`}
             width={400}
             height={400}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
@@ -74,7 +81,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
             >
               {name.charAt(0).toUpperCase()}
             </span>
-            <span className="line-clamp-2 text-[11px] font-medium leading-tight text-gray-500">
+            <span className="line-clamp-2 text-xs font-medium leading-tight text-gray-500">
               {name}
             </span>
           </div>
@@ -86,13 +93,13 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-sm font-medium text-gray-900">
+      <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
+        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-gray-900">
           {name}
         </h3>
         <p className="text-xs text-gray-500">{product.unit}</p>
 
-        <div className="mt-auto flex items-center justify-between pt-2">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <span className="text-sm font-semibold text-gray-900">
             {formatRs(product.price)}
           </span>
@@ -102,7 +109,9 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
             onClick={handleAdd}
             disabled={!product.inStock}
             aria-label={t("addToCart")}
-            className={`flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:bg-gray-300 ${
+            // 44px square: the minimum comfortable tap target. The icon stays
+            // small so the price still dominates the row.
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:bg-gray-300 ${
               added ? "bg-emerald-700" : "bg-emerald-700 hover:bg-emerald-800"
             }`}
           >

@@ -47,7 +47,7 @@ export default function AddToCartButton({
           <button
             type="button"
             onClick={() => setQty((value) => Math.max(1, value - 1))}
-            className="p-2 text-gray-600 hover:bg-gray-100"
+            className="flex h-11 w-11 items-center justify-center text-gray-600 hover:bg-gray-100"
             aria-label={locale === "ne" ? "घटाउनुहोस्" : "Decrease"}
           >
             <Minus className="h-4 w-4" />
@@ -56,7 +56,7 @@ export default function AddToCartButton({
           <button
             type="button"
             onClick={() => setQty((value) => Math.min(99, value + 1))}
-            className="p-2 text-gray-600 hover:bg-gray-100"
+            className="flex h-11 w-11 items-center justify-center text-gray-600 hover:bg-gray-100"
             aria-label={locale === "ne" ? "बढाउनुहोस्" : "Increase"}
           >
             <Plus className="h-4 w-4" />
@@ -70,7 +70,7 @@ export default function AddToCartButton({
       <button
         type="button"
         onClick={add}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
       >
         <ShoppingCart className="h-4 w-4" />
         {added ? t("added") : t("addToCart")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -8,23 +8,46 @@ import { Menu, X, ShoppingCart, Search, Home, Store } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 
+/** Phone-sized icon button: 44px hit area, the minimum comfortable tap target. */
+const iconButton =
+  "flex h-11 w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100";
+
 export default function Header() {
   const t = useTranslations("nav");
   const { itemCount } = useCart();
   const [open, setOpen] = useState(false);
 
+  // Lock the page behind the drawer: on a phone the list is long enough that a
+  // stray scroll would move the shop underneath the menu.
+  useEffect(() => {
+    if (!open) return;
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
+    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white pt-[var(--safe-top)]">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
+        <Link href="/" className="flex min-h-11 min-w-0 shrink items-center gap-2">
           <Image
             src="/images/brand/logo.jpeg"
             alt=""
             width={32}
             height={32}
-            className="h-8 w-8 rounded object-cover"
+            className="h-8 w-8 shrink-0 rounded object-cover"
           />
-          <span className="text-sm font-bold tracking-tight text-gray-900">
+          <span className="truncate text-sm font-bold tracking-tight text-gray-900">
             Kalki Store
           </span>
         </Link>
@@ -45,17 +68,13 @@ export default function Header() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           <LanguageSwitcher />
 
-          <Link
-            href="/cart"
-            className="relative rounded-lg p-2 text-gray-700 hover:bg-gray-100"
-            aria-label={t("cart")}
-          >
+          <Link href="/cart" className={`relative ${iconButton}`} aria-label={t("cart")}>
             <ShoppingCart className="h-5 w-5" />
             {itemCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-700 px-1 text-[11px] font-semibold text-white">
+              <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-700 px-1 text-[11px] font-semibold text-white">
                 {itemCount}
               </span>
             )}
@@ -63,8 +82,9 @@ export default function Header() {
 
           <button
             onClick={() => setOpen(true)}
-            className="rounded-lg p-2 text-gray-700 hover:bg-gray-100 md:hidden"
+            className={`${iconButton} md:hidden`}
             aria-label={t("openMenu")}
+            aria-expanded={open}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -72,43 +92,43 @@ export default function Header() {
       </div>
 
       {open && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 md:hidden"
-          onClick={() => setOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 bg-black/50 md:hidden" onClick={() => setOpen(false)}>
           <div
-            className="absolute inset-y-0 left-0 w-72 bg-white"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("menu")}
+            className="absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col bg-white pt-[var(--safe-top)] pb-[var(--safe-bottom)]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-4">
+            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
               <span className="text-lg font-bold">{t("menu")}</span>
               <button
                 onClick={() => setOpen(false)}
-                className="text-gray-500 hover:text-gray-700"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700"
                 aria-label={t("closeMenu")}
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="space-y-1 px-3 py-4">
+            <nav className="flex-1 overflow-y-auto px-2 py-3">
               <Link
                 href="/"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
               >
                 <Home className="h-4 w-4" /> {t("home")}
               </Link>
               <Link
                 href="/search"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
               >
                 <Store className="h-4 w-4" /> {t("shop")}
               </Link>
               <Link
                 href="/cart"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
               >
                 <ShoppingCart className="h-4 w-4" /> {t("cart")}
               </Link>

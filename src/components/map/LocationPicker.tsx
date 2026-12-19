@@ -63,6 +63,33 @@ function Recenter({
   return null;
 }
 
+/**
+ * react-leaflet only applies `dragging`/`scrollWheelZoom`/… when the map is
+ * created; changing the prop later is ignored. This child re-applies them on
+ * the live map instance whenever the customer opts in or out.
+ */
+function GestureGate({ enabled }: { enabled: boolean }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const handlers = [
+      map.dragging,
+      map.scrollWheelZoom,
+      map.doubleClickZoom,
+      map.touchZoom,
+      map.boxZoom,
+      map.keyboard,
+    ];
+    for (const handler of handlers) {
+      if (!handler) continue;
+      if (enabled) handler.enable();
+      else handler.disable();
+    }
+  }, [enabled, map]);
+
+  return null;
+}
+
 interface LocationPickerProps {
   onLocationChange: (location: { lat: number; lng: number } | null) => void;
   initialLat: number;
@@ -83,6 +110,9 @@ export default function LocationPicker({
     seq: number;
   } | null>(null);
   const [locateFailed, setLocateFailed] = useState(false);
+  // The map only takes over drag/zoom = gestures once the customer opts in,
+  // so page scrolling over it still scrolls the form.
+  const [interactive, setInteractive] = useState(false);
 
   // Tell the parent about the current pin. The parent owns delivery pricing.
   useEffect(() => {
@@ -124,29 +154,71 @@ export default function LocationPicker({
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="flex items-center gap-1.5 rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-60"
+          className="flex min-h-11 items-center gap-1.5 rounded-lg bg-gray-100 px-3 text-xs font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-60 sm:min-h-9"
         >
           <LocateFixed className="h-3.5 w-3.5" />
           {locating ? t("locating") : t("useMyLocation")}
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-gray-200">
+      {/* Scroll/drag are off until the customer taps the map. Without this a
+          finger that starts scrolling over the map pans it instead, so on a
+          phone the checkout page feels stuck. Tapping "Use map" hands control
+          to the map; the button below releases it again. */}
+      <div
+        className={`relative overflow-hidden rounded-lg border border-gray-200 transition-colors ${
+          interactive ? "ring-2 ring-emerald-500 ring-offset-1" : ""
+        }`}
+      >
         <MapContainer
           center={[initialLat, initialLng]}
           zoom={13}
-          style={{ height: 300, width: "100%" }}
-          scrollWheelZoom
+          // Height comes from the class, not inline style, so the responsive
+          // h-64 / sm:h-[300px] sizing actually applies.
+          className="h-64 w-full sm:h-[300px]"
+          dragging={false}
+          scrollWheelZoom={false}
+          doubleClickZoom={false}
+          touchZoom={false}
+          boxZoom={false}
+          keyboard={false}
         >
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
+          <GestureGate enabled={interactive} />
           <MapClickHandler onClick={(lat, lng) => setPosition([lat, lng])} />
           <Recenter target={target} />
           {position && <Marker position={position} />}
         </MapContainer>
+
+        {!interactive && (
+          <button
+            type="button"
+            onClick={() => setInteractive(true)}
+            // `z-[900]` is required: Leaflet's tile/overlay panes and controls
+            // run up to z-index 800 inside the map container, so a default
+            // positioned sibling would sit *under* the tiles and never be hit.
+            className="absolute inset-0 z-[900] flex items-start justify-center bg-transparent pt-3"
+            aria-label={t("useMap")}
+          >
+            <span className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm ring-1 ring-emerald-200">
+              {t("useMap")}
+            </span>
+          </button>
+        )}
       </div>
+
+      {interactive && (
+        <button
+          type="button"
+          onClick={() => setInteractive(false)}
+          className="min-h-10 text-xs font-medium text-emerald-700 hover:text-emerald-800"
+        >
+          {t("lockMap")}
+        </button>
+      )}
 
       {locateFailed && (
         <p className="text-xs text-red-600" role="alert">

@@ -3,6 +3,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Keep native controls (form fields, scrollbars, autofill) light: every
+     surface in this app is explicitly light, so a dark UA theme would fight it. */
+  color-scheme: light;
+  /* Notch / rounded-corner padding. Zero on devices without a safe area. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 
 @theme inline {
@@ -13,19 +21,55 @@
   --font-mono: ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  /* Stops iOS from re-flowing the page under the notch when the URL bar hides. */
+  -webkit-text-size-adjust: 100%;
+  /* Respect the home indicator and rounded corners without shifting desktop;
+     both resolve to 0 on devices without a safe area. */
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 }
 
 .nepali {
   font-family: var(--font-devanagari);
+}
+
+/* Mobile ergonomics -------------------------------------------------------- */
+
+/*
+ * iOS Safari zooms the whole page when a focused field's font-size is under
+ * 16px, then leaves it zoomed after blur. Every customer-facing field is
+ * therefore 16px on touch screens and only shrinks on larger viewports.
+ *
+ * `!important` is load-bearing: Tailwind's `text-sm` utility sits in the
+ * utilities layer and would otherwise win over this plain element selector.
+ */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/*
+ * Leaflet's zoom buttons ship at 30px and its attribution links at ~14px, both
+ * below a comfortable thumb target. Leaflet styles its controls with fairly
+ * specific selectors, so these are scoped and !important-ed rather than fighting
+ * specificity order.
+ */
+.leaflet-touch .leaflet-bar a,
+.leaflet-bar a {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  font-size: 20px !important;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  display: inline-block;
+  padding: 6px 0;
 }

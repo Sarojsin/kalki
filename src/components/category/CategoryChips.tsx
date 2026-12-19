@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/navigation";
+import { imageSrc } from "@/lib/images";
 
 export interface CategoryChipData {
   _id: string;
@@ -21,7 +22,7 @@ export default function CategoryChips({
   locale: string;
 }) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
+    <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
       {categories.map((category) => {
         const name =
           locale === "ne" && category.name_ne
@@ -32,12 +33,12 @@ export default function CategoryChips({
           <Link
             key={category._id}
             href={`/category/${category.slug}`}
-            className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-emerald-900 transition hover:border-emerald-400 hover:bg-emerald-700 hover:text-white"
+            className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-white/80 px-3 text-xs font-medium text-emerald-900 transition hover:border-emerald-400 hover:bg-emerald-700 hover:text-white sm:min-h-9"
           >
             {category.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={category.imageUrl}
+                src={imageSrc(category.imageUrl, 96)}
                 alt=""
                 className="h-5 w-5 rounded-full object-cover"
                 loading="lazy"

@@ -8,6 +8,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { getCategoryById, getProductBySlugOrId } from "@/lib/catalog";
 import { formatRs } from "@/lib/format";
+import { imageSrc, DETAIL_WIDTH } from "@/lib/images";
 import {
   breadcrumbJsonLd,
   localePath,
@@ -100,20 +101,22 @@ export default async function ProductPage({
 
       <Breadcrumbs items={crumbs} />
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
           {product.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={product.imageUrl}
+              src={imageSrc(product.imageUrl, DETAIL_WIDTH)}
               alt={`${name}${product.unit ? ` (${product.unit})` : ""} - Kalki Store`}
               width={640}
               height={640}
               decoding="async"
-              className="h-80 w-full object-cover"
+              // `contain` on a square canvas keeps wide packs (gas cylinder)
+              // and tall bottles (2 L oil) whole instead of cropping the label.
+              className="aspect-square h-auto w-full object-contain p-4 sm:p-6"
             />
           ) : (
-            <div className="flex h-80 items-center justify-center text-sm text-gray-500">
+            <div className="flex aspect-square items-center justify-center text-sm text-gray-500">
               {t("noImage")}
             </div>
           )}
