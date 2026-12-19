@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { CartProvider } from "@/context/CartContext";
 import { CatalogViewProvider } from "@/context/CatalogViewContext";
 import Header from "@/components/header/Header";
+import { DeliveryDialogProvider } from "@/components/delivery/DeliveryDialogProvider";
 import Footer from "@/components/footer/Footer";
 import { SITE_URL, openGraphFor, twitterFor } from "@/lib/seo";
 import { fontClasses, latinFontClasses } from "../../fonts";
@@ -126,19 +127,23 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <CartProvider>
             <CatalogViewProvider>
-              <Header />
-              <main className="flex-1">{children}</main>
-              <Footer
-                whatsapp={whatsapp}
-                telegram={telegram}
-                phone={phone}
-                email={email}
-                address={address}
-                mapsUrl={mapsUrl}
-                facebookUrl={facebookUrl}
-                instagramUrl={instagramUrl}
-                radiusKm={radiusKm}
-              />
+              {/* One delivery checker dialog per page; the header button, the
+                  product-page row and the cart row all open this instance. */}
+              <DeliveryDialogProvider>
+                <Header />
+                <main className="flex-1">{children}</main>
+                <Footer
+                  whatsapp={whatsapp}
+                  telegram={telegram}
+                  phone={phone}
+                  email={email}
+                  address={address}
+                  mapsUrl={mapsUrl}
+                  facebookUrl={facebookUrl}
+                  instagramUrl={instagramUrl}
+                  radiusKm={radiusKm}
+                />
+              </DeliveryDialogProvider>
             </CatalogViewProvider>
           </CartProvider>
         </NextIntlClientProvider>

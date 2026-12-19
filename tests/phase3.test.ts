@@ -86,6 +86,9 @@ describe("FAQ copy", () => {
       "locationError",
       "savedHint",
       "clear",
+      "statusYes",
+      "statusNo",
+      "close",
     ];
     for (const locale of [en, ne] as const) {
       for (const key of required) {

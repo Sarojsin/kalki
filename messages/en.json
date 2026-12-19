@@ -438,6 +438,9 @@
     "detailOutside": "You are {km} km away. We deliver up to {radius} km from the shop.",
     "locationError": "We could not read your location. Please choose your spot on the map.",
     "savedHint": "Saved for checkout.",
-    "clear": "Change area"
+    "clear": "Change area",
+    "statusYes": "We deliver to you · {km} km",
+    "statusNo": "Outside delivery area",
+    "close": "Close"
   }
 }

@@ -8,7 +8,7 @@ import { formatRs } from "@/lib/format";
 import { imageSrc, THUMB_WIDTH } from "@/lib/images";
 import { isLpgProduct } from "@/lib/lpg";
 import { useDeliveryQuote } from "@/hooks/useDeliveryQuote";
-import DeliveryCheck from "@/components/delivery/DeliveryCheck";
+import DeliveryStatusButton from "@/components/delivery/DeliveryStatusButton";
 import { LpgInlineNote } from "@/components/product/LpgNote";
 
 export default function CartView() {
@@ -133,7 +133,9 @@ export default function CartView() {
         </div>
       )}
 
-      <DeliveryCheck variant="inline" />
+      {/* The fee above is already the real number when a pin is saved; this row
+          is for the customer who has not checked yet. */}
+      <DeliveryStatusButton variant="panel" />
 
       <div className="rounded-xl border border-gray-200 bg-white p-5">
         <div className="flex items-center justify-between text-base font-bold text-gray-900">

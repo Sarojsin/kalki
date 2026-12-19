@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import AddToCartButton from "@/components/product/AddToCartButton";
-import DeliveryCheck from "@/components/delivery/DeliveryCheck";
+import DeliveryStatusButton from "@/components/delivery/DeliveryStatusButton";
 import { LpgInlineNote } from "@/components/product/LpgNote";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -186,10 +186,10 @@ export default async function ProductPage({
             <AddToCartButton product={product} />
           </div>
 
-          {/* The same checker as the home page, right where the decision is
-              made. It reuses the saved pin, so the answer is already there for
-              a returning customer. */}
-          <DeliveryCheck variant="inline" />
+          {/* One compact row instead of the full checker: the answer is one tap
+              away, and the product page stays about the product. It reads the
+              same live radius and fee the dialog does. */}
+          <DeliveryStatusButton variant="panel" />
         </div>
       </div>
     </div>

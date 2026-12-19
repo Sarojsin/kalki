@@ -16,13 +16,13 @@ import { clearPin, savePin, useSavedPin } from "@/lib/savedPin";
 import { useDeliveryQuote } from "@/hooks/useDeliveryQuote";
 
 // Leaflet is ~150 KB and cannot render on the server. Loading it only when the
-// customer asks to choose a spot keeps the home page light.
+// customer asks to choose a spot keeps every page it appears on light.
 const LocationPicker = dynamic(
   () => import("@/components/map/LocationPicker"),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-64 w-full items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-500">
+      <div className="flex h-56 w-full items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-500">
         Loading map…
       </div>
     ),
@@ -30,19 +30,18 @@ const LocationPicker = dynamic(
 );
 
 /**
- * "Do we deliver to you?" - the answer is computed from the same settings and
- * the same `calculateDelivery` the checkout uses, so the number shown here can
- * never disagree with the fee charged later.
+ * The body of the "Do we deliver to you?" dialog.
  *
- * The pin is remembered (see `savedPin`), so checking on the home page saves the
- * customer from dropping it again at checkout.
+ * Everything it shows is read live: the radius, the distance tiers and the
+ * free-delivery threshold come from the delivery settings the owner edits in
+ * admin, so changing a fee there changes this answer without a rebuild. The
+ * distance and fee are computed with the same `calculateDelivery` the checkout
+ * uses, so the number shown here can never disagree with the fee charged later.
+ *
+ * The pin is remembered (see `savedPin`), so answering this once is enough for
+ * cart and checkout.
  */
-export default function DeliveryCheck({
-  variant = "card",
-}: {
-  /** `card` is the home-page panel; `inline` sits beside cart / add to cart. */
-  variant?: "card" | "inline";
-}) {
+export default function DeliveryCheck() {
   const t = useTranslations("deliveryCheck");
   const { itemsTotal } = useCart();
   const savedPin = useSavedPin();
@@ -83,45 +82,13 @@ export default function DeliveryCheck({
     []
   );
 
-  const isCard = variant === "card";
-
   return (
-    <div
-      className={
-        isCard
-          ? "rounded-xl border border-emerald-200 bg-white p-4 sm:p-5"
-          : "rounded-xl border border-gray-200 bg-white p-3 sm:p-4"
-      }
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h2
-          className={`flex items-center gap-2 font-bold text-gray-900 ${
-            isCard ? "text-base" : "text-sm"
-          }`}
-        >
-          <MapPin className="h-4 w-4 shrink-0 text-emerald-600" />
-          {t("title")}
-        </h2>
-        {savedPin && (
-          // Small and unobtrusive: clearing the pin is rare, but a wrong saved
-          // pin would otherwise follow the customer to every page.
-          <button
-            type="button"
-            onClick={clearPin}
-            className="inline-flex min-h-11 items-center text-xs font-medium text-gray-400 hover:text-red-600"
-          >
-            {t("clear")}
-          </button>
-        )}
-      </div>
-
-      {isCard && (
-        <p className="mt-1 text-xs leading-relaxed text-gray-600 sm:text-sm">
-          {config
-            ? t("subtitle", { radius: config.delivery.maxRadiusKm })
-            : t("subtitleGeneric")}
-        </p>
-      )}
+    <div>
+      <p className="text-xs leading-relaxed text-gray-600 sm:text-sm">
+        {config
+          ? t("subtitle", { radius: config.delivery.maxRadiusKm })
+          : t("subtitleGeneric")}
+      </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button
@@ -153,6 +120,7 @@ export default function DeliveryCheck({
             initialLat={savedPin?.lat ?? config.store.lat}
             initialLng={savedPin?.lng ?? config.store.lng}
             initialPosition={savedPin ?? null}
+            mapClassName="h-56 w-full sm:h-64"
             onLocationChange={handleMapPin}
           />
         </div>
@@ -203,10 +171,19 @@ export default function DeliveryCheck({
                   radius: config?.delivery.maxRadiusKm ?? 0,
                 })}
           </p>
-          {isCard && (
-            <p className="mt-1 pl-[22px] text-[11px] opacity-70">
-              {t("savedHint")}
-            </p>
+          {savedPin && (
+            <div className="mt-2 flex items-center justify-between gap-2 pl-[22px]">
+              <span className="text-[11px] opacity-70">{t("savedHint")}</span>
+              {/* Clearing is rare, but a wrong saved pin would otherwise follow
+                  the customer to every page. */}
+              <button
+                type="button"
+                onClick={clearPin}
+                className="text-[11px] font-medium underline underline-offset-2 hover:text-red-700"
+              >
+                {t("clear")}
+              </button>
+            </div>
           )}
         </div>
       )}

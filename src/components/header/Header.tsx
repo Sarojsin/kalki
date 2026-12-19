@@ -8,6 +8,7 @@ import { Menu, X, ShoppingCart, Search, Home, Store } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 import HeaderSearch from "./HeaderSearch";
+import DeliveryStatusButton from "@/components/delivery/DeliveryStatusButton";
 
 /** Phone-sized icon button: 44px hit area, the minimum comfortable tap target. */
 const iconButton =
@@ -76,6 +77,15 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1">
+          {/* Desktop: full label, right before the language switcher. */}
+          <div className="hidden lg:block">
+            <DeliveryStatusButton variant="pill" />
+          </div>
+          {/* Tablet: the label does not fit beside the language pill at 768. */}
+          <div className="hidden md:block lg:hidden">
+            <DeliveryStatusButton variant="icon" />
+          </div>
+
           <div className="hidden md:block">
             <LanguageSwitcher />
           </div>
@@ -141,6 +151,12 @@ export default function Header() {
               >
                 <ShoppingCart className="h-4 w-4" /> {t("cart")}
               </Link>
+              {/* The header button is icon-only on a phone, so the drawer
+                  carries the label - and closes itself before opening the
+                  dialog, since two stacked modals would trap focus. */}
+              <div onClick={() => setOpen(false)}>
+                <DeliveryStatusButton variant="drawer" />
+              </div>
             </nav>
             <div className="border-t border-gray-200 p-3">
               <LanguageSwitcher />

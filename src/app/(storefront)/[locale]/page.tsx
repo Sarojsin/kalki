@@ -8,7 +8,6 @@ import CategoryShelf from "@/components/product/CategoryShelf";
 import CatalogViewToggle from "@/components/product/CatalogViewToggle";
 import JsonLd from "@/components/seo/JsonLd";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
-import DeliveryCheck from "@/components/delivery/DeliveryCheck";
 import { LOCAL_AREAS } from "@/lib/localAreas";
 import { FAQ_KEYS } from "@/lib/faqKeys";
 import { imageSrc } from "@/lib/images";
@@ -172,13 +171,6 @@ export default async function HomePage({
       </section>
 
       <div className="mx-auto max-w-[1188px] space-y-10 px-4 py-8 sm:px-8 md:px-12">
-        {/* "Do we deliver to you?" sits right under the hero: it is the first
-            question a new visitor has, and answering it saves them browsing
-            products that cannot reach their house. */}
-        <section>
-          <DeliveryCheck variant="card" />
-        </section>
-
         {/* Promotions */}
         {promotions.length > 0 && (
           <section>
