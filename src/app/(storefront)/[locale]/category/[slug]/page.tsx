@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import ProductCard from "@/components/product/ProductCard";
+import ProductCollection from "@/components/product/ProductCollection";
+import CatalogViewToggle from "@/components/product/CatalogViewToggle";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import {
@@ -81,14 +82,13 @@ export default async function CategoryPage({
           { name },
         ]}
       />
-      <h1 className="mb-6 text-2xl font-bold text-gray-900">{name}</h1>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <h1 className="min-w-0 text-2xl font-bold text-gray-900">{name}</h1>
+        <CatalogViewToggle />
+      </div>
 
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {products.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        </div>
+        <ProductCollection products={products} />
       ) : (
         <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
           {t("empty")}

@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { CartProvider } from "@/context/CartContext";
+import { CatalogViewProvider } from "@/context/CatalogViewContext";
 import Header from "@/components/header/Header";
 import Footer from "@/components/footer/Footer";
 import { SITE_URL, openGraphFor, twitterFor } from "@/lib/seo";
@@ -108,18 +109,20 @@ export default async function LocaleLayout({
       <body className="min-h-full flex flex-col bg-emerald-50 text-gray-900">
         <NextIntlClientProvider>
           <CartProvider>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer
-              whatsapp={whatsapp}
-              telegram={telegram}
-              phone={phone}
-              email={email}
-              address={address}
-              mapsUrl={mapsUrl}
-              facebookUrl={facebookUrl}
-              instagramUrl={instagramUrl}
-            />
+            <CatalogViewProvider>
+              <Header />
+              <main className="flex-1">{children}</main>
+              <Footer
+                whatsapp={whatsapp}
+                telegram={telegram}
+                phone={phone}
+                email={email}
+                address={address}
+                mapsUrl={mapsUrl}
+                facebookUrl={facebookUrl}
+                instagramUrl={instagramUrl}
+              />
+            </CatalogViewProvider>
           </CartProvider>
         </NextIntlClientProvider>
       </body>

@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import CategoryChips from "@/components/category/CategoryChips";
 import { ArrowRight, Search } from "lucide-react";
-import ProductCard from "@/components/product/ProductCard";
+import ProductCollection from "@/components/product/ProductCollection";
 import ProductRail from "@/components/product/ProductRail";
+import CatalogViewToggle from "@/components/product/CatalogViewToggle";
 import JsonLd from "@/components/seo/JsonLd";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 import { LOCAL_AREAS } from "@/lib/localAreas";
@@ -229,25 +230,24 @@ export default async function HomePage({
 
         {/* Products */}
         <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-900">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="min-w-0 truncate text-lg font-bold text-gray-900">
               {featured.length > 0 ? t("featuredProducts") : common("products")}
             </h2>
-            <Link
-              href="/search"
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-700 hover:text-emerald-800"
-            >
-              {common("viewAll")}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="flex shrink-0 items-center gap-2">
+              <CatalogViewToggle />
+              <Link
+                href="/search"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-700 hover:text-emerald-800"
+              >
+                {common("viewAll")}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
 
           {products.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
+            <ProductCollection products={products} />
           ) : (
             <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
               {common("noProducts")}

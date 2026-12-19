@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import CategoryChips from "@/components/category/CategoryChips";
-import ProductCard from "@/components/product/ProductCard";
+import ProductCollection from "@/components/product/ProductCollection";
+import CatalogViewToggle from "@/components/product/CatalogViewToggle";
 import SearchForm from "@/components/search/SearchForm";
 import {
   getActiveCategories,
@@ -52,7 +53,10 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto max-w-[1188px] px-4 py-8 sm:px-8 md:px-12">
-      <h1 className="mb-4 text-2xl font-bold text-gray-900">{t("title")}</h1>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="min-w-0 text-2xl font-bold text-gray-900">{t("title")}</h1>
+        <CatalogViewToggle />
+      </div>
 
       <div className="mb-6 max-w-2xl">
         <SearchForm initialQuery={query} />
@@ -78,11 +82,7 @@ export default async function SearchPage({
               {common("products")}
             </h2>
             {products.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {products.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-              </div>
+              <ProductCollection products={products} />
             ) : (
               <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
                 {common("noProducts")}
@@ -99,11 +99,7 @@ export default async function SearchPage({
           </p>
 
           {products.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
+            <ProductCollection products={products} />
           ) : (
             <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
               {t("noResults")}

@@ -49,6 +49,24 @@
     "whatsappContact": "WhatsApp मा सम्पर्क गर्नुहोस्",
     "language": "भाषा"
   },
+  "catalog": {
+    "grid": "ग्रिड",
+    "list": "सूची",
+    "showGrid": "ग्रिड दृश्य देखाउनुहोस्",
+    "showList": "छिटो सूची देखाउनुहोस्"
+  },
+  "categoryPicker": {
+    "title": "सबै श्रेणीहरू",
+    "all": "सबै",
+    "allProducts": "सबै सामान",
+    "searchPlaceholder": "श्रेणी खोज्नुहोस्",
+    "noResults": "कुनै श्रेणी भेटिएन",
+    "close": "श्रेणी बन्द गर्नुहोस्",
+    "groupStaples": "दैनिक किराना",
+    "groupSnacks": "स्न्याक्स र पेय",
+    "groupHome": "घरायसी र हेरचाह",
+    "groupMore": "अन्य"
+  },
   "nav": {
     "home": "गृहपृष्ठ",
     "shop": "पसल",

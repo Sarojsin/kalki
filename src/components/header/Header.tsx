@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Menu, X, ShoppingCart, Search, Home, Store } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import LanguageSwitcher from "./LanguageSwitcher";
+import HeaderSearch from "./HeaderSearch";
 
 /** Phone-sized icon button: 44px hit area, the minimum comfortable tap target. */
 const iconButton =
@@ -39,7 +40,11 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white pt-[var(--safe-top)]">
       <div className="mx-auto flex max-w-[1188px] items-center justify-between gap-3 px-4 py-2 sm:px-8 md:px-12">
-        <Link href="/" className="flex min-h-11 min-w-0 shrink items-center gap-2">
+        <Link
+          href="/"
+          aria-label="Kalki Store"
+          className="flex min-h-11 min-w-0 shrink items-center gap-2"
+        >
           <Image
             src="/images/brand/logo.jpeg"
             alt=""
@@ -47,10 +52,12 @@ export default function Header() {
             height={32}
             className="h-8 w-8 shrink-0 rounded object-cover"
           />
-          <span className="truncate text-sm font-bold tracking-tight text-gray-900">
+          <span className="hidden truncate text-sm font-bold tracking-tight text-gray-900 sm:inline">
             Kalki Store
           </span>
         </Link>
+
+        <HeaderSearch />
 
         <nav className="hidden items-center gap-1 md:flex">
           <Link
@@ -69,7 +76,9 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1">
-          <LanguageSwitcher />
+          <div className="hidden md:block">
+            <LanguageSwitcher />
+          </div>
 
           <Link href="/cart" className={`relative ${iconButton}`} aria-label={t("cart")}>
             <ShoppingCart className="h-5 w-5" />
@@ -133,6 +142,9 @@ export default function Header() {
                 <ShoppingCart className="h-4 w-4" /> {t("cart")}
               </Link>
             </nav>
+            <div className="border-t border-gray-200 p-3">
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
       )}

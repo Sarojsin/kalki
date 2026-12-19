@@ -49,6 +49,24 @@
     "whatsappContact": "Chat on WhatsApp",
     "language": "Language"
   },
+  "catalog": {
+    "grid": "Grid",
+    "list": "List",
+    "showGrid": "Show grid view",
+    "showList": "Show quick list view"
+  },
+  "categoryPicker": {
+    "title": "All categories",
+    "all": "All",
+    "allProducts": "All products",
+    "searchPlaceholder": "Search categories",
+    "noResults": "No categories found",
+    "close": "Close categories",
+    "groupStaples": "Staples",
+    "groupSnacks": "Snacks & beverages",
+    "groupHome": "Home & care",
+    "groupMore": "More"
+  },
   "nav": {
     "home": "Home",
     "shop": "Shop",
