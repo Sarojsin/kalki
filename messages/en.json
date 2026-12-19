@@ -53,7 +53,8 @@
     "grid": "Grid",
     "list": "List",
     "showGrid": "Show grid view",
-    "showList": "Show quick list view"
+    "showList": "Show quick list view",
+    "showMore": "Show more"
   },
   "categoryPicker": {
     "title": "All categories",

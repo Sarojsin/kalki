@@ -11,14 +11,23 @@ import { useCatalogView } from "@/context/CatalogViewContext";
  * Grid mode: three dense columns on phones, then the established 3/4/5 column
  * desktop layout. List mode: compact rows on phones, but `sm:` overrides in
  * ProductCard turn the same DOM back into the normal desktop cards.
+ *
+ * `mobileVisibleCount` lets a home-page shelf start with one row on a phone
+ * while `sm` and up still render every product it has loaded.
  */
 export default function ProductCollection({
   products,
+  mobileVisibleCount,
 }: {
   products: ProductCardData[];
+  mobileVisibleCount?: number;
 }) {
   const { view } = useCatalogView();
   const isList = view === "list";
+  const limit =
+    typeof mobileVisibleCount === "number"
+      ? Math.max(0, mobileVisibleCount)
+      : products.length;
 
   return (
     <div
@@ -29,13 +38,21 @@ export default function ProductCollection({
           : "grid grid-cols-3 gap-1.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5"
       }
     >
-      {products.map((product) => (
-        <ProductCard
-          key={product._id}
-          product={product}
-          layout={isList ? "row" : "card"}
-        />
-      ))}
+      {products.map((product, index) => {
+        // Phones hide the overflow so a shelf stays one row until "Show more".
+        // `max-sm:` adds nothing at `sm` and up, so desktop classes are exactly
+        // the same as a collection with no limit.
+        const overPhoneLimit = index >= limit;
+
+        return (
+          <ProductCard
+            key={product._id}
+            product={product}
+            layout={isList ? "row" : "card"}
+            className={overPhoneLimit ? "max-sm:hidden" : undefined}
+          />
+        );
+      })}
     </div>
   );
 }

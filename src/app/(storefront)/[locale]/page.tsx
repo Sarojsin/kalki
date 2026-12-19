@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import CategoryChips from "@/components/category/CategoryChips";
 import { ArrowRight, Search } from "lucide-react";
 import ProductCollection from "@/components/product/ProductCollection";
-import ProductRail from "@/components/product/ProductRail";
+import CategoryShelf from "@/components/product/CategoryShelf";
 import CatalogViewToggle from "@/components/product/CatalogViewToggle";
 import JsonLd from "@/components/seo/JsonLd";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
@@ -76,9 +76,9 @@ export default async function HomePage({
 
   const products = featured.length > 0 ? featured : await getLatestProducts(8);
 
-  // First window of every category for the home-page rails. Five matches the
-  // rail's page size, so a phone does not download ten products per shelf that
-  // nobody has scrolled to yet; `next` fetches the following five.
+  // First window of every category shelf. Five fills exactly one row of the
+  // five-column desktop grid; a phone shows only the first three of them, so
+  // the extra two cost almost nothing above the fold.
   const categoryRails = await Promise.all(
     categories.map(async (category) => {
       const window = await getProductsByCategoryPage(category._id, { limit: 5 });
@@ -259,7 +259,7 @@ export default async function HomePage({
         {categoryRails
           .filter((rail) => rail.products.length > 0)
           .map((rail) => (
-            <ProductRail
+            <CategoryShelf
               key={rail.category._id}
               categoryId={rail.category._id}
               name={

@@ -30,9 +30,12 @@ export type ProductCardLayout = "card" | "row";
 export default function ProductCard({
   product,
   layout = "card",
+  className = "",
 }: {
   product: ProductCardData;
   layout?: ProductCardLayout;
+  /** Extra classes from the collection (e.g. phone-only overflow hiding). */
+  className?: string;
 }) {
   const locale = useLocale();
   const t = useTranslations("common");
@@ -82,11 +85,11 @@ export default function ProductCard({
     <Link
       href={`/product/${product.slug || product._id}`}
       data-product-card
-      className={
+      className={`${
         isRow
           ? "group relative flex gap-2 overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50 p-2 transition-shadow hover:shadow-md sm:static sm:flex-col sm:gap-0 sm:p-0"
           : "group flex flex-col overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50 transition-shadow hover:shadow-md"
-      }
+      }${className ? ` ${className}` : ""}`}
     >
       <div
         className={
