@@ -13,6 +13,7 @@ export const FAQ_KEYS = [
   "qrPayment",
   "lpg",
   "orderTracking",
+  "essentials",
   "storeHours",
   "cancelOrder",
 ] as const;

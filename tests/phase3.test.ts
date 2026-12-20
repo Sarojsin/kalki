@@ -99,14 +99,16 @@ describe("FAQ copy", () => {
     expect(Object.keys(ne.faq.items).sort()).toEqual(keys);
   });
 
-  it("does not claim delivery across the whole city", () => {
+  it("keeps delivery claims bounded by the live radius", () => {
     for (const locale of [en, ne]) {
       expect(locale.faq.items.deliveryArea.a).toContain("{radius}");
       expect(locale.faq.items.deliveryArea.a).not.toMatch(/8\s*km/);
       expect(locale.faq.items.lpg.a).toContain("{radius}");
     }
-    expect(en.faq.items.deliveryArea.a).not.toContain("across Kathmandu");
-    expect(ne.faq.items.deliveryArea.a).not.toContain("काठमाडौंभरि");
+    // The service area is Kathmandu & Lalitpur, but always qualified by the
+    // live radius from the Machhegaun shop rather than an open-ended claim.
+    expect(en.faq.items.deliveryArea.a).toContain("within {radius} km");
+    expect(ne.faq.items.deliveryArea.a).toContain("{radius} किमीभित्र");
   });
 
   it("offers every placeholder the pages pass", () => {

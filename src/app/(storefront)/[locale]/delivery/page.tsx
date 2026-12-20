@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CreditCard, MapPinned, PackageCheck, QrCode, ShoppingCart, Truck } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { formatRs } from "@/lib/format";
+import { getActiveCategories } from "@/lib/catalog";
+import { LOCAL_AREAS } from "@/lib/localAreas";
 import { openGraphFor, pageAlternates, twitterFor } from "@/lib/seo";
 import {
   DEFAULT_DELIVERY_SETTINGS,
@@ -36,7 +39,25 @@ export default async function DeliveryPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("delivery");
+  const [t, categories] = await Promise.all([
+    getTranslations("delivery"),
+    getActiveCategories(),
+  ]);
+  const isNe = locale === "ne";
+
+  const KEY_CATEGORY_SLUGS = [
+    "gas",
+    "rice",
+    "grocery",
+    "oil-ghee",
+    "household-cleaning",
+    "spices-masala",
+    "personal-care",
+    "snacks",
+  ];
+  const keyCategories = KEY_CATEGORY_SLUGS.map((slug) =>
+    categories.find((category) => category.slug === slug)
+  ).filter((category): category is (typeof categories)[number] => Boolean(category));
 
   let delivery: DeliverySettingsInput = DEFAULT_DELIVERY_SETTINGS;
   try {
@@ -68,6 +89,51 @@ export default async function DeliveryPage({
             : t("freeDeliveryRadiusOnly", { radius: delivery.maxRadiusKm })}
         </p>
       </section>
+
+      <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+          <MapPinned className="h-5 w-5 text-emerald-600" />
+          {t("areasTitle")}
+        </h2>
+        <p className="mt-2 text-sm text-gray-600">{t("areasNote")}</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {LOCAL_AREAS.map((area) => (
+            <li key={area.slug}>
+              <Link
+                href={`/grocery-delivery/${area.slug}`}
+                className="inline-block rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-sm text-emerald-700 hover:bg-emerald-50"
+              >
+                {isNe ? area.name_ne : area.name_en}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {keyCategories.length > 0 && (
+        <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+          <h2 className="text-lg font-bold text-gray-900">
+            {t("categoriesTitle")}
+          </h2>
+          <p className="mt-2 text-sm text-gray-600">
+            {t("categoriesNote")}
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {keyCategories.map((category) => (
+              <li key={category._id}>
+                <Link
+                  href={`/category/${category.slug}`}
+                  className="inline-block rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
+                >
+                  {isNe && category.name_ne
+                    ? category.name_ne
+                    : category.name_en}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">

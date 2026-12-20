@@ -3,6 +3,7 @@ import {
   absoluteUrl,
   categorySeo,
   homeSeo,
+  itemListJsonLd,
   languageAlternates,
   localBusinessJsonLd,
   productJsonLd,
@@ -75,19 +76,39 @@ describe("productSeo", () => {
 });
 
 describe("categorySeo", () => {
-  it("targets the local query and the brand", () => {
+  it("uses the hand-written landing copy for known household categories", () => {
+    const seo = categorySeo({ name_en: "Gas", slug: "gas" }, "en", 14);
+    expect(seo.title).toContain("LPG Gas");
+    expect(seo.title).toContain("Kathmandu");
+    expect(seo.title).toContain("Lalitpur");
+    expect(seo.title.length).toBeLessThanOrEqual(60);
+    expect(seo.description).toContain("14 km");
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it("falls back to a local query for unknown categories", () => {
     const seo = categorySeo({ name_en: "Spices & Masala" }, "en");
-    expect(seo.title).toContain("Spices & Masala Online in Kathmandu");
+    expect(seo.title).toContain("Spices & Masala Delivery in Kathmandu");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.description.length).toBeLessThanOrEqual(155);
   });
 });
 
 describe("homeSeo", () => {
-  it("leads with the local intent", () => {
-    expect(homeSeo("en").title).toContain("Machhegaun");
-    expect(homeSeo("en").title.length).toBeLessThanOrEqual(60);
-    expect(homeSeo("ne").title).toContain("मच्छेगाउँ");
+  it("leads with Kathmandu & Lalitpur and household keywords", () => {
+    const en = homeSeo("en", 14);
+    expect(en.title).toContain("Kathmandu");
+    expect(en.title).toContain("Lalitpur");
+    expect(en.title).toContain("Grocery");
+    expect(en.title.length).toBeLessThanOrEqual(60);
+    expect(en.description).toContain("14 km");
+    expect(en.description.length).toBeLessThanOrEqual(155);
+
+    const ne = homeSeo("ne", 14);
+    expect(ne.title).toContain("काठमाडौं");
+    expect(ne.title).toContain("ललितपुर");
+    expect(ne.title.length).toBeLessThanOrEqual(60);
+    expect(ne.description.length).toBeLessThanOrEqual(155);
   });
 });
 
@@ -108,6 +129,61 @@ describe("localBusinessJsonLd", () => {
       telephone: string;
     };
     expect(data.telephone).toBe("+977-9820243416");
+  });
+
+  it("covers Kathmandu, Lalitpur and the neighbourhood pages", () => {
+    const data = localBusinessJsonLd() as {
+      areaServed: { "@type": string; name: string }[];
+    };
+    const names = data.areaServed.map((area) => area.name);
+    expect(names).toContain("Kathmandu");
+    expect(names).toContain("Lalitpur");
+    expect(names).toContain("Kathmandu Valley");
+    expect(names).toContain("Kalanki");
+    expect(names).toContain("Baneshwor");
+    expect(names).toContain("Lagankhel");
+    expect(names).toContain("Chabahil");
+  });
+
+  it("emits an offer catalog when categories are supplied", () => {
+    const data = localBusinessJsonLd(undefined, undefined, undefined, [
+      { name: "Gas", url: "https://kalkistore.live/category/gas" },
+      { name: "Rice", url: "https://kalkistore.live/category/rice" },
+    ]) as {
+      hasOfferCatalog?: {
+        "@type": string;
+        itemListElement: { itemOffered: { name: string; url: string } }[];
+      };
+    };
+    expect(data.hasOfferCatalog?.["@type"]).toBe("OfferCatalog");
+    expect(data.hasOfferCatalog?.itemListElement).toHaveLength(2);
+    expect(data.hasOfferCatalog?.itemListElement[0].itemOffered.name).toBe("Gas");
+    expect(data.hasOfferCatalog?.itemListElement[1].itemOffered.url).toBe(
+      "https://kalkistore.live/category/rice"
+    );
+  });
+});
+
+describe("itemListJsonLd", () => {
+  it("wraps the visible products in a CollectionPage ItemList", () => {
+    const data = itemListJsonLd({
+      name: "LPG Gas Cylinder Delivery in Kathmandu & Lalitpur",
+      description: "Gas refills",
+      url: "https://kalkistore.live/category/gas",
+      locale: "en",
+      items: [
+        { name: "Nepal Gas", url: "https://kalkistore.live/product/nepal-gas" },
+        { name: "Sai Baba Gas", url: "https://kalkistore.live/product/sai-baba-gas" },
+      ],
+    }) as {
+      "@type": string;
+      mainEntity: { "@type": string; numberOfItems: number; itemListElement: { position: number; name: string }[] };
+    };
+    expect(data["@type"]).toBe("CollectionPage");
+    expect(data.mainEntity["@type"]).toBe("ItemList");
+    expect(data.mainEntity.numberOfItems).toBe(2);
+    expect(data.mainEntity.itemListElement[1].position).toBe(2);
+    expect(data.mainEntity.itemListElement[0].name).toBe("Nepal Gas");
   });
 });
 
@@ -147,5 +223,10 @@ describe("productJsonLd", () => {
       offers: { availability: string };
     };
     expect(data.offers.availability).toBe("https://schema.org/OutOfStock");
+  });
+
+  it("includes the category when one is supplied", () => {
+    const data = productJsonLd(product, "en", "Gas") as { category?: string };
+    expect(data.category).toBe("Gas");
   });
 });

@@ -142,7 +142,7 @@ export default function Footer({
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-600">
             {t("areas")}
           </p>
-          <ul className="space-y-1 text-gray-600">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-gray-600">
             {LOCAL_AREAS.map((area) => (
               <li key={area.slug}>
                 <Link
@@ -225,7 +225,7 @@ export default function Footer({
       </div>
 
       <div className="border-t border-gray-200 py-4 text-center text-xs text-gray-500">
-        Â© {year} {SITE_NAME}. {t("rights")}
+        © {year} {SITE_NAME}. {t("rights")}
       </div>
     </footer>
   );

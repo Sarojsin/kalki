@@ -1,5 +1,7 @@
 import { getEnvStoreCoords, type StoreCoords } from "./config";
 import type { StoreHours } from "./storeHours";
+import { fillRadius, getCategoryContent } from "./categoryContent";
+import { LOCAL_AREAS } from "./localAreas";
 
 export const SITE_NAME = "Kalki Store";
 
@@ -128,6 +130,7 @@ export function productSeo(
 export interface SeoCategoryInput {
   name_en: string;
   name_ne?: string;
+  slug?: string;
 }
 
 /** Title and description for a category listing. */
@@ -138,18 +141,33 @@ export function categorySeo(
 ) {
   const isNe = locale === "ne" && category.name_ne;
   const name = isNe ? category.name_ne! : category.name_en;
+  const content = category.slug ? getCategoryContent(category.slug) : undefined;
+  const radius = radiusKm ?? 8;
+
+  // Hand-written landing copy wins; it targets "gas delivery Kathmandu &
+  // Lalitpur" instead of the old generic "Gas online in Kathmandu" title.
+  if (content) {
+    const rawTitle = isNe ? content.title_ne : content.title_en;
+    const rawDescription = isNe
+      ? content.description_ne
+      : content.description_en;
+    return {
+      title: truncate(fillRadius(rawTitle, radius), TITLE_MAX),
+      description: truncate(fillRadius(rawDescription, radius), DESCRIPTION_MAX),
+    };
+  }
 
   const brand = " | Kalki Store";
   const core = isNe
-    ? `${name} - काठमाडौंमा छिटो डेलिभरी`
-    : `${name} Online in Kathmandu - Fast Delivery`;
+    ? `${name} - काठमाडौं र ललितपुरमा डेलिभरी`
+    : `${name} Delivery in Kathmandu & Lalitpur`;
 
   const deliveryEn = radiusKm
-    ? `Home delivery within ${radiusKm} km of our Machhegaun shop, cash on delivery or eSewa QR payment.`
-    : "Home delivery from our Machhegaun shop, cash on delivery or eSewa QR payment.";
+    ? `Home delivery within ${radiusKm} km of our Machhegaun shop across Kathmandu & Lalitpur, cash or QR payment.`
+    : "Home delivery across Kathmandu & Lalitpur from our Machhegaun shop, cash or QR payment.";
   const deliveryNe = radiusKm
-    ? `मच्छेगाउँ पसलबाट ${radiusKm} किमीभित्र घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।`
-    : "मच्छेगाउँ पसलबाट घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।";
+    ? `मच्छेगाउँ पसलबाट ${radiusKm} किमीभित्र काठमाडौं र ललितपुरभरि घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।`
+    : "मच्छेगाउँ पसलबाट काठमाडौं र ललितपुरभरि घरैमा डेलिभरी, नगद वा QR भुक्तानी - Kalki Store।";
 
   return {
     title:
@@ -159,7 +177,7 @@ export function categorySeo(
     description: truncate(
       isNe
         ? `${name} अनलाइन किन्नुहोस्। ${deliveryNe}`
-        : `Shop ${name} online in Kathmandu. ${deliveryEn}`,
+        : `Shop ${name} online in Kathmandu & Lalitpur. ${deliveryEn}`,
       DESCRIPTION_MAX
     ),
   };
@@ -167,22 +185,25 @@ export function categorySeo(
 
 /** Title and description for the storefront home page. */
 export function homeSeo(locale: string, radiusKm?: number) {
+  const radius = radiusKm ?? 8;
   return locale === "ne"
     ? {
-        title: "मच्छेगाउँ र कीर्तिपुरमा किराना डेलिभरी | Kalki Store",
+        title: truncate(
+          "काठमाडौं र ललितपुरमा किराना, ग्यास र चामल डेलिभरी | Kalki Store",
+          TITLE_MAX
+        ),
         description: truncate(
-          radiusKm
-            ? `मच्छेगाउँ, कीर्तिपुर र आसपासका क्षेत्रमा — मच्छेगाउँ पसलबाट ${radiusKm} किमीभित्र ताजा किराना, ग्यास, चामल र दैनिक सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।`
-            : "मच्छेगाउँ, कीर्तिपुर र आसपासका क्षेत्रमा ताजा किराना, ग्यास, चामल र दैनिक सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी - Kalki Store।",
+          `काठमाडौं र ललितपुरभरि — मच्छेगाउँ पसलबाट ${radius} किमीभित्र किराना, ग्यास, चामल, दाल र घरायसी सामान घरैमा डेलिभरी। नगद वा QR भुक्तानी।`,
           DESCRIPTION_MAX
         ),
       }
     : {
-        title: "Grocery Delivery in Machhegaun & Kirtipur | Kalki Store",
+        title: truncate(
+          "Grocery, Gas, Rice & Dal Delivery in Kathmandu & Lalitpur",
+          TITLE_MAX
+        ),
         description: truncate(
-          radiusKm
-            ? `Fresh groceries, LPG gas, rice and daily essentials delivered in Machhegaun and Kirtipur within ${radiusKm} km of our shop. Cash or QR payment.`
-            : "Fresh groceries, LPG gas, rice and daily essentials delivered in Machhegaun and Kirtipur. Cash or QR payment.",
+          `Grocery, LPG gas, rice and dal delivered across Kathmandu & Lalitpur within ${radius} km of our Machhegaun shop. Cash on delivery or QR payment.`,
           DESCRIPTION_MAX
         ),
       };
@@ -298,8 +319,13 @@ export interface StoreContactOverride {
   instagramUrl?: string;
 }
 
-/** Neighbourhoods the shop delivers to, used by LocalBusiness structured data. */
-const AREA_SERVED = ["Machhegaun", "Kirtipur", "Chobhar", "Chandragiri"];
+/**
+ * Cities, valley and neighbourhoods the shop delivers to, used by
+ * LocalBusiness structured data. The neighbourhood list is the same one the
+ * local landing pages are built from, so adding an area page automatically
+ * extends areaServed.
+ */
+const AREA_SERVED = LOCAL_AREAS.map((area) => area.name_en);
 
 /**
  * Schema.org expects an international phone number. The admin profile stores
@@ -316,7 +342,8 @@ function normalizePhone(phone: string): string {
 export function localBusinessJsonLd(
   storeHours?: StoreHours,
   contact?: StoreContactOverride,
-  geo: StoreCoords = getEnvStoreCoords()
+  geo: StoreCoords = getEnvStoreCoords(),
+  catalog?: { name: string; url: string }[]
 ) {
   const phone = contact?.phone || SITE_CONTACT.phone;
   const email = contact?.email || SITE_CONTACT.email;
@@ -351,8 +378,25 @@ export function localBusinessJsonLd(
     paymentAccepted: "Cash, QR code",
     areaServed: [
       { "@type": "City", name: "Kathmandu" },
+      { "@type": "City", name: "Lalitpur" },
+      { "@type": "AdministrativeArea", name: "Kathmandu Valley" },
       ...AREA_SERVED.map((name) => ({ "@type": "Place", name })),
     ],
+    hasOfferCatalog:
+      catalog && catalog.length > 0
+        ? {
+            "@type": "OfferCatalog",
+            name: "Grocery, gas and household essentials",
+            itemListElement: catalog.map((item) => ({
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: item.name,
+                url: item.url,
+              },
+            })),
+          }
+        : undefined,
     hasMap: contact?.mapsUrl || undefined,
     sameAs: sameAs.length > 0 ? sameAs : undefined,
     address: {
@@ -403,7 +447,11 @@ export interface SeoProduct {
   inStock: boolean;
 }
 
-export function productJsonLd(product: SeoProduct, locale: string) {
+export function productJsonLd(
+  product: SeoProduct,
+  locale: string,
+  category?: string
+) {
   const name =
     locale === "ne" && product.name_ne ? product.name_ne : product.name_en;
   const description =
@@ -419,6 +467,7 @@ export function productJsonLd(product: SeoProduct, locale: string) {
     "@type": "Product",
     name,
     description,
+    category: category || undefined,
     sku: product._id,
     url,
     // Schema.org wants an absolute image URL; catalogue images are relative.
@@ -434,6 +483,40 @@ export function productJsonLd(product: SeoProduct, locale: string) {
         : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: SITE_NAME },
+    },
+  };
+}
+
+/** CollectionPage + ItemList for category and other product listings. */
+export function itemListJsonLd({
+  name,
+  description,
+  url,
+  locale,
+  items,
+}: {
+  name: string;
+  description?: string;
+  url: string;
+  locale: string;
+  items: { name: string; url: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description: description || undefined,
+    url,
+    inLanguage: locale,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        url: item.url,
+      })),
     },
   };
 }

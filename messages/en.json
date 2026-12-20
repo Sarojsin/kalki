@@ -79,14 +79,16 @@
     "closeMenu": "Close menu"
   },
   "home": {
-    "heroTitle": "Fresh groceries delivered to your door",
-    "heroSubtitle": "Quality products at fair prices, delivered within {radius} km of our Machhegaun shop.",
+    "heroTitle": "Grocery, LPG gas, rice & dal delivery in Kathmandu & Lalitpur",
+    "heroSubtitle": "Fresh household essentials at fair prices, delivered within {radius} km of our Machhegaun shop.",
     "shopNow": "Shop now",
     "featuredProducts": "Featured products",
     "promotions": "Offers",
     "browseCategories": "Browse categories",
     "noCategories": "Categories are coming soon",
-    "onSale": "On sale"
+    "onSale": "On sale",
+    "whatWeDeliverTitle": "What we deliver",
+    "whatWeDeliverIntro": "From LPG gas refills and rice to dal, cooking oil, spices and cleaning supplies, we deliver household essentials across Kathmandu and Lalitpur within {radius} km."
   },
   "cart": {
     "title": "Your cart",
@@ -149,12 +151,21 @@
     "noImage": "No image",
     "added": "Added to cart",
     "lpgBadge": "Exchange",
-    "lpgNote": "LPG refill: give the rider your empty cylinder when the new one arrives. The price is for the refill, not a new cylinder."
+    "lpgNote": "LPG refill: give the rider your empty cylinder when the new one arrives. The price is for the refill, not a new cylinder.",
+    "relatedTitle": "Related products",
+    "deliveryLine": "Home delivery across Kathmandu & Lalitpur within {radius} km of our Machhegaun shop."
   },
   "category": {
     "title": "Category",
     "empty": "No products in this category yet.",
-    "notFound": "Category not found"
+    "notFound": "Category not found",
+    "deliveryLine": "Home delivery across Kathmandu & Lalitpur within {radius} km of our Machhegaun shop. Cash on delivery or QR payment.",
+    "faqTitle": "Questions about {category} delivery",
+    "areasTitle": "Delivery areas in Kathmandu & Lalitpur",
+    "areasNote": "We deliver to these neighbourhoods and nearby lanes. Drop your pin at checkout to confirm your address.",
+    "deliveryInfo": "Delivery fees & areas",
+    "browseOther": "Browse other categories",
+    "productsCount": "{count, plural, =1 {1 product} other {# products}}"
   },
   "order": {
     "title": "Order confirmation",
@@ -230,7 +241,7 @@
     "submit": "Search"
   },
   "footer": {
-    "tagline": "Your neighbourhood departmental store in Machhegaun, delivering daily essentials within {radius} km.",
+    "tagline": "Your neighbourhood departmental store in Machhegaun, delivering daily essentials across Kathmandu & Lalitpur within {radius} km.",
     "pages": "Pages",
     "about": "About us",
     "delivery": "Delivery",
@@ -244,7 +255,7 @@
   },
   "about": {
     "title": "About us",
-    "metaDescription": "Kalki Store is your trusted neighborhood departmental store in Machhegaun, Kathmandu, delivering groceries, household essentials, personal care and daily necessities within {radius} km.",
+    "metaDescription": "Kalki Store is your trusted neighborhood departmental store in Machhegaun, Kathmandu, delivering groceries, LPG gas, rice, household essentials and personal care across Kathmandu & Lalitpur within {radius} km.",
     "tagline": "Your everyday needs, delivered to your doorstep!",
     "welcome": "Welcome to Kalki Store, your trusted neighborhood destination for everyday essentials. We are dedicated to making shopping easier, faster, and more convenient by bringing a wide range of quality products together under one roof.",
     "welcome2": "Whether you are stocking up for the week or picking up a quick daily necessity, we carry everything you need for your home and family.",
@@ -295,7 +306,7 @@
         "body": "Your trust and comfort come first."
       }
     },
-    "location": "Based in Machhegaun, Kathmandu, Nepal - delivering within {radius} km."
+    "location": "Based in Machhegaun, Kathmandu, Nepal - delivering across Kathmandu & Lalitpur within {radius} km."
   },
   "chat": {
     "heading": "Need something special?",
@@ -305,7 +316,7 @@
   },
   "contact": {
     "title": "Contact us",
-    "metaDescription": "Contact Kalki Store in Kathmandu: phone, WhatsApp, email, store location and opening hours.",
+    "metaDescription": "Contact Kalki Store in Machhegaun, Kathmandu: phone, WhatsApp, email, store location, opening hours and home delivery across Kathmandu & Lalitpur.",
     "intro": "Questions about an order or delivery? Reach us through any of the channels below.",
     "reachUs": "Reach us",
     "whatsapp": "Chat on WhatsApp",
@@ -326,12 +337,12 @@
   },
   "faq": {
     "title": "Frequently asked questions",
-    "metaDescription": "Answers about delivery areas, delivery fees, payments, order tracking and store hours at Kalki Store.",
+    "metaDescription": "Answers about delivery across Kathmandu & Lalitpur, delivery fees, gas and grocery orders, payments, order tracking and store hours at Kalki Store.",
     "intro": "Quick answers about ordering, delivery and payment.",
     "items": {
       "deliveryArea": {
         "q": "Where do you deliver?",
-        "a": "We deliver within {radius} km of our shop in Machhegaun. Drop a pin on the map, or tap “Use my location”, and the delivery fee is calculated instantly."
+        "a": "We deliver across Kathmandu and Lalitpur within {radius} km of our shop in Machhegaun. Drop a pin on the map, or tap “Use my location”, and the delivery fee is calculated instantly."
       },
       "deliveryFee": {
         "q": "How is the delivery fee calculated?",
@@ -347,7 +358,7 @@
       },
       "lpg": {
         "q": "Do you deliver LPG cylinders and exchange empties?",
-        "a": "Yes. We deliver LPG refills within our {radius} km delivery area and exchange your empty cylinder when the refill arrives. Keep the empty cylinder ready for the rider; the refill price is shown on each gas product page."
+        "a": "Yes. We deliver LPG refills across Kathmandu and Lalitpur within our {radius} km delivery area and exchange your empty cylinder when the refill arrives. Keep the empty cylinder ready for the rider; the refill price is shown on each gas product page."
       },
       "orderTracking": {
         "q": "Can I track my order?",
@@ -360,13 +371,17 @@
       "cancelOrder": {
         "q": "Can I change or cancel my order?",
         "a": "Contact us on WhatsApp with your order number before the order is dispatched and we will do our best to help."
+      },
+      "essentials": {
+        "q": "Do you deliver LPG gas, rice and dal?",
+        "a": "Yes. We deliver LPG gas refills, rice, dal, cooking oil, spices, snacks and household cleaning supplies across Kathmandu and Lalitpur within {radius} km of our Machhegaun shop."
       }
     }
   },
   "delivery": {
-    "title": "Delivery information",
-    "metaDescription": "How home delivery works at Kalki Store: service area, free delivery, distance-based fees and payment options.",
-    "intro": "Transparent delivery within {radius} km of our Machhegaun shop, with fees based on distance.",
+    "title": "Delivery Areas & Fees in Kathmandu & Lalitpur",
+    "metaDescription": "How home delivery works at Kalki Store: Kathmandu & Lalitpur delivery areas, distance-based fees, free delivery, LPG gas and grocery delivery.",
+    "intro": "Transparent delivery across Kathmandu & Lalitpur within {radius} km of our Machhegaun shop, with fees based on distance.",
     "freeDeliveryTitle": "Free delivery",
     "freeDelivery": "Free delivery within {radius} km of the store, and on orders above {amount}.",
     "freeDeliveryRadiusOnly": "Free delivery within {radius} km of the store.",
@@ -381,7 +396,11 @@
     "how3": "We prepare your order and deliver it to your door.",
     "paymentTitle": "Payment",
     "paymentCash": "Cash on delivery: pay when your order arrives.",
-    "paymentQr": "QR payment: pay with eSewa or your bank app, then submit the transaction ID."
+    "paymentQr": "QR payment: pay with eSewa or your bank app, then submit the transaction ID.",
+    "areasTitle": "Neighbourhoods we deliver to",
+    "areasNote": "We deliver to these areas and nearby lanes. Tap your area to see landmarks and local delivery details.",
+    "categoriesTitle": "What we deliver",
+    "categoriesNote": "From LPG gas and rice to dal, cooking oil, spices and household cleaning supplies."
   },
   "policies": {
     "title": "Policies",
@@ -408,7 +427,7 @@
   },
   "local": {
     "areasTitle": "Delivery areas",
-    "areasIntro": "We deliver from our shop at Machhegaun Peepalbot to homes in these neighbourhoods, all within {radius} km:",
+    "areasIntro": "We deliver from our shop at Machhegaun Peepalbot to homes across Kathmandu and Lalitpur within {radius} km, including these neighbourhoods:",
     "areasLink": "Grocery delivery in {area}",
     "feesTitle": "Delivery fees",
     "feesNote": "The fee depends on the distance from our Machhegaun shop to your delivery pin. You see the exact amount at checkout before placing the order.",
@@ -421,11 +440,13 @@
     "directions": "Get directions",
     "otherAreas": "Other delivery areas",
     "home": "Home",
-    "breadcrumb": "Grocery delivery"
+    "breadcrumb": "Grocery delivery",
+    "categoriesTitle": "Popular categories",
+    "categoriesNote": "Order gas, rice, groceries, oil, spices and household essentials together in one delivery."
   },
   "deliveryCheck": {
     "title": "Do we deliver to you?",
-    "subtitle": "We deliver within {radius} km of our shop in Machhegaun. Check your address before you shop.",
+    "subtitle": "We deliver across Kathmandu & Lalitpur within {radius} km of our shop in Machhegaun. Check your address before you shop.",
     "subtitleGeneric": "Check whether your address is inside our delivery area.",
     "useLocation": "Use my location",
     "locating": "Locating…",

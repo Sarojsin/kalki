@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import AddToCartButton from "@/components/product/AddToCartButton";
 import DeliveryStatusButton from "@/components/delivery/DeliveryStatusButton";
 import { LpgInlineNote } from "@/components/product/LpgNote";
+import ProductCollection from "@/components/product/ProductCollection";
 import JsonLd from "@/components/seo/JsonLd";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import { getCategoryById, getProductBySlugOrId } from "@/lib/catalog";
+import {
+  getCategoryById,
+  getProductBySlugOrId,
+  getProductsByCategory,
+} from "@/lib/catalog";
 import { formatRs } from "@/lib/format";
 import { imageSrc, DETAIL_WIDTH } from "@/lib/images";
 import { isLpgProduct } from "@/lib/lpg";
@@ -61,9 +65,10 @@ export default async function ProductPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const [product, t] = await Promise.all([
+  const [product, t, radiusKm] = await Promise.all([
     getProductBySlugOrId(id),
     getTranslations("product"),
+    getRadiusKm(),
   ]);
 
   if (!product) notFound();
@@ -72,6 +77,14 @@ export default async function ProductPage({
   const categoryName =
     category &&
     (locale === "ne" && category.name_ne ? category.name_ne : category.name_en);
+
+  // Same-category links keep shoppers on the site and help crawlers discover
+  // the rest of the shelf from every product page.
+  const relatedProducts = category
+    ? (await getProductsByCategory(category._id))
+        .filter((item) => item._id !== product._id)
+        .slice(0, 5)
+    : [];
 
   // The category slug is authoritative for gas; the name is the fallback when a
   // product is not linked to a category yet.
@@ -88,27 +101,37 @@ export default async function ProductPage({
       ? product.description_ne
       : product.description_en;
 
+  // `href` is locale-free because next-intl's <Link> adds the locale prefix;
+  // `path` is the already-prefixed URL used by the BreadcrumbList JSON-LD.
   const crumbs = [
-    { name: "Kalki Store", href: localePath(locale), path: localePath(locale) },
+    { name: "Kalki Store", href: "/", path: localePath(locale) },
     ...(category && categoryName
       ? [
           {
             name: categoryName,
-            href: localePath(locale, `/category/${category.slug}`),
+            href: `/category/${category.slug}`,
             path: localePath(locale, `/category/${category.slug}`),
           },
         ]
       : []),
     {
       name,
-      href: localePath(locale, `/product/${product.slug}`),
+      href: `/product/${product.slug}`,
       path: localePath(locale, `/product/${product.slug}`),
     },
   ];
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <JsonLd data={productJsonLd(product, locale)} />
+      <JsonLd
+        data={productJsonLd(
+          product,
+          locale,
+          locale === "ne" && category?.name_ne
+            ? category.name_ne
+            : category?.name_en
+        )}
+      />
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
 
       <Breadcrumbs items={crumbs} />
@@ -190,8 +213,20 @@ export default async function ProductPage({
               away, and the product page stays about the product. It reads the
               same live radius and fee the dialog does. */}
           <DeliveryStatusButton variant="panel" />
+          <p className="text-xs text-gray-500">
+            {t("deliveryLine", { radius: radiusKm })}
+          </p>
         </div>
       </div>
+
+      {relatedProducts.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-lg font-bold text-gray-900">
+            {t("relatedTitle")}
+          </h2>
+          <ProductCollection products={relatedProducts} />
+        </section>
+      )}
     </div>
   );
 }

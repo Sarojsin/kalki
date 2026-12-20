@@ -11,7 +11,6 @@ export const dynamic = "force-dynamic";
 
 const STATIC_PATHS = [
   "",
-  "/search",
   "/about",
   "/delivery",
   "/faq",
@@ -21,7 +20,8 @@ const STATIC_PATHS = [
 
 function entriesFor(
   path: string,
-  lastModified: Date
+  lastModified: Date,
+  priority = 0.6
 ): MetadataRoute.Sitemap {
   // hreflang keys (en-NP / ne-NP) must match the ones the pages emit, or Google
   // treats the sitemap alternates and the on-page tags as two different sets.
@@ -36,7 +36,7 @@ function entriesFor(
     url: `${SITE_URL}${localePath(locale, path)}`,
     lastModified,
     changeFrequency: path === "" ? "daily" : "weekly",
-    priority: path === "" ? 1 : 0.6,
+    priority: path === "" ? 1 : priority,
     alternates: { languages },
   }));
 }
@@ -48,16 +48,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const now = new Date();
+  // /search is deliberately noindex, so it is not advertised in the sitemap.
   return [
     ...STATIC_PATHS.flatMap((path) => entriesFor(path, now)),
     ...LOCAL_AREAS.flatMap((area) =>
-      entriesFor(`/grocery-delivery/${area.slug}`, now)
+      entriesFor(`/grocery-delivery/${area.slug}`, now, 0.8)
     ),
     ...categories.flatMap((category) =>
-      entriesFor(`/category/${category.slug}`, now)
+      entriesFor(`/category/${category.slug}`, now, 0.8)
     ),
     ...products.flatMap((product) =>
-      entriesFor(`/product/${product.slug || product._id}`, now)
+      entriesFor(`/product/${product.slug || product._id}`, now, 0.7)
     ),
   ];
 }

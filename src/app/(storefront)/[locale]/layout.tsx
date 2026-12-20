@@ -47,11 +47,11 @@ export async function generateMetadata({
   }
 
   const title = isNe
-    ? "कल्की स्टोर — ताजा किराना डेलिभरी"
-    : "Kalki Store — Fresh Grocery Delivery";
+    ? "कल्की स्टोर — काठमाडौं र ललितपुरमा किराना र ग्यास डेलिभरी"
+    : "Kalki Store — Grocery, Gas, Rice & Dal Delivery";
   const description = isNe
-    ? `मच्छेगाउँबाट ${radiusKm} किमीभित्र ताजा किराना घरैमा डेलिभरी। नगद वा QR अनलाइन भुक्तानी।`
-    : `Fresh groceries delivered to your door within ${radiusKm} km of Machhegaun. COD + QR online payment.`;
+    ? `मच्छेगाउँबाट ${radiusKm} किमीभित्र काठमाडौं र ललितपुरभरि किराना, ग्यास, चामल र दाल घरैमा डेलिभरी। नगद वा QR अनलाइन भुक्तानी।`
+    : `Grocery, LPG gas, rice and dal delivered across Kathmandu & Lalitpur within ${radiusKm} km of Machhegaun. Cash or QR payment.`;
 
   // Search Console / Bing ownership verification. Both are optional: when the
   // env vars are unset the meta tags are simply omitted.
