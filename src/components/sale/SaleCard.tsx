@@ -19,6 +19,11 @@ import {
  * only sold from this card - there is no product page - so the card carries
  * everything: image, discount badge, original vs sale price, countdown and the
  * add button.
+ *
+ * Sized like the normal ProductCard (same grid columns, image ratio, type
+ * scale and 44px round add button) so the sale shelf stays compact instead of
+ * pushing the catalogue down the page. The countdown sits on the image as a
+ * small pill rather than adding another row of text.
  */
 export default function SaleCard({
   sale,
@@ -30,7 +35,6 @@ export default function SaleCard({
 }) {
   const locale = useLocale();
   const common = useTranslations("common");
-  const productT = useTranslations("product");
   const saleT = useTranslations("sale");
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
@@ -74,9 +78,9 @@ export default function SaleCard({
   return (
     <article
       data-sale-card={sale._id}
-      className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-rose-200 bg-white shadow-sm"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-rose-200 bg-white transition-shadow hover:shadow-md"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-white">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-white sm:aspect-square">
         {src && !imageFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -85,7 +89,7 @@ export default function SaleCard({
             alt={`${name}${sale.unit ? ` (${sale.unit})` : ""} - Kalki Store`}
             width={400}
             height={400}
-            className={`h-full w-full object-contain p-1.5 sm:p-2 ${
+            className={`h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-105 sm:p-2 ${
               !sale.inStock ? "opacity-50" : ""
             }`}
             loading="lazy"
@@ -102,62 +106,63 @@ export default function SaleCard({
         )}
 
         {percent > 0 && (
-          <span className="absolute left-1 top-1 rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white sm:left-2 sm:top-2 sm:px-2 sm:text-xs">
+          <span className="absolute left-1 top-1 rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white sm:left-2 sm:top-2 sm:px-2 sm:text-xs">
             {saleT("percentOff", { percent })}
           </span>
         )}
 
         {!sale.inStock && (
-          <span className="absolute right-1 top-1 rounded-full bg-gray-900/80 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white sm:right-2 sm:top-2 sm:px-2 sm:text-[11px]">
+          <span className="absolute right-1 top-1 rounded-full bg-gray-900/80 px-1.5 py-0.5 text-[8px] font-semibold leading-none text-white sm:right-2 sm:top-2 sm:px-2 sm:text-[11px]">
             {saleT("soldOut")}
           </span>
         )}
-      </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1 p-2 sm:p-3">
-        <h3 className="line-clamp-2 min-w-0 text-xs font-medium leading-tight text-gray-900 sm:text-sm sm:leading-snug">
-          {name}
-        </h3>
-        <p className="truncate text-[10px] leading-tight text-gray-500 sm:text-xs">
-          {sale.unit}
-        </p>
-
-        <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-          <span className="text-sm font-bold tabular-nums text-rose-700 sm:text-base">
-            {formatRs(sale.salePrice)}
-          </span>
-          {sale.originalPrice > sale.salePrice && (
-            <span className="text-[11px] tabular-nums text-gray-400 line-through sm:text-xs">
-              {formatRs(sale.originalPrice)}
-            </span>
-          )}
-        </div>
-
-        <p className="inline-flex w-fit max-w-full items-center gap-1 rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none text-rose-700 sm:text-[11px]">
-          <Clock aria-hidden="true" className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
+        <span className="absolute bottom-1 left-1 inline-flex max-w-[calc(100%-0.5rem)] items-center gap-0.5 rounded-full bg-rose-600/95 px-1.5 py-0.5 text-[9px] font-semibold tabular-nums leading-none text-white sm:bottom-1.5 sm:left-1.5 sm:gap-1 sm:text-[10px]">
+          <Clock aria-hidden="true" className="h-2.5 w-2.5 shrink-0" />
           <span className="truncate">
             {expired ? saleT("ended") : formatCountdown(parts)}
           </span>
+        </span>
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 p-1.5 sm:gap-1 sm:p-3">
+        <h3 className="line-clamp-2 min-w-0 text-[11px] font-medium leading-tight text-gray-900 sm:text-sm sm:leading-snug">
+          {name}
+        </h3>
+        <p className="hidden truncate text-xs text-gray-500 sm:block">
+          {sale.unit}
         </p>
 
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={disabled}
-          aria-label={common("addToCart")}
-          className={`mt-auto flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:bg-gray-300 sm:text-sm ${
-            added ? "bg-emerald-700" : "bg-emerald-700 hover:bg-emerald-800"
-          }`}
-        >
-          {added ? (
-            <Check className="h-4 w-4 shrink-0" />
-          ) : (
-            <Plus className="h-4 w-4 shrink-0" />
-          )}
-          <span className="truncate">
-            {added ? productT("added") : common("addToCart")}
-          </span>
-        </button>
+        <div className="mt-auto flex items-center justify-between gap-1 pt-1 sm:gap-2 sm:pt-2">
+          <div className="flex min-w-0 flex-col">
+            <span className="whitespace-nowrap text-[11px] font-semibold tabular-nums leading-tight text-rose-700 sm:text-sm">
+              {formatRs(sale.salePrice)}
+            </span>
+            {sale.originalPrice > sale.salePrice && (
+              <span className="whitespace-nowrap text-[9px] tabular-nums leading-tight text-gray-400 line-through sm:text-[11px]">
+                {formatRs(sale.originalPrice)}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={disabled}
+            aria-label={common("addToCart")}
+            // 44px square: the same minimum comfortable tap target as the
+            // normal product cards. Icon-only so the price still dominates.
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:bg-gray-300 ${
+              added ? "bg-emerald-700" : "bg-emerald-700 hover:bg-emerald-800"
+            }`}
+          >
+            {added ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
+          </button>
+        </div>
       </div>
     </article>
   );

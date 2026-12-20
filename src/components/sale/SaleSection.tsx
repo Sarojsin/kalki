@@ -44,7 +44,7 @@ export default function SaleSection({
           {t("onSale")}
         </h2>
       </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5">
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5">
         {live.map((sale) => (
           <SaleCard key={sale._id} sale={sale} now={now} />
         ))}
