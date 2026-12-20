@@ -7,11 +7,9 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import FaqSection from "@/components/seo/FaqSection";
 import JsonLd from "@/components/seo/JsonLd";
 import { formatRs } from "@/lib/format";
-import { getActiveCategories } from "@/lib/catalog";
 import { fillRadius } from "@/lib/categoryContent";
 import { getLocalArea, LOCAL_AREAS } from "@/lib/localAreas";
 import {
-  absoluteUrl,
   breadcrumbJsonLd,
   localePath,
   localBusinessJsonLd,
@@ -82,24 +80,7 @@ export default async function LocalAreaPage({
   if (!area) notFound();
 
   const isNe = locale === "ne";
-  const [t, categories] = await Promise.all([
-    getTranslations("local"),
-    getActiveCategories(),
-  ]);
-
-  const KEY_CATEGORY_SLUGS = [
-    "gas",
-    "rice",
-    "grocery",
-    "oil-ghee",
-    "household-cleaning",
-    "spices-masala",
-    "personal-care",
-    "snacks",
-  ];
-  const keyCategories = KEY_CATEGORY_SLUGS.map((slug) =>
-    categories.find((category) => category.slug === slug)
-  ).filter((category): category is (typeof categories)[number] => Boolean(category));
+  const t = await getTranslations("local");
 
   let delivery: DeliverySettingsInput = DEFAULT_DELIVERY_SETTINGS;
   try {
@@ -140,10 +121,7 @@ export default async function LocalAreaPage({
           mapsUrl: profile.googleMapsUrl,
           facebookUrl: profile.facebookUrl,
           instagramUrl: profile.instagramUrl,
-        }, await getStoreCoords(), keyCategories.map((category) => ({
-          name: isNe && category.name_ne ? category.name_ne : category.name_en,
-          url: absoluteUrl(localePath(locale, `/category/${category.slug}`)),
-        })))}
+        }, await getStoreCoords())}
       />
       <JsonLd
         data={breadcrumbJsonLd([
@@ -218,30 +196,6 @@ export default async function LocalAreaPage({
           </p>
         )}
       </section>
-
-      {keyCategories.length > 0 && (
-        <section className="mt-6">
-          <h2 className="text-xl font-bold text-gray-900">
-            {t("categoriesTitle")}
-          </h2>
-          <p className="mt-1 text-sm text-gray-600">
-            {t("categoriesNote")}
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {keyCategories.map((category) => (
-              <Link
-                key={category._id}
-                href={`/category/${category.slug}`}
-                className="rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
-              >
-                {isNe && category.name_ne
-                  ? category.name_ne
-                  : category.name_en}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-600">
         <h2 className="text-lg font-bold text-gray-900">{t("shopTitle")}</h2>

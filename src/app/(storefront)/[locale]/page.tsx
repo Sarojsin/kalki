@@ -120,6 +120,8 @@ export default async function HomePage({
   }
 
   // High-intent household shelves, in the order a weekly shop usually starts.
+  // Used only for the SEO offer catalog in structured data; the visible
+  // category navigation stays in the existing "Browse categories" section.
   const KEY_CATEGORY_SLUGS = [
     "gas",
     "rice",
@@ -204,31 +206,6 @@ export default async function HomePage({
       </section>
 
       <div className="mx-auto max-w-[1188px] space-y-10 px-4 py-8 sm:px-8 md:px-12">
-        {/* Household essentials: text + internal links to the main shelves */}
-        {keyCategories.length > 0 && (
-          <section>
-            <h2 className="text-lg font-bold text-gray-900">
-              {t("whatWeDeliverTitle")}
-            </h2>
-            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-gray-600">
-              {t("whatWeDeliverIntro", { radius: radiusKm })}
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {keyCategories.map((category) => (
-                <Link
-                  key={category._id}
-                  href={`/category/${category.slug}`}
-                  className="rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
-                >
-                  {locale === "ne" && category.name_ne
-                    ? category.name_ne
-                    : category.name_en}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* Promotions */}
         {promotions.length > 0 && (
           <section>

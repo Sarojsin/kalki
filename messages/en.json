@@ -86,9 +86,7 @@
     "promotions": "Offers",
     "browseCategories": "Browse categories",
     "noCategories": "Categories are coming soon",
-    "onSale": "On sale",
-    "whatWeDeliverTitle": "What we deliver",
-    "whatWeDeliverIntro": "From LPG gas refills and rice to dal, cooking oil, spices and cleaning supplies, we deliver household essentials across Kathmandu and Lalitpur within {radius} km."
+    "onSale": "On sale"
   },
   "cart": {
     "title": "Your cart",
@@ -398,9 +396,7 @@
     "paymentCash": "Cash on delivery: pay when your order arrives.",
     "paymentQr": "QR payment: pay with eSewa or your bank app, then submit the transaction ID.",
     "areasTitle": "Neighbourhoods we deliver to",
-    "areasNote": "We deliver to these areas and nearby lanes. Tap your area to see landmarks and local delivery details.",
-    "categoriesTitle": "What we deliver",
-    "categoriesNote": "From LPG gas and rice to dal, cooking oil, spices and household cleaning supplies."
+    "areasNote": "We deliver to these areas and nearby lanes. Tap your area to see landmarks and local delivery details."
   },
   "policies": {
     "title": "Policies",
@@ -440,9 +436,7 @@
     "directions": "Get directions",
     "otherAreas": "Other delivery areas",
     "home": "Home",
-    "breadcrumb": "Grocery delivery",
-    "categoriesTitle": "Popular categories",
-    "categoriesNote": "Order gas, rice, groceries, oil, spices and household essentials together in one delivery."
+    "breadcrumb": "Grocery delivery"
   },
   "deliveryCheck": {
     "title": "Do we deliver to you?",
