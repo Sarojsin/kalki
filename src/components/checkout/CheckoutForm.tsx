@@ -54,6 +54,7 @@ function normalisePhone(value: string) {
 export default function CheckoutForm() {
   const t = useTranslations("checkout");
   const common = useTranslations("common");
+  const saleT = useTranslations("sale");
   const { items, itemsTotal, hydrated, clear } = useCart();
   const router = useRouter();
   // The pin confirmed on the home page or in the cart arrives here already set,
@@ -179,6 +180,7 @@ export default function CheckoutForm() {
           items: items.map((item) => ({
             productId: item.productId,
             qty: item.qty,
+            kind: item.kind === "sale" ? "sale" : "product",
           })),
           location,
           paymentMethod,
@@ -427,9 +429,23 @@ export default function CheckoutForm() {
             >
               <span className="min-w-0 break-words text-gray-700">
                 {item.name_en} × {item.qty}
+                {item.kind === "sale" && (
+                  <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700">
+                    {saleT("tag")}
+                  </span>
+                )}
               </span>
-              <span className="shrink-0 font-medium text-gray-900">
-                {formatRs(item.lineTotal)}
+              <span className="flex shrink-0 items-baseline gap-1.5">
+                {item.kind === "sale" &&
+                  item.originalPrice &&
+                  item.originalPrice > item.price && (
+                    <span className="text-xs text-gray-400 line-through">
+                      {formatRs(item.originalPrice * item.qty)}
+                    </span>
+                  )}
+                <span className="font-medium text-gray-900">
+                  {formatRs(item.lineTotal)}
+                </span>
               </span>
             </li>
           ))}

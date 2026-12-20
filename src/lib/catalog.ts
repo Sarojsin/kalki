@@ -1,7 +1,10 @@
 import { ObjectId } from "mongodb";
 import { getCollection } from "./db";
 import { logger } from "./logger";
+import type { StorefrontSale } from "./sale";
 import type { ProductCardData } from "@/components/product/ProductCard";
+
+export type { StorefrontSale };
 
 export interface StorefrontProduct extends ProductCardData {
   slug: string;
@@ -116,6 +119,47 @@ export function getActiveCategories() {  return safe(
       })) satisfies StorefrontCategory[];
     },
     [] as StorefrontCategory[]
+  );
+}
+
+function toSale(doc: Record<string, unknown>): StorefrontSale {
+  const endsAt =
+    doc.saleEndsAt instanceof Date
+      ? doc.saleEndsAt
+      : new Date(String(doc.saleEndsAt ?? ""));
+  return {
+    _id: String(doc._id),
+    name_en: String(doc.name_en ?? ""),
+    name_ne: String(doc.name_ne ?? ""),
+    unit: String(doc.unit ?? ""),
+    imageUrl: String(doc.imageUrl ?? ""),
+    originalPrice: Number(doc.originalPrice ?? 0),
+    salePrice: Number(doc.salePrice ?? 0),
+    saleEndsAt: Number.isFinite(endsAt.getTime())
+      ? endsAt.toISOString()
+      : new Date(0).toISOString(),
+    inStock: doc.inStock !== false,
+  };
+}
+
+/**
+ * Live sale products for the home-page section. Expired or hidden sales are
+ * filtered here so a stale tab can never show them, and an expired sale drops
+ * out on the next render without anyone touching it.
+ */
+export function getActiveSaleProducts(limit = 20) {
+  return safe(
+    "saleProducts",
+    async () => {
+      const sales = await getCollection("sales");
+      const docs = await sales
+        .find({ active: true, saleEndsAt: { $gt: new Date() } })
+        .sort({ sortOrder: 1, saleEndsAt: 1 })
+        .limit(limit)
+        .toArray();
+      return docs.map((doc) => toSale(doc as Record<string, unknown>));
+    },
+    [] as StorefrontSale[]
   );
 }
 

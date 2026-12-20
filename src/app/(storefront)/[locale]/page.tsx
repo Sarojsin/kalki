@@ -6,6 +6,7 @@ import { ArrowRight, Search } from "lucide-react";
 import ProductCollection from "@/components/product/ProductCollection";
 import CategoryShelf from "@/components/product/CategoryShelf";
 import CatalogViewToggle from "@/components/product/CatalogViewToggle";
+import SaleSection from "@/components/sale/SaleSection";
 import JsonLd from "@/components/seo/JsonLd";
 import FaqSection, { type FaqItem } from "@/components/seo/FaqSection";
 import { LOCAL_AREAS } from "@/lib/localAreas";
@@ -14,11 +15,13 @@ import { imageSrc } from "@/lib/images";
 import {
   getActiveCategories,
   getActivePromotions,
+  getActiveSaleProducts,
   getFeaturedProducts,
   getLatestProducts,
   getProductsByCategoryPage,
 } from "@/lib/catalog";
 import { homeSeo, localBusinessJsonLd, openGraphFor, pageAlternates, twitterFor, websiteJsonLd } from "@/lib/seo";
+import { nowMs } from "@/lib/sale";
 import {
   DEFAULT_DELIVERY_SETTINGS,
   DEFAULT_STORE_PROFILE,
@@ -68,16 +71,19 @@ export default async function HomePage({
   }
   const radiusKm = delivery.maxRadiusKm;
 
-  const [t, common, promotions, categories, featured, faqT, localT] =
+  const [t, common, promotions, saleProducts, categories, featured, faqT, localT] =
     await Promise.all([
       getTranslations("home"),
       getTranslations("common"),
       getActivePromotions(),
+      getActiveSaleProducts(10),
       getActiveCategories(),
       getFeaturedProducts(8),
       getTranslations("faq"),
       getTranslations("local"),
     ]);
+  // One clock for the sale countdowns, so SSR and hydration agree.
+  const serverNow = nowMs();
 
   // The answers stay in the HTML even though the section is collapsed, so they
   // are readable by search engines and by users without JavaScript.
@@ -222,6 +228,9 @@ export default async function HomePage({
             </div>
           </section>
         )}
+
+        {/* On sale - its own section right below Offers */}
+        <SaleSection initialSales={saleProducts} serverNow={serverNow} />
 
         {/* Categories */}
         {categories.length > 0 && (

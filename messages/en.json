@@ -85,7 +85,8 @@
     "featuredProducts": "Featured products",
     "promotions": "Offers",
     "browseCategories": "Browse categories",
-    "noCategories": "Categories are coming soon"
+    "noCategories": "Categories are coming soon",
+    "onSale": "On sale"
   },
   "cart": {
     "title": "Your cart",
@@ -442,5 +443,15 @@
     "statusYes": "We deliver to you · {km} km",
     "statusNo": "Outside delivery area",
     "close": "Close"
+  },
+  "sale": {
+    "tag": "Sale",
+    "percentOff": "{percent}% off",
+    "originalPrice": "Original price",
+    "endsIn": "Ends in",
+    "ended": "Sale ended",
+    "soldOut": "Sold out",
+    "save": "Save {amount}",
+    "expiredNotice": "{count, plural, =1 {A sale item ended and was removed from your cart.} other {# sale items ended and were removed from your cart.}}"
   }
 }

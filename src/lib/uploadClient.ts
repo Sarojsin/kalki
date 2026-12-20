@@ -16,6 +16,7 @@ export async function uploadToCloudinary(
     | "kalki-store/categories"
     | "kalki-store/promotions"
     | "kalki-store/payment"
+    | "kalki-store/sales"
 ): Promise<UploadResult> {
   const signatureResponse = await fetch("/api/admin/upload-signature", {
     method: "POST",

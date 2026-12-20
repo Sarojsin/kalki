@@ -85,7 +85,8 @@
     "featuredProducts": "विशेष सामानहरू",
     "promotions": "अफरहरू",
     "browseCategories": "श्रेणीअनुसार हेर्नुहोस्",
-    "noCategories": "श्रेणीहरू चाँडै आउँदैछन्"
+    "noCategories": "श्रेणीहरू चाँडै आउँदैछन्",
+    "onSale": "छुटमा"
   },
   "cart": {
     "title": "तपाईंको झोला",
@@ -442,5 +443,15 @@
     "statusYes": "तपाईंको ठाउँमा डेलिभरी हुन्छ · {km} किमी",
     "statusNo": "डेलिभरी क्षेत्रबाहिर",
     "close": "बन्द गर्नुहोस्"
+  },
+  "sale": {
+    "tag": "छुट",
+    "percentOff": "{percent}% छुट",
+    "originalPrice": "मूल मूल्य",
+    "endsIn": "बाँकी समय",
+    "ended": "छुट सकियो",
+    "soldOut": "स्टकमा छैन",
+    "save": "{amount} बचत",
+    "expiredNotice": "{count, plural, =1 {एक छुट सामानको समय सकियो र झोलाबाट हटाइयो।} other {# छुट सामानहरूको समय सकियो र झोलाबाट हटाइयो।}}"
   }
 }

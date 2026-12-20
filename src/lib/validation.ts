@@ -18,6 +18,9 @@ export const objectIdSchema = z
 export const orderItemInputSchema = z.object({
   productId: objectIdSchema,
   qty: z.number().int().min(1).max(99),
+  // Sale products live in their own collection. "product" is the default so
+  // carts saved before sales existed keep working unchanged.
+  kind: z.enum(["product", "sale"]).optional().default("product"),
 });
 
 export const createOrderSchema = z.object({
@@ -87,6 +90,54 @@ export const promotionInputSchema = z.object({
   active: z.boolean().optional().default(true),
   sortOrder: z.number().int().min(0).max(100_000).optional().default(0),
 });
+
+// Sale products are a standalone collection: they are not part of the normal
+// product catalogue and never appear in product shelves.
+const saleDateString = z
+  .string()
+  .trim()
+  .refine((value) => Number.isFinite(Date.parse(value)), {
+    message: "Invalid date",
+  });
+
+const saleFieldShapes = {
+  name_en: z.string().trim().min(1).max(120),
+  name_ne: z.string().trim().max(120),
+  unit: z.string().trim().min(1).max(40),
+  imageUrl: z.string().trim().max(500),
+  originalPrice: z.number().int().min(1).max(1_000_000),
+  salePrice: z.number().int().min(0).max(1_000_000),
+  saleEndsAt: saleDateString,
+  inStock: z.boolean(),
+  active: z.boolean(),
+  sortOrder: z.number().int().min(0).max(100_000),
+};
+
+export const saleInputSchema = z
+  .object({
+    name_en: saleFieldShapes.name_en,
+    name_ne: saleFieldShapes.name_ne.optional().default(""),
+    unit: saleFieldShapes.unit,
+    imageUrl: saleFieldShapes.imageUrl.optional().default(""),
+    originalPrice: saleFieldShapes.originalPrice,
+    salePrice: saleFieldShapes.salePrice,
+    saleEndsAt: saleFieldShapes.saleEndsAt,
+    inStock: saleFieldShapes.inStock.optional().default(true),
+    active: saleFieldShapes.active.optional().default(true),
+    sortOrder: saleFieldShapes.sortOrder.optional().default(0),
+  })
+  .refine((value) => value.salePrice < value.originalPrice, {
+    message: "Sale price must be lower than the original price",
+    path: ["salePrice"],
+  })
+  .refine((value) => Date.parse(value.saleEndsAt) > Date.now(), {
+    message: "The sale must end in the future",
+    path: ["saleEndsAt"],
+  });
+
+// No defaults here: a partial update must only carry the fields the admin
+// actually sent (e.g. toggling `active` must not reset prices).
+export const saleUpdateSchema = z.object(saleFieldShapes).partial();
 
 export const deliveryTierSchema = z.object({
   upToKm: z.number().min(0).max(100),

@@ -15,6 +15,7 @@ import {
   X,
   ChevronRight,
   Megaphone,
+  BadgePercent,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
   { href: "/admin/products", icon: Package, label: "Products" },
   { href: "/admin/categories", icon: Layout, label: "Categories" },
   { href: "/admin/promotions", icon: Megaphone, label: "Promotions" },
+  { href: "/admin/sales", icon: BadgePercent, label: "Sales" },
   { href: "/admin/settings", icon: Settings, label: "Settings" },
 ];
 

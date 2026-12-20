@@ -14,12 +14,25 @@ import { LpgInlineNote } from "@/components/product/LpgNote";
 export default function CartView() {
   const t = useTranslations("cart");
   const common = useTranslations("common");
+  const saleT = useTranslations("sale");
   const locale = useLocale();
-  const { items, itemsTotal, itemCount, updateQty, removeItem, clear, hydrated } =
-    useCart();
+  const {
+    items,
+    itemsTotal,
+    itemCount,
+    updateQty,
+    removeItem,
+    clear,
+    hydrated,
+    saleNotice,
+    dismissSaleNotice,
+  } = useCart();
   // One note under the list is enough; repeating it on every gas row would
-  // double the height of a cart that has two cylinders in it.
-  const hasLpg = items.some((item) => isLpgProduct(item));
+  // double the height of a cart that has two cylinders in it. Sale items are
+  // separate offers and never carry the LPG exchange note.
+  const hasLpg = items.some(
+    (item) => item.kind !== "sale" && isLpgProduct(item)
+  );
   // A saved pin lets the summary show the real fee before checkout - the same
   // calculation the checker and the checkout use.
   const { quote } = useDeliveryQuote(itemsTotal);
@@ -49,6 +62,18 @@ export default function CartView() {
 
   return (
     <div className="space-y-5">
+      {saleNotice > 0 && (
+        <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <p>{saleT("expiredNotice", { count: saleNotice })}</p>
+          <button
+            type="button"
+            onClick={dismissSaleNotice}
+            className="shrink-0 text-xs font-semibold underline hover:no-underline"
+          >
+            {common("close")}
+          </button>
+        </div>
+      )}
       <div className="rounded-xl border border-gray-200 bg-white">
         <ul className="divide-y divide-gray-100">
           {items.map((item) => {
@@ -77,8 +102,20 @@ export default function CartView() {
                       {name}
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500">{item.unit}</p>
-                    <p className="mt-1 text-sm font-semibold text-gray-900">
-                      {formatRs(item.price)}
+                    <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm font-semibold text-gray-900">
+                      {item.kind === "sale" && (
+                        <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700">
+                          {saleT("tag")}
+                        </span>
+                      )}
+                      <span>{formatRs(item.price)}</span>
+                      {item.kind === "sale" &&
+                        item.originalPrice &&
+                        item.originalPrice > item.price && (
+                          <span className="text-xs font-normal text-gray-400 line-through">
+                            {formatRs(item.originalPrice)}
+                          </span>
+                        )}
                     </p>
 
                     {/* On wide screens the controls sit at the row's right edge. */}

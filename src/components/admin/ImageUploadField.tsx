@@ -8,7 +8,8 @@ type Folder =
   | "kalki-store/products"
   | "kalki-store/categories"
   | "kalki-store/promotions"
-  | "kalki-store/payment";
+  | "kalki-store/payment"
+  | "kalki-store/sales";
 
 export default function ImageUploadField({
   label,

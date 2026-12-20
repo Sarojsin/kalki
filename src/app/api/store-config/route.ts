@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
+import { getActiveSaleProducts } from "@/lib/catalog";
 import { getDeliverySettings, getPaymentSettings, getStoreCoords } from "@/lib/settings";
 import { isStoreOpen } from "@/lib/storeHours";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [delivery, payment] = await Promise.all([
+  const [delivery, payment, saleProducts] = await Promise.all([
     getDeliverySettings(),
     getPaymentSettings(),
+    getActiveSaleProducts(50),
   ]);
 
   const activeQrs = payment.paymentQrs.filter((qr) => qr.active !== false);
@@ -28,6 +30,13 @@ export async function GET() {
       codEnabled: payment.codEnabled,
       qrAvailable: activeQrs.length > 0,
     },
+    // Live sale products: the cart uses this list to drop items whose sale
+    // ended and to pick up a changed sale price.
+    sales: saleProducts.map((sale) => ({
+      id: sale._id,
+      salePrice: sale.salePrice,
+      endsAt: sale.saleEndsAt,
+    })),
     storeOpen,
   });
 }
