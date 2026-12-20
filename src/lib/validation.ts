@@ -140,7 +140,7 @@ export const saleInputSchema = z
 export const saleUpdateSchema = z.object(saleFieldShapes).partial();
 
 export const deliveryTierSchema = z.object({
-  upToKm: z.number().min(0).max(100),
+  upToKm: z.number().gt(0, "Distance must be greater than 0").max(100),
   fee: z.number().int().min(0).max(10_000),
 });
 
@@ -181,6 +181,23 @@ export const deliverySettingsSchema = z
       }),
     }),
   })
+  .refine(
+    // Two tiers ending at the same distance make the fee order ambiguous; the
+    // first one would silently win in `tierFor`.
+    (value) => {
+      const seen = new Set<number>();
+      for (const tier of value.tiers) {
+        const key = Math.round(tier.upToKm * 100) / 100;
+        if (seen.has(key)) return false;
+        seen.add(key);
+      }
+      return true;
+    },
+    {
+      message: "Delivery tiers must have different distances",
+      path: ["tiers"],
+    }
+  )
   .refine(
     (value) => {
       const sorted = [...value.tiers].sort((a, b) => a.upToKm - b.upToKm);

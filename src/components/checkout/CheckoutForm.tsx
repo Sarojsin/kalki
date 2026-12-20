@@ -84,27 +84,63 @@ export default function CheckoutForm() {
         : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }, []);
 
+  const hasConfigRef = useRef(false);
+
+  const loadConfig = useCallback(async () => {
+    try {
+      const response = await fetch("/api/store-config", { cache: "no-store" });
+      if (!response.ok) throw new Error("config");
+      const data: StoreConfig = await response.json();
+      hasConfigRef.current = true;
+      setConfig(data);
+      setConfigError(false);
+      if (!data.payment.codEnabled && data.payment.qrAvailable) {
+        setPaymentMethod((current) => (current === "cod" ? "qr" : current));
+      }
+    } catch {
+      // Keep the last good config if we already have one; only show the error
+      // state when nothing has loaded yet.
+      if (!hasConfigRef.current) setConfigError(true);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/store-config")
+    fetch("/api/store-config", { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error("config");
         return response.json();
       })
       .then((data: StoreConfig) => {
         if (cancelled) return;
+        hasConfigRef.current = true;
         setConfig(data);
+        setConfigError(false);
         if (!data.payment.codEnabled && data.payment.qrAvailable) {
-          setPaymentMethod("qr");
+          setPaymentMethod((current) => (current === "cod" ? "qr" : current));
         }
       })
       .catch(() => {
-        if (!cancelled) setConfigError(true);
+        if (!cancelled && !hasConfigRef.current) setConfigError(true);
       });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // Re-read the live radius/fees when the customer returns to this tab, so a
+  // stale fee is never shown. The server still recomputes on submit.
+  useEffect(() => {
+    function refreshIfVisible() {
+      if (document.visibilityState === "visible") void loadConfig();
+    }
+    window.addEventListener("focus", refreshIfVisible);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      window.removeEventListener("focus", refreshIfVisible);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, [loadConfig]);
 
   // The saved pin is the starting point; once the customer moves the pin,
   // `location` takes over. Deriving it avoids an effect that syncs state.

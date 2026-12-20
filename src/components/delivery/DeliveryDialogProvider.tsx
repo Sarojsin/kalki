@@ -52,6 +52,22 @@ export function DeliveryDialogProvider({ children }: { children: ReactNode }) {
 
   const close = useCallback(() => setIsOpen(false), []);
 
+  // The owner may change the radius, fees or hours in another tab while a
+  // customer has the storefront open. Re-read the live config whenever this
+  // tab becomes visible again so the header badge, cart row and dialog reflect
+  // it without a reload.
+  useEffect(() => {
+    function refreshIfVisible() {
+      if (document.visibilityState === "visible") void refreshConfig();
+    }
+    window.addEventListener("focus", refreshIfVisible);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      window.removeEventListener("focus", refreshIfVisible);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, []);
+
   useEffect(() => {
     if (!isOpen) return;
     const previous = document.body.style.overflow;

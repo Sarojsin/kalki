@@ -11,6 +11,13 @@ import {
   Trash2,
 } from "lucide-react";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import {
+  MAX_DELIVERY_TIERS,
+  duplicateTierDistance,
+  nextTierDistance,
+  sortTiers,
+  validateDeliveryPricing,
+} from "@/lib/deliveryForm";
 
 type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
@@ -98,7 +105,13 @@ export default function SettingsPage() {
   const [profile, setProfile] = useState<StoreProfile | null>(null);
 
   const [saving, setSaving] = useState("");
-  const [message, setMessage] = useState("");
+  // Keyed by the section that was saved so the result appears next to the
+  // button that was clicked (delivery sections) or in the page banner.
+  const [feedback, setFeedback] = useState<{
+    section: string;
+    text: string;
+    ok: boolean;
+  } | null>(null);
   const [testResult, setTestResult] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
@@ -125,6 +138,7 @@ export default function SettingsPage() {
         loaded.storeLat = config.store.lat;
         loaded.storeLng = config.store.lng;
       }
+      loaded.tiers = sortTiers(loaded.tiers ?? []);
       setDelivery(loaded);
     }
     if (paymentResponse.ok) setPayment(await paymentResponse.json());
@@ -143,7 +157,7 @@ export default function SettingsPage() {
     body: unknown
   ): Promise<boolean> {
     setSaving(name);
-    setMessage("");
+    setFeedback(null);
     try {
       const response = await fetch(url, {
         method: "PUT",
@@ -151,16 +165,53 @@ export default function SettingsPage() {
         body: JSON.stringify(body),
       });
       const data = await response.json().catch(() => ({}));
-      setMessage(
-        response.ok ? "Saved." : data.error || "Could not save the settings"
-      );
-      return response.ok;
+      const ok = response.ok;
+      setFeedback({
+        section: name,
+        ok,
+        text: ok ? "Saved." : data.error || "Could not save the settings",
+      });
+      return ok;
     } catch {
-      setMessage("Could not save the settings");
+      setFeedback({
+        section: name,
+        ok: false,
+        text: "Could not save the settings",
+      });
       return false;
     } finally {
       setSaving("");
     }
+  }
+
+  /**
+   * Store hours and delivery pricing are stored in the same settings document,
+   * so both buttons validate the whole pricing draft and send it together -
+   * only the button label and the inline feedback differ.
+   */
+  async function saveDeliverySection(
+    section: "hours" | "pricing",
+    deliveryValue: DeliverySettings
+  ): Promise<boolean> {
+    const problem = validateDeliveryPricing(deliveryValue);
+    if (problem) {
+      setFeedback({
+        section,
+        ok: false,
+        text:
+          section === "hours"
+            ? `Delivery pricing: ${problem}`
+            : problem,
+      });
+      return false;
+    }
+    const payload = {
+      ...deliveryValue,
+      tiers: sortTiers(deliveryValue.tiers),
+    };
+    const ok = await save(section, "/api/delivery-settings", payload);
+    if (ok) setDelivery(payload);
+    return ok;
   }
 
   async function test(
@@ -200,6 +251,48 @@ export default function SettingsPage() {
     (qr) => qr.label_en.trim() || qr.imageUrl.trim()
   );
 
+  function feedbackBox(section: string) {
+    if (!feedback || feedback.section !== section) return null;
+    return (
+      <p
+        role={feedback.ok ? "status" : "alert"}
+        className={`mt-3 rounded-lg px-3 py-2 text-sm ${
+          feedback.ok
+            ? "bg-emerald-50 text-emerald-800"
+            : "bg-red-50 text-red-700"
+        }`}
+      >
+        {feedback.text}
+      </p>
+    );
+  }
+
+  const duplicateTier = duplicateTierDistance(delivery.tiers);
+  const sortedTiers = sortTiers(delivery.tiers);
+  const lastTier = sortedTiers[sortedTiers.length - 1];
+  const uncoveredRadius =
+    lastTier &&
+    Number.isFinite(delivery.maxRadiusKm) &&
+    lastTier.upToKm < delivery.maxRadiusKm
+      ? delivery.maxRadiusKm
+      : null;
+  const nextDistance = nextTierDistance(
+    delivery.tiers,
+    delivery.maxRadiusKm
+  );
+
+  function raiseLastTierToMax() {
+    if (!delivery) return;
+    const tiers = delivery.tiers.map((tier) => ({ ...tier }));
+    let maxIndex = 0;
+    for (let i = 1; i < tiers.length; i += 1) {
+      if (tiers[i]!.upToKm > tiers[maxIndex]!.upToKm) maxIndex = i;
+    }
+    if (tiers.length === 0) return;
+    tiers[maxIndex] = { ...tiers[maxIndex]!, upToKm: delivery.maxRadiusKm };
+    setDelivery({ ...delivery, tiers: sortTiers(tiers) });
+  }
+
   return (
     <div className="max-w-3xl space-y-6">
       <div>
@@ -209,11 +302,20 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      {message && (
-        <div className="rounded-lg bg-gray-100 p-3 text-sm text-gray-700">
-          {message}
-        </div>
-      )}
+      {feedback &&
+        feedback.section !== "hours" &&
+        feedback.section !== "pricing" && (
+          <div
+            role={feedback.ok ? "status" : "alert"}
+            className={`rounded-lg p-3 text-sm ${
+              feedback.ok
+                ? "bg-emerald-50 text-emerald-800"
+                : "bg-red-50 text-red-700"
+            }`}
+          >
+            {feedback.text}
+          </div>
+        )}
 
       {/* Store profile */}
       <section className="rounded-xl border border-gray-200 bg-white p-5">
@@ -480,14 +582,14 @@ export default function SettingsPage() {
         </div>
 
         <button
-          onClick={() =>
-            save("delivery", "/api/delivery-settings", delivery)
-          }
+          type="button"
+          onClick={() => saveDeliverySection("hours", delivery)}
           disabled={saving !== ""}
           className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
         >
-          {saving === "delivery" ? "Saving…" : "Save store hours & delivery"}
+          {saving === "hours" ? "Saving…" : "Save store hours"}
         </button>
+        {feedbackBox("hours")}
       </section>
 
       {/* Delivery pricing */}
@@ -526,13 +628,20 @@ export default function SettingsPage() {
               <input
                 type="number"
                 step="any"
-                value={delivery.storeLat ?? ""}
+                min={-90}
+                max={90}
+                value={
+                  delivery.storeLat !== null && Number.isFinite(delivery.storeLat)
+                    ? delivery.storeLat
+                    : ""
+                }
                 onChange={(event) =>
                   setDelivery({
                     ...delivery,
-                    storeLat: event.target.value
-                      ? Number(event.target.value)
-                      : null,
+                    storeLat:
+                      event.target.value.trim() === ""
+                        ? null
+                        : Number(event.target.value),
                   })
                 }
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
@@ -545,13 +654,20 @@ export default function SettingsPage() {
               <input
                 type="number"
                 step="any"
-                value={delivery.storeLng ?? ""}
+                min={-180}
+                max={180}
+                value={
+                  delivery.storeLng !== null && Number.isFinite(delivery.storeLng)
+                    ? delivery.storeLng
+                    : ""
+                }
                 onChange={(event) =>
                   setDelivery({
                     ...delivery,
-                    storeLng: event.target.value
-                      ? Number(event.target.value)
-                      : null,
+                    storeLng:
+                      event.target.value.trim() === ""
+                        ? null
+                        : Number(event.target.value),
                   })
                 }
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
@@ -572,11 +688,20 @@ export default function SettingsPage() {
             <input
               type="number"
               step="0.5"
-              value={delivery.maxRadiusKm}
+              min={0.5}
+              max={100}
+              value={
+                Number.isFinite(delivery.maxRadiusKm)
+                  ? delivery.maxRadiusKm
+                  : ""
+              }
               onChange={(event) =>
                 setDelivery({
                   ...delivery,
-                  maxRadiusKm: Number(event.target.value),
+                  maxRadiusKm:
+                    event.target.value.trim() === ""
+                      ? NaN
+                      : Number(event.target.value),
                 })
               }
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
@@ -588,13 +713,21 @@ export default function SettingsPage() {
             </span>
             <input
               type="number"
-              value={delivery.freeDeliveryAbove ?? ""}
+              step="1"
+              min={0}
+              value={
+                delivery.freeDeliveryAbove !== null &&
+                Number.isFinite(delivery.freeDeliveryAbove)
+                  ? delivery.freeDeliveryAbove
+                  : ""
+              }
               onChange={(event) =>
                 setDelivery({
                   ...delivery,
-                  freeDeliveryAbove: event.target.value
-                    ? Number(event.target.value)
-                    : null,
+                  freeDeliveryAbove:
+                    event.target.value.trim() === ""
+                      ? null
+                      : Number(event.target.value),
                 })
               }
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
@@ -605,15 +738,23 @@ export default function SettingsPage() {
         <div className="mt-4 space-y-2">
           <p className="text-xs font-medium text-gray-700">Distance tiers</p>
           {delivery.tiers.map((tier, index) => (
-            <div key={index} className="flex items-center gap-2">
+            <div key={index} className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-gray-500">Up to</span>
               <input
                 type="number"
                 step="0.5"
-                value={tier.upToKm}
+                min={0.5}
+                max={100}
+                value={Number.isFinite(tier.upToKm) ? tier.upToKm : ""}
                 onChange={(event) => {
                   const tiers = [...delivery.tiers];
-                  tiers[index] = { ...tier, upToKm: Number(event.target.value) };
+                  tiers[index] = {
+                    ...tier,
+                    upToKm:
+                      event.target.value.trim() === ""
+                        ? NaN
+                        : Number(event.target.value),
+                  };
                   setDelivery({ ...delivery, tiers });
                 }}
                 className="w-20 rounded-lg border border-gray-300 px-2 py-1 text-sm"
@@ -621,15 +762,24 @@ export default function SettingsPage() {
               <span className="text-xs text-gray-500">km → Rs</span>
               <input
                 type="number"
-                value={tier.fee}
+                step="1"
+                min={0}
+                value={Number.isFinite(tier.fee) ? tier.fee : ""}
                 onChange={(event) => {
                   const tiers = [...delivery.tiers];
-                  tiers[index] = { ...tier, fee: Number(event.target.value) };
+                  tiers[index] = {
+                    ...tier,
+                    fee:
+                      event.target.value.trim() === ""
+                        ? NaN
+                        : Number(event.target.value),
+                  };
                   setDelivery({ ...delivery, tiers });
                 }}
                 className="w-24 rounded-lg border border-gray-300 px-2 py-1 text-sm"
               />
               <button
+                type="button"
                 onClick={() =>
                   setDelivery({
                     ...delivery,
@@ -644,23 +794,66 @@ export default function SettingsPage() {
             </div>
           ))}
           <button
-            onClick={() =>
+            type="button"
+            disabled={nextDistance === null}
+            onClick={() => {
+              if (nextDistance === null) return;
               setDelivery({
                 ...delivery,
-                tiers: [
+                tiers: sortTiers([
                   ...delivery.tiers,
-                  { upToKm: delivery.maxRadiusKm, fee: 0 },
-                ],
-              })
-            }
-            className="flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+                  { upToKm: nextDistance, fee: 0 },
+                ]),
+              });
+            }}
+            className="flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
           >
             <Plus className="h-3.5 w-3.5" /> Add tier
           </button>
+          {delivery.tiers.length >= MAX_DELIVERY_TIERS && (
+            <p className="text-xs text-gray-500">
+              Maximum of {MAX_DELIVERY_TIERS} tiers reached.
+            </p>
+          )}
+          {duplicateTier !== null && (
+            <p
+              role="alert"
+              className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800"
+            >
+              Two tiers both end at {duplicateTier} km - give each tier a
+              different distance.
+            </p>
+          )}
+          {uncoveredRadius !== null && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <span>
+                Last tier ends at {lastTier!.upToKm} km, below the maximum
+                radius ({uncoveredRadius} km).
+              </span>
+              <button
+                type="button"
+                onClick={raiseLastTierToMax}
+                className="font-semibold underline underline-offset-2 hover:text-amber-950"
+              >
+                Set last tier to {uncoveredRadius} km
+              </button>
+            </div>
+          )}
           <p className="text-xs text-gray-400">
-            The last tier must reach the maximum radius.
+            The last tier must reach the maximum radius. Tiers are sorted by
+            distance when saved.
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => saveDeliverySection("pricing", delivery)}
+          disabled={saving !== ""}
+          className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+        >
+          {saving === "pricing" ? "Saving…" : "Save delivery pricing"}
+        </button>
+        {feedbackBox("pricing")}
       </section>
 
       {/* Payment */}
