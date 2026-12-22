@@ -135,6 +135,11 @@ export default function Footer({
                 {t("policies")}
               </Link>
             </li>
+            <li>
+              <Link href="/developed" className="inline-flex min-h-11 items-center hover:text-emerald-700">
+                {t("developer")}
+              </Link>
+            </li>
           </ul>
         </nav>
 

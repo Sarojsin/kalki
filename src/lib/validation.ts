@@ -275,3 +275,29 @@ export type NotificationSettingsInput = z.infer<
   typeof notificationSettingsSchema
 >;
 export type StoreProfileInput = z.infer<typeof storeProfileSchema>;
+
+/**
+ * Personal profile of the person who built the site, shown on /developed and
+ * editable from the admin panel. Every field is optional so the page only
+ * renders what the owner actually fills in.
+ */
+export const developerProfileSchema = z.object({
+  name: z.string().trim().max(120).optional().default(""),
+  role: z.string().trim().max(120).optional().default(""),
+  bio: z.string().trim().max(1200).optional().default(""),
+  bio_ne: z.string().trim().max(1200).optional().default(""),
+  photoUrl: z.string().trim().max(500).optional().default(""),
+  location: z.string().trim().max(120).optional().default(""),
+  email: z
+    .union([z.email().max(120), z.literal("")])
+    .optional()
+    .default(""),
+  phone: z.string().trim().max(30).optional().default(""),
+  website: z.string().trim().max(300).optional().default(""),
+  github: z.string().trim().max(300).optional().default(""),
+  linkedin: z.string().trim().max(300).optional().default(""),
+  facebook: z.string().trim().max(300).optional().default(""),
+  instagram: z.string().trim().max(300).optional().default(""),
+});
+
+export type DeveloperProfileInput = z.infer<typeof developerProfileSchema>;

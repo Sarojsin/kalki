@@ -548,6 +548,39 @@ export function faqJsonLd(items: { q: string; a: string }[]) {
   };
 }
 
+export interface SeoPerson {
+  name: string;
+  role?: string;
+  bio?: string;
+  photoUrl?: string;
+  location?: string;
+  email?: string;
+  website?: string;
+  socials?: string[];
+}
+
+/**
+ * Person structured data for the /developed page. Empty fields are omitted so
+ * the markup never contains blank properties the owner did not fill in.
+ */
+export function personJsonLd(person: SeoPerson, pageUrl: string) {
+  const socials = (person.socials ?? []).filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: person.name,
+    jobTitle: person.role || undefined,
+    description: person.bio || undefined,
+    image: person.photoUrl ? absoluteUrl(person.photoUrl) : undefined,
+    url: person.website || pageUrl,
+    email: person.email || undefined,
+    homeLocation: person.location
+      ? { "@type": "Place", name: person.location }
+      : undefined,
+    sameAs: socials.length > 0 ? socials : undefined,
+  };
+}
+
 /** JSON for a <script type="application/ld+json"> tag, escaped against XSS. */
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

@@ -9,6 +9,7 @@ import {
   Plus,
   Store,
   Trash2,
+  UserRound,
 } from "lucide-react";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import {
@@ -78,6 +79,22 @@ interface StoreProfile {
   instagramUrl: string;
 }
 
+interface DeveloperProfile {
+  name: string;
+  role: string;
+  bio: string;
+  bio_ne: string;
+  photoUrl: string;
+  location: string;
+  email: string;
+  phone: string;
+  website: string;
+  github: string;
+  linkedin: string;
+  facebook: string;
+  instagram: string;
+}
+
 const DAYS: { key: Day; label: string }[] = [
   { key: "mon", label: "Monday" },
   { key: "tue", label: "Tuesday" },
@@ -97,12 +114,37 @@ const EMPTY_QR: PaymentQr = {
   sortOrder: 0,
 };
 
+type DeveloperFieldKey = Exclude<keyof DeveloperProfile, "photoUrl">;
+
+const DEVELOPER_FIELDS: {
+  key: DeveloperFieldKey;
+  label: string;
+  placeholder?: string;
+  type?: string;
+  full?: boolean;
+  textarea?: boolean;
+}[] = [
+  { key: "name", label: "Full name" },
+  { key: "role", label: "Role / title", placeholder: "e.g. Full-stack developer" },
+  { key: "location", label: "Location", placeholder: "e.g. Kathmandu, Nepal" },
+  { key: "email", label: "Public email", type: "email" },
+  { key: "phone", label: "Phone / WhatsApp", type: "tel" },
+  { key: "website", label: "Website", type: "url", placeholder: "https://..." },
+  { key: "github", label: "GitHub", type: "url", placeholder: "https://github.com/..." },
+  { key: "linkedin", label: "LinkedIn", type: "url", placeholder: "https://www.linkedin.com/..." },
+  { key: "facebook", label: "Facebook", type: "url", placeholder: "https://www.facebook.com/..." },
+  { key: "instagram", label: "Instagram", type: "url", placeholder: "https://www.instagram.com/..." },
+  { key: "bio", label: "Bio (English)", full: true, textarea: true },
+  { key: "bio_ne", label: "Bio (Nepali)", full: true, textarea: true },
+];
+
 export default function SettingsPage() {
   const [delivery, setDelivery] = useState<DeliverySettings | null>(null);
   const [payment, setPayment] = useState<PaymentSettings | null>(null);
   const [notifications, setNotifications] =
     useState<NotificationSettings | null>(null);
   const [profile, setProfile] = useState<StoreProfile | null>(null);
+  const [developer, setDeveloper] = useState<DeveloperProfile | null>(null);
 
   const [saving, setSaving] = useState("");
   // Keyed by the section that was saved so the result appears next to the
@@ -120,12 +162,14 @@ export default function SettingsPage() {
       paymentResponse,
       notificationsResponse,
       profileResponse,
+      developerResponse,
       configResponse,
     ] = await Promise.all([
       fetch("/api/delivery-settings"),
       fetch("/api/payment-settings"),
       fetch("/api/admin/notification-settings"),
       fetch("/api/admin/store-profile"),
+      fetch("/api/admin/developer-profile"),
       fetch("/api/store-config"),
     ]);
 
@@ -145,6 +189,7 @@ export default function SettingsPage() {
     if (notificationsResponse.ok)
       setNotifications(await notificationsResponse.json());
     if (profileResponse.ok) setProfile(await profileResponse.json());
+    if (developerResponse.ok) setDeveloper(await developerResponse.json());
   }, []);
 
   useEffect(() => {
@@ -490,6 +535,68 @@ export default function SettingsPage() {
           {saving === "profile" ? "Saving…" : "Save store profile"}
         </button>
       </section>
+
+      {/* Developer profile */}
+      {developer && (
+      <section className="rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-1 flex items-center gap-2 text-base font-bold text-gray-900">
+          <UserRound className="h-4 w-4 text-emerald-600" /> Developer profile
+        </h2>
+        <p className="mb-4 text-xs text-gray-500">
+          Shown on the /developed page, linked as &quot;Developed by&quot; in the
+          footer. Leave a field empty to hide it.
+        </p>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {DEVELOPER_FIELDS.map(({ key, label, placeholder, type, full, textarea }) => (
+            <label key={key} className={full ? "block sm:col-span-2" : "block"}>
+              <span className="mb-1 block text-xs font-medium text-gray-700">
+                {label}
+              </span>
+              {textarea ? (
+                <textarea
+                  value={developer[key]}
+                  onChange={(event) =>
+                    setDeveloper({ ...developer, [key]: event.target.value })
+                  }
+                  rows={3}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                />
+              ) : (
+                <input
+                  type={type ?? "text"}
+                  value={developer[key]}
+                  onChange={(event) =>
+                    setDeveloper({ ...developer, [key]: event.target.value })
+                  }
+                  placeholder={placeholder}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                />
+              )}
+            </label>
+          ))}
+        </div>
+
+        <div className="mt-3">
+          <ImageUploadField
+            label="Profile photo"
+            value={developer.photoUrl}
+            onChange={(url) => setDeveloper({ ...developer, photoUrl: url })}
+            folder="kalki-store/developer"
+          />
+        </div>
+
+        <button
+          onClick={() =>
+            save("developer", "/api/admin/developer-profile", developer)
+          }
+          disabled={saving !== ""}
+          className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+        >
+          {saving === "developer" ? "Saving…" : "Save developer profile"}
+        </button>
+      </section>
+      )}
 
       {/* Store hours */}
       <section className="rounded-xl border border-gray-200 bg-white p-5">

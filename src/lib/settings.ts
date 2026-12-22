@@ -2,6 +2,7 @@ import { getCollection } from "./db";
 import { getEnvStoreCoords, resolveStoreCoords } from "./config";
 import type {
   DeliverySettingsInput,
+  DeveloperProfileInput,
   NotificationSettingsInput,
   PaymentSettingsInput,
   StoreProfileInput,
@@ -11,7 +12,8 @@ export type SettingsId =
   | "delivery"
   | "payment"
   | "notifications"
-  | "storeProfile";
+  | "storeProfile"
+  | "developerProfile";
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -192,4 +194,31 @@ export function getStoreProfile() {
 
 export function saveStoreProfile(value: StoreProfileInput) {
   return writeSettings("storeProfile", value);
+}
+
+export const DEFAULT_DEVELOPER_PROFILE: DeveloperProfileInput = {
+  name: "",
+  role: "",
+  bio: "",
+  bio_ne: "",
+  photoUrl: "",
+  location: "",
+  email: "",
+  phone: "",
+  website: "",
+  github: "",
+  linkedin: "",
+  facebook: "",
+  instagram: "",
+};
+
+export function getDeveloperProfile() {
+  return readSettings<DeveloperProfileInput>(
+    "developerProfile",
+    DEFAULT_DEVELOPER_PROFILE
+  );
+}
+
+export function saveDeveloperProfile(value: DeveloperProfileInput) {
+  return writeSettings("developerProfile", value);
 }

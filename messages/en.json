@@ -249,7 +249,8 @@
     "rights": "All rights reserved.",
     "areas": "Delivery areas",
     "directions": "Get directions",
-    "followUs": "Follow us"
+    "followUs": "Follow us",
+    "developer": "Developed by"
   },
   "about": {
     "title": "About us",
@@ -468,5 +469,12 @@
     "soldOut": "Sold out",
     "save": "Save {amount}",
     "expiredNotice": "{count, plural, =1 {A sale item ended and was removed from your cart.} other {# sale items ended and were removed from your cart.}}"
+  },
+  "developed": {
+    "title": "Developed by",
+    "metaDescription": "Who built and maintains the Kalki Store website, with contact details and links.",
+    "intro": "The person behind this website.",
+    "website": "Website",
+    "empty": "Developer details will appear here soon."
   }
 }

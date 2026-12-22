@@ -16,6 +16,7 @@ const STATIC_PATHS = [
   "/faq",
   "/contact",
   "/policies",
+  "/developed",
 ];
 
 function entriesFor(
