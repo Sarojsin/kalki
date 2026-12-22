@@ -106,6 +106,8 @@
     "deliveryLocation": "डेलिभरी स्थान",
     "enterLocation": "नक्सामा थिचेर आफ्नो डेलिभरी ठेगाना छान्नुहोस्।",
     "customerDetails": "तपाईंको विवरण",
+    "detailsRemembered": "तपाईंको विवरण अर्को पटकका लागि यो यन्त्रमा सुरक्षित छ।",
+    "clearDetails": "हटाउनुहोस्",
     "customerName": "पूरा नाम",
     "customerPhone": "मोबाइल नम्बर",
     "customerPhoneHint": "नेपाली मोबाइल, जस्तै 98XXXXXXXX",

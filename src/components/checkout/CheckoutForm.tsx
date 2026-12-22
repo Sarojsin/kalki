@@ -9,6 +9,12 @@ import { useCart } from "@/context/CartContext";
 import { calculateDelivery, type DeliverySettings } from "@/lib/distance";
 import { formatRs } from "@/lib/format";
 import { savePin, useSavedPin } from "@/lib/savedPin";
+import {
+  clearCustomer,
+  readSavedCustomer,
+  saveCustomer,
+  useSavedCustomer,
+} from "@/lib/savedCustomer";
 
 const LocationPicker = dynamic(
   () => import("@/components/map/LocationPicker"),
@@ -60,6 +66,9 @@ export default function CheckoutForm() {
   // The pin confirmed on the home page or in the cart arrives here already set,
   // so a returning customer does not have to drop it again.
   const savedPin = useSavedPin();
+  // Filled in after the last successful order on this device, so a repeat
+  // customer only has to tap "Place order".
+  const savedCustomer = useSavedCustomer();
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [configError, setConfigError] = useState(false);
@@ -67,10 +76,15 @@ export default function CheckoutForm() {
     lat: number;
     lng: number;
   } | null>(null);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [note, setNote] = useState("");
+  // Seeded once from storage. `readSavedCustomer` returns null on the server,
+  // and the form itself only renders after the cart has hydrated, so these
+  // values never reach the server HTML.
+  const [name, setName] = useState(() => readSavedCustomer()?.name ?? "");
+  const [phone, setPhone] = useState(() => readSavedCustomer()?.phone ?? "");
+  const [address, setAddress] = useState(
+    () => readSavedCustomer()?.address ?? ""
+  );
+  const [note, setNote] = useState(() => readSavedCustomer()?.note ?? "");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "qr">("cod");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -243,6 +257,14 @@ export default function CheckoutForm() {
         // Storage may be disabled; the URL still works.
       }
 
+      // Remember the confirmed details so the next order is prefilled.
+      saveCustomer({
+        name: name.trim(),
+        phone: normalisePhone(phone),
+        address: address.trim(),
+        note: note.trim(),
+      });
+
       clear();
 
       const path =
@@ -332,6 +354,24 @@ export default function CheckoutForm() {
         <h2 className="mb-3 text-base font-bold text-gray-900">
           {t("customerDetails")}
         </h2>
+        {savedCustomer && (
+          <p className="mb-3 text-xs text-gray-500">
+            {t("detailsRemembered")}{" "}
+            <button
+              type="button"
+              onClick={() => {
+                clearCustomer();
+                setName("");
+                setPhone("");
+                setAddress("");
+                setNote("");
+              }}
+              className="font-medium text-emerald-700 underline"
+            >
+              {t("clearDetails")}
+            </button>
+          </p>
+        )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-gray-700">

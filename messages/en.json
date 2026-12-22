@@ -106,6 +106,8 @@
     "deliveryLocation": "Delivery location",
     "enterLocation": "Tap the map to drop a pin at your delivery address.",
     "customerDetails": "Your details",
+    "detailsRemembered": "Your details are saved on this device for next time.",
+    "clearDetails": "Clear",
     "customerName": "Full name",
     "customerPhone": "Mobile number",
     "customerPhoneHint": "Nepali mobile, for example 98XXXXXXXX",
